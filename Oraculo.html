@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="mazmorra">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ORÁCULO · Tu Dungeon Master con IA</title>
+<meta name="description" content="Juega rol estilo D&D sin Dungeon Master: una IA gratuita narra, el juego tira los dados y recuerda toda tu campaña.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#14110f;--panel:#1d1915;--panel2:#272019;--ink:#efe6d6;--muted:#a39784;--accent:#e0a43a;--accent2:#b5651d;--line:#3a3128;--good:#6fcf7a;--bad:#e5594f;--onacc:#1a1206;--shadow:0 6px 24px rgba(0,0,0,.35);--fs:1}
+:root[data-theme=bosque]{--bg:#0e1612;--panel:#14211a;--panel2:#1b2d23;--ink:#e4efe3;--muted:#8fa597;--accent:#86d46f;--accent2:#3f8f4f;--line:#2a4033;--onacc:#0a1a0c}
+:root[data-theme=mar]{--bg:#0a141c;--panel:#102230;--panel2:#162e41;--ink:#e3f0f6;--muted:#8aa6b5;--accent:#4fc3d9;--accent2:#2a7f9e;--line:#22425a;--onacc:#06212a}
+:root[data-theme=ciber]{--bg:#0b0912;--panel:#14101f;--panel2:#1d1730;--ink:#efe9ff;--muted:#9d92bd;--accent:#ff4fd8;--accent2:#2ee6e6;--line:#33295a;--onacc:#1d0319}
+:root[data-theme=sangre]{--bg:#130b0b;--panel:#1e1212;--panel2:#2a1818;--ink:#f3e4e1;--muted:#b09590;--accent:#e85a4f;--accent2:#8c1f1f;--line:#442424;--onacc:#1d0605}
+:root[data-theme=pergamino]{--bg:#e9ddc2;--panel:#f6eed9;--panel2:#eadcbd;--ink:#2b2218;--muted:#6e5f49;--accent:#9a4a14;--accent2:#6b3410;--line:#cdbb94;--good:#2f7d3a;--bad:#b3261e;--onacc:#fff6e6;--shadow:0 6px 20px rgba(80,50,10,.18)}
+*{box-sizing:border-box}
+html{font-size:calc(16px*var(--fs))}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;min-height:100vh;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(1200px 600px at 80% -10%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%),radial-gradient(900px 500px at -10% 110%,color-mix(in srgb,var(--accent2) 12%,transparent),transparent 60%);z-index:0}
+#app,#modal-root,#toast{position:relative;z-index:1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;letter-spacing:.01em}
+.top{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+.brand{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:700;letter-spacing:.22em;font-size:1.05rem;color:var(--accent);display:flex;align-items:center;gap:.5rem;cursor:pointer;background:none;border:0;padding:0}
+.top .title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:.95rem}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:.5rem .85rem;border-radius:10px;transition:transform .08s,border-color .15s,background .15s;display:inline-flex;align-items:center;gap:.4rem;font-size:.92rem;line-height:1.2}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:linear-gradient(180deg,var(--accent),var(--accent2));color:var(--onacc);border-color:transparent;font-weight:700}
+.btn.pri:hover:not(:disabled){filter:brightness(1.08);border-color:transparent}
+.btn.ghost{background:transparent}
+.btn.sm{padding:.3rem .6rem;font-size:.82rem;border-radius:8px}
+.btn.icon{padding:.45rem .6rem}
+.btn.danger:hover:not(:disabled){border-color:var(--bad);color:var(--bad)}
+.btn.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel2))}
+main{max-width:1280px;margin:0 auto;padding:1rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}.small{font-size:.85rem}.tiny{font-size:.75rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.hide{display:none!important}
+label.f{display:flex;flex-direction:column;gap:.25rem;font-size:.82rem;color:var(--muted)}
+input[type=text],input[type=number],input[type=password],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;color:var(--ink);width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+textarea{resize:vertical;min-height:70px}
+/* ---- Inicio ---- */
+.hero{text-align:center;padding:2.5rem 1rem 1.5rem}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem);margin:.2rem 0;letter-spacing:.28em;color:var(--accent);text-shadow:0 0 40px color-mix(in srgb,var(--accent) 40%,transparent)}
+.hero p{max-width:640px;margin:.5rem auto 1.2rem;color:var(--muted);font-size:1.05rem}
+.d20{font-size:3.2rem;display:inline-block;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px) rotate(8deg)}}
+.grid-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem;margin-top:1rem}
+.camp-card{display:flex;flex-direction:column;gap:.5rem;cursor:pointer;transition:transform .12s,border-color .15s}
+.camp-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.camp-card h3{margin:0;font-size:1.15rem}
+.avatars{display:flex;gap:.2rem;font-size:1.4rem}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem;margin:1.5rem 0}
+.feat div{padding:.8rem;border:1px dashed var(--line);border-radius:12px;font-size:.9rem;color:var(--muted)}
+.feat b{display:block;color:var(--ink);margin-bottom:.15rem}
+/* ---- Campaña ---- */
+.camp{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:1rem;align-items:start}
+@media(max-width:960px){.camp{grid-template-columns:1fr}}
+.tabs{display:flex;gap:.3rem;margin-bottom:.7rem;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:.55rem .9rem;color:var(--muted);font-weight:600}
+.tab.on{color:var(--accent);border-color:var(--accent)}
+.log{display:flex;flex-direction:column;gap:.9rem;max-height:62vh;overflow-y:auto;padding:.3rem .4rem .3rem 0;scroll-behavior:smooth}
+.dm{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:1.08rem;line-height:1.7;background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--panel) 80%,var(--bg)));border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px 14px 14px 4px;padding:.9rem 1.1rem;position:relative;animation:in .35s ease}
+.dm p{margin:.4rem 0}
+.dm p:first-child::first-letter{font-size:2rem;float:left;line-height:.9;padding:.1rem .35rem 0 0;color:var(--accent);font-weight:700}
+.dm .speak{position:absolute;top:.4rem;right:.5rem;opacity:.5;background:none;border:0;font-size:.95rem}
+.dm .speak:hover{opacity:1}
+.pl{align-self:flex-end;max-width:85%;background:color-mix(in srgb,var(--accent) 16%,var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:14px 14px 4px 14px;padding:.55rem .85rem;animation:in .25s ease}
+.pl b{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.sys{text-align:center;color:var(--muted);font-size:.86rem;padding:.1rem .5rem}
+.sys.cmbsum{opacity:.6;font-style:italic}
+.roll{align-self:center;display:flex;align-items:center;gap:.7rem;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:.5rem .9rem;font-size:.92rem;animation:in .25s ease}
+.roll .die{font-size:1.35rem;font-weight:800;min-width:2.3rem;height:2.3rem;display:grid;place-items:center;border-radius:8px;background:var(--bg);border:2px solid var(--line);font-family:ui-monospace,Menlo,monospace;animation:tumble .5s ease}
+.roll.ok .die{border-color:var(--good);color:var(--good)}.roll.ko .die{border-color:var(--bad);color:var(--bad)}
+@keyframes tumble{from{transform:rotate(-200deg) scale(.4);opacity:0}}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.pending{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel));border-radius:14px;padding:.8rem 1rem;margin-top:.8rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.8rem}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:.4rem .8rem;font-size:.88rem;text-align:left}
+.chip:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.composer{display:flex;gap:.5rem;margin-top:.8rem;align-items:flex-end}
+.composer textarea{min-height:48px;max-height:140px}
+.composer select{width:auto;max-width:150px}
+.dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin:0 2px;animation:dot 1.1s infinite}
+.dots span:nth-child(2){animation-delay:.18s}.dots span:nth-child(3){animation-delay:.36s}
+@keyframes dot{0%,80%,100%{opacity:.2;transform:scale(.7)}40%{opacity:1;transform:scale(1)}}
+.thinking{display:flex;align-items:center;gap:.7rem;color:var(--muted);padding:.5rem .3rem}
+.err{border:1px solid var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--panel));border-radius:12px;padding:.8rem 1rem;margin-top:.8rem}
+.intro{text-align:center;padding:1.6rem 1rem}
+.intro h2{margin:.2rem 0;color:var(--accent);font-size:1.6rem}
+/* ---- Lateral ---- */
+.side{display:flex;flex-direction:column;gap:.8rem}
+.side h3{margin:0 0 .5rem;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.pc{display:flex;gap:.6rem;align-items:center;padding:.55rem;border-radius:12px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;margin-bottom:.45rem;transition:border-color .15s}
+.pc:hover{border-color:var(--accent)}
+.pc.act{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.pc.dead{opacity:.5;filter:grayscale(1)}
+.pc .em{font-size:1.8rem;width:2.4rem;text-align:center}
+.pc .nm{font-weight:700;line-height:1.2}
+.bar{height:7px;border-radius:5px;background:var(--bg);overflow:hidden;margin-top:.25rem;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--good),color-mix(in srgb,var(--good) 60%,#fff));transition:width .3s}
+.bar.low i{background:var(--bad)}.bar.xp i{background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.tag{display:inline-block;font-size:.7rem;padding:.05rem .4rem;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--muted);margin-right:.2rem}
+.tag.bad{color:var(--bad);border-color:var(--bad)}.tag.good{color:var(--good);border-color:var(--good)}
+.dice{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem}
+.dice button{padding:.45rem 0;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-weight:700;font-size:.85rem}
+.dice button:hover{border-color:var(--accent);color:var(--accent)}
+.dres{margin-top:.6rem;font-family:ui-monospace,Menlo,monospace;font-size:.88rem;max-height:120px;overflow:auto;color:var(--muted)}
+.dres b{color:var(--accent);font-size:1.15rem}
+/* ---- Combate ---- */
+.init{display:flex;gap:.3rem;overflow-x:auto;padding-bottom:.4rem;margin-bottom:.5rem}
+.init div{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;font-size:1.25rem;padding:.2rem .45rem;border-radius:10px;border:1px solid var(--line);background:var(--panel2);min-width:46px;position:relative}
+.init div small{font-size:.62rem;color:var(--muted);max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.init .cur{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,var(--panel2));transform:translateY(-2px)}
+.init .foe{border-bottom:3px solid var(--bad)}.init .fr{border-bottom:3px solid var(--good)}
+.init .out{opacity:.35}
+.boardwrap{display:flex;justify-content:center}
+.board{display:grid;grid-template-columns:repeat(var(--w),1fr);width:100%;max-width:calc(var(--w)*56px);border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--floor);box-shadow:var(--shadow);user-select:none}
+.cell{aspect-ratio:1;position:relative;display:grid;place-items:center;font-size:clamp(.7rem,2.4vw,1.3rem);border:1px solid rgba(255,255,255,.04);background:var(--floor);cursor:default}
+.cell:nth-child(2n){background:color-mix(in srgb,var(--floor) 92%,#fff)}
+.cell.t1{background:color-mix(in srgb,var(--floor) 45%,#000)}
+.cell.t2{background:color-mix(in srgb,var(--floor) 80%,#000)}
+.cell.t3{background:#1c4a6e}.cell.t4{background:color-mix(in srgb,var(--floor) 70%,#8a1d12)}
+.cell .dec{opacity:.85;pointer-events:none}
+.cell.reach{cursor:pointer;box-shadow:inset 0 0 0 100px rgba(80,160,255,.22)}
+.cell.reach:hover{box-shadow:inset 0 0 0 100px rgba(80,160,255,.42)}
+.cell.atk{cursor:crosshair;box-shadow:inset 0 0 0 2px var(--bad),inset 0 0 0 100px rgba(229,89,79,.22)}
+.cell.tgt{cursor:pointer;box-shadow:inset 0 0 0 2px var(--good),inset 0 0 0 100px rgba(111,207,122,.2)}
+.cell.area{cursor:crosshair;box-shadow:inset 0 0 0 100px rgba(255,170,60,.22)}
+.tok{position:absolute;inset:6%;border-radius:50%;display:grid;place-items:center;font-size:clamp(.9rem,3vw,1.6rem);background:var(--panel);border:2px solid var(--accent);transition:transform .12s;pointer-events:none;z-index:2}
+.tok.e{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--panel))}
+.tok.cur{box-shadow:0 0 0 3px var(--accent),0 0 14px var(--accent);animation:pulse 1.4s infinite}
+.tok.down{filter:grayscale(1);opacity:.7}
+@keyframes pulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 60%,transparent),0 0 20px var(--accent)}}
+.tok .hpb{position:absolute;left:8%;right:8%;bottom:-5px;height:4px;border-radius:3px;background:#0008;overflow:hidden}
+.tok .hpb i{display:block;height:100%;background:var(--good)}.tok.e .hpb i{background:var(--bad)}
+.tok .st{position:absolute;top:-6px;right:-4px;font-size:.6rem}
+.tools{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.7rem;align-items:center}
+.tools .info{flex-basis:100%;color:var(--muted);font-size:.85rem}
+.pip{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:var(--good);margin-right:.2rem;vertical-align:middle}.pip.off{background:var(--line)}
+.clog{margin-top:.8rem;max-height:200px;overflow-y:auto;font-size:.86rem;display:flex;flex-direction:column;gap:.15rem;font-family:ui-monospace,Menlo,monospace}
+.clog div{padding:.1rem .4rem;border-left:2px solid var(--line)}
+.clog .hit{border-color:var(--bad)}.clog .crit{border-color:var(--accent);color:var(--accent);font-weight:700}.clog .good{border-color:var(--good)}.clog .miss{color:var(--muted)}.clog .round{text-align:center;color:var(--accent);border:0}.clog .bad{border-color:var(--bad);color:var(--bad)}
+/* ---- Mapa y diario ---- */
+.mapsvg{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.mapsvg text{fill:var(--ink);font-size:13px;font-family:inherit}
+.mapsvg .n circle{fill:var(--panel2);stroke:var(--accent);stroke-width:2}
+.mapsvg .n.curp circle{fill:var(--accent)}.mapsvg .n.curp text{font-weight:700}
+.mapsvg .n.ghost circle{stroke:var(--line);stroke-dasharray:4 3}.mapsvg .n.ghost text{fill:var(--muted)}
+.mapsvg line{stroke:var(--line);stroke-width:2}
+.jr{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.8rem}
+.jr h3{margin:0 0 .5rem;font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.jr ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.35rem}
+.jr li{font-size:.9rem;display:flex;gap:.4rem;align-items:flex-start;padding:.3rem .5rem;background:var(--panel2);border-radius:8px}
+.jr li .x{margin-left:auto;background:none;border:0;opacity:.5;padding:0 .2rem}.jr li .x:hover{opacity:1}
+/* ---- Modal ---- */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:1rem;z-index:50;animation:in .15s}
+.md{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);width:min(560px,100%);max-height:92vh;overflow:auto;padding:1.2rem}
+.md.wide{width:min(760px,100%)}
+.md h2{margin:0 0 .8rem;color:var(--accent);font-size:1.3rem}
+.md .acts{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;flex-wrap:wrap}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.form .full{grid-column:1/-1}
+@media(max-width:520px){.form{grid-template-columns:1fr}}
+.abil{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;text-align:center}
+.abil div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:.35rem .1rem}
+.abil small{display:block;color:var(--muted);font-size:.65rem;letter-spacing:.06em;text-transform:uppercase}
+.abil b{font-size:1.15rem}.abil span{display:block;font-size:.78rem;color:var(--accent)}
+.sk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.2rem .8rem;font-size:.85rem}
+.sk .p{color:var(--accent);font-weight:700}
+.inv{display:flex;flex-direction:column;gap:.3rem}
+.inv>div{display:flex;gap:.5rem;align-items:center;padding:.35rem .5rem;background:var(--panel2);border-radius:8px;font-size:.88rem}
+.inv>div>span:first-child{flex:1}
+.sec{margin:1rem 0 .4rem;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:.4rem;align-items:center;pointer-events:none}
+#toast div{background:var(--ink);color:var(--bg);padding:.55rem 1rem;border-radius:10px;box-shadow:var(--shadow);font-size:.9rem;animation:in .2s;max-width:90vw}
+.loading{position:fixed;inset:0;background:rgba(0,0,0,.75);display:grid;place-items:center;z-index:90;text-align:center;padding:2rem}
+.loading .d20{font-size:4rem;animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><header class="top" id="top"></header><main id="view"></main></div>
+<div id="modal-root"></div>
+<div id="toast" aria-live="polite"></div>
+<noscript><p style="padding:2rem">ORÁCULO necesita JavaScript.</p></noscript>
+<script>
+"use strict";
+/* ===================== Utilidades ===================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clamp = (n, a, b) => Math.min(b, Math.max(a, Number.isFinite(+n) ? +n : a));
+const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const trunc = (s, n) => { s = String(s ?? ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+const sgn = n => (n >= 0 ? "+" : "") + n;
+const isText = v => typeof v === "string" && v.trim().length > 0;
+const asText = (v, n = 400) => (typeof v === "string" || typeof v === "number") ? trunc(String(v).trim(), n) : "";
+
+/* ===================== Dados (aleatorio criptográfico, sin sesgo) ===================== */
+function rnd(n) {
+  const a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n;
+  do crypto.getRandomValues(a); while (a[0] >= lim);
+  return a[0] % n;
+}
+const d = sides => rnd(sides) + 1;
+const pick = list => list[rnd(list.length)];
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function parseDice(s) {
+  const m = String(s ?? "").replace(/\s/g, "").match(/^(\d+)d(\d+)([+-]\d+)?$/i);
+  if (!m) return null;
+  return { n: clamp(+m[1], 1, 30), s: clamp(+m[2], 2, 100), b: +(m[3] || 0) };
+}
+const diceAvg = spec => { const p = typeof spec === "string" ? parseDice(spec) : spec; return p ? p.n * (p.s + 1) / 2 + p.b : 0; };
+function rollDice(spec, crit = false) {
+  const p = typeof spec === "string" ? parseDice(spec) : spec;
+  if (!p) return { total: 0, rolls: [], text: "0" };
+  const n = crit ? p.n * 2 : p.n;
+  const rolls = Array.from({ length: n }, () => d(p.s));
+  const total = Math.max(0, rolls.reduce((a, b) => a + b, 0) + p.b);
+  return { total, rolls, text: n + "d" + p.s + (p.b ? sgn(p.b) : "") };
+}
+function d20(mode) {
+  const a = d(20);
+  if (!mode) return { val: a, rolls: [a] };
+  const b = d(20);
+  return { val: mode === "adv" ? Math.max(a, b) : Math.min(a, b), rolls: [a, b] };
+}
+// Reduce unos dados que se pasan de fuertes para su nivel.
+function capDice(spec, maxAvg) {
+  let p = parseDice(spec);
+  if (!p) return "1d6";
+  while (diceAvg(p) > maxAvg && p.b > 0) p.b--;
+  while (diceAvg(p) > maxAvg && p.n > 1) p.n--;
+  if (diceAvg(p) > maxAvg) p.s = Math.max(4, p.s - 2);
+  return p.n + "d" + p.s + (p.b ? sgn(p.b) : "");
+}
+
+/* ===================== Almacenamiento ===================== */
+const CFG_KEY = "oraculo_cfg_v1";
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+const lsDel = k => { try { localStorage.removeItem(k); } catch (e) { /* bloqueado */ } };
+function safeParse(s) { try { return JSON.parse(s) || {}; } catch (e) { return {}; } }
+let cfg = Object.assign({ theme: "mazmorra", size: 1, autoRoll: false, gemini: "", puter: false }, safeParse(lsGet(CFG_KEY)));
+const saveCfg = () => lsSet(CFG_KEY, JSON.stringify(cfg));
+
+const campaigns = new Map();      // id -> campaña viva
+let cur = null;                   // campaña abierta
+const DBN = "oraculo", STORE = "campaigns";
+let idbP = null;
+function idb() {
+  if (!idbP) idbP = new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error("sin IndexedDB"));
+    const r = indexedDB.open(DBN, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(STORE, { keyPath: "id" });
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return idbP;
+}
+function lsAll() {
+  const out = [];
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("oraculo_c_")) out.push(JSON.parse(localStorage.getItem(k))); } } catch (e) { /* ilegible */ }
+  return out;
+}
+async function dbAll() {
+  try {
+    const db = await idb();
+    const list = await new Promise((res, rej) => { const q = db.transaction(STORE).objectStore(STORE).getAll(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    return list.concat(lsAll().filter(c => !list.some(x => x.id === c.id)));
+  } catch (e) { return lsAll(); }
+}
+async function dbPut(c) {
+  try {
+    const db = await idb();
+    await new Promise((res, rej) => { const t = db.transaction(STORE, "readwrite"); t.objectStore(STORE).put(c); t.oncomplete = res; t.onerror = t.onabort = () => rej(t.error); });
+    lsDel("oraculo_c_" + c.id);
+  } catch (e) {
+    if (!lsSet("oraculo_c_" + c.id, JSON.stringify(c))) toastOnce("No se puede guardar en este navegador: exporta la campaña para no perderla.");
+  }
+}
+async function dbDel(id) {
+  lsDel("oraculo_c_" + id);
+  try {
+    const db = await idb();
+    await new Promise((res, rej) => { const t = db.transaction(STORE, "readwrite"); t.objectStore(STORE).delete(id); t.oncomplete = res; t.onerror = t.onabort = () => rej(t.error); });
+  } catch (e) { /* nada que borrar */ }
+}
+let saveTimer = null;
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 250); }
+async function flush() {
+  clearTimeout(saveTimer);
+  if (!cur) return;
+  cur.updatedAt = Date.now();
+  campaigns.set(cur.id, cur);
+  await dbPut(cur);
+}
+let warned = false;
+function toastOnce(msg) { if (!warned) { warned = true; setTimeout(() => toast(msg), 0); } }
+
+/* ===================== Voz ===================== */
+const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+let speechRun = 0;
+function stopSpeech() {
+  speechRun++;
+  if (canSpeak) window.speechSynthesis.cancel();
+  $$("[data-speak]").forEach(b => { b.textContent = "🔊"; b.dataset.on = ""; });
+}
+function speak(text, lang, btn) {
+  stopSpeech();
+  const run = speechRun;
+  const chunks = (text.match(/[^.!?。！？]+[.!?。！？]*/g) || [text]).map(s => s.trim()).filter(Boolean);
+  const voices = window.speechSynthesis.getVoices();
+  const voice = voices.find(v => v.lang.replace("_", "-") === lang) || voices.find(v => v.lang.slice(0, 2) === lang.slice(0, 2));
+  if (btn) { btn.textContent = "⏹️"; btn.dataset.on = "1"; }
+  chunks.forEach((chunk, i) => {
+    const u = new SpeechSynthesisUtterance(chunk);
+    u.lang = lang; if (voice) u.voice = voice; u.rate = 0.97;
+    if (i === chunks.length - 1) u.onend = () => { if (run === speechRun) stopSpeech(); };
+    window.speechSynthesis.speak(u);
+  });
+}
+
+/* ===================== Sonido ===================== */
+let audioCtx = null;
+function tone(freq, start, dur, type, vol) {
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), t = audioCtx.currentTime + start;
+  osc.type = type; osc.frequency.setValueAtTime(freq, t);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + dur + 0.05);
+}
+function sfx(kind) {
+  if (cfg.mute) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx = audioCtx || new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (kind === "roll") [0, 0.06, 0.12, 0.18].forEach((t, i) => tone(300 + i * 90 + rnd(80), t, 0.06, "square", 0.05));
+    else if (kind === "hit") { tone(180, 0, 0.12, "sawtooth", 0.1); tone(110, 0.05, 0.16, "triangle", 0.1); }
+    else if (kind === "miss") tone(420, 0, 0.12, "sine", 0.06);
+    else if (kind === "good") { tone(660, 0, 0.14, "sine", 0.12); tone(880, 0.1, 0.22, "sine", 0.12); }
+    else if (kind === "bad") { tone(220, 0, 0.2, "triangle", 0.12); tone(165, 0.14, 0.28, "triangle", 0.12); }
+    else if (kind === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.3, "sine", 0.13));
+  } catch (e) { /* sin audio */ }
+}
+
+/* ===================== Motor de IA gratuito con relevo automático ===================== */
+const AI = { hedge: 20000, timeout: 100000, deadline: 200000 };
+const LLM7 = "https://api.llm7.io/v1";
+const OVH = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1";
+const FREE_SERVICES = [
+  { name: "LLM7", base: LLM7, models: ["codestral-latest", "gpt-oss:20b", "mistral-Nemo-Instruct-2407"], token: "unused", discover: true },
+  { name: "OVHcloud A", base: OVH, models: ["gpt-oss-120b"] },
+  { name: "Pollinations", url: "https://text.pollinations.ai/openai", models: ["openai", "openai-fast"] },
+  { name: "OVHcloud B", base: OVH, models: ["Meta-Llama-3_3-70B-Instruct"] },
+  { name: "OVHcloud C", base: OVH, models: ["Qwen3.5-397B-A17B"] },
+  { name: "OVHcloud D", base: OVH, models: ["Qwen3.8-27B"] },
+  { name: "OVHcloud E", base: OVH, models: ["gpt-oss-20b"] }
+];
+const SYSTEM = "Eres el motor narrativo de un juego de rol. Respondes únicamente con un objeto JSON válido, sin texto adicional ni bloques de código.";
+const cooldown = {};
+class ApiError extends Error { constructor(m, status) { super(m); this.status = status; } }
+
+function parseJSON(text) {
+  const clean = String(text).replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/```(?:json)?/gi, "").trim();
+  const a = clean.indexOf("{"), b = clean.lastIndexOf("}");
+  if (a < 0 || b <= a) throw new ApiError("La IA no devolvió un JSON válido.");
+  let s = clean.slice(a, b + 1);
+  try { return JSON.parse(s); } catch (e) { /* intento de reparación */ }
+  s = s.replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, "$1");
+  try { return JSON.parse(s); } catch (e) { throw new ApiError("La IA devolvió un JSON mal formado."); }
+}
+async function postJSON(url, headers, body, signal) {
+  const res = await fetch(url, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, headers), body: JSON.stringify(body), signal });
+  if (!res.ok) throw new ApiError("Error " + res.status + " " + (await res.text().catch(() => "")).slice(0, 160), res.status);
+  return res.json();
+}
+async function discoverModels(service, signal) {
+  if (!service.discover || service.discovered) return;
+  try {
+    const res = await fetch(service.base + "/models", { signal });
+    const data = await res.json();
+    const ids = (Array.isArray(data) ? data : data.data || [])
+      .filter(m => m && m.tier === "turbo" && !m.usage_based_only && (!m.model_type || m.model_type === "chat"))
+      .map(m => m.id).filter(id => typeof id === "string" && !/embed|whisper|tts|audio|image|guard|rerank|diffusion/i.test(id));
+    service.models = [...new Set([...service.models, ...ids])].slice(0, 6);
+    service.discovered = true;
+  } catch (e) { service.discovered = true; }
+}
+async function callService(service, prompt, signal) {
+  await discoverModels(service, signal);
+  const variants = service.models.flatMap(model => service.token ? [{ model, token: service.token }, { model }] : [{ model }]);
+  const { model, token } = variants[(service.current || 0) % variants.length];
+  try {
+    const data = await postJSON(service.url || service.base + "/chat/completions", token ? { Authorization: "Bearer " + token } : {},
+      { model, messages: [{ role: "user", content: SYSTEM + "\n\n" + prompt }] }, signal);
+    return data.choices?.[0]?.message?.content || "";
+  } catch (e) {
+    if ([400, 401, 402, 403, 404, 422].includes(e.status)) {
+      service.current = (service.current || 0) + 1;
+      e.nextModel = service.current < variants.length;
+      e.message += " (modelo " + model + ")";
+    }
+    throw e;
+  }
+}
+async function callGemini(key, prompt, signal) {
+  const data = await postJSON("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", { "x-goog-api-key": key },
+    { contents: [{ role: "user", parts: [{ text: SYSTEM + "\n\n" + prompt }] }], generationConfig: { responseMimeType: "application/json" } }, signal);
+  return (data.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join("");
+}
+let puterLoading = null;
+function loadPuter() {
+  if (window.puter) return Promise.resolve();
+  puterLoading = puterLoading || new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://js.puter.com/v2/";
+    s.onload = resolve;
+    s.onerror = () => { puterLoading = null; s.remove(); reject(new Error("No se pudo cargar Puter")); };
+    document.head.appendChild(s);
+  });
+  return puterLoading;
+}
+async function callPuter(prompt) {
+  await loadPuter();
+  if (!window.puter.auth.isSignedIn()) throw new ApiError("Sesión de Puter cerrada", 401);
+  const res = await window.puter.ai.chat(SYSTEM + "\n\n" + prompt, { model: "gemini-3.5-flash-lite" });
+  const content = res?.message?.content ?? res;
+  return Array.isArray(content) ? content.map(p => p.text || "").join("") : String(content);
+}
+async function connectPuter() {
+  if (!window.puter) await loadPuter();
+  await window.puter.auth.signIn();
+  cfg.puter = true; saveCfg();
+}
+function providers() {
+  const list = [];
+  if (cfg.puter) list.push({ name: "Puter", call: p => callPuter(p) });
+  if (cfg.gemini) list.push({ name: "Gemini", call: (p, s) => callGemini(cfg.gemini, p, s) });
+  FREE_SERVICES.forEach(s => list.push({ name: s.name, call: (p, sig) => callService(s, p, sig) }));
+  return list;
+}
+function restTime(e) {
+  if (e.nextModel) return 1000;
+  if (e.status === 429 || e.status >= 500) return 35000;
+  if (e.status) return 300000;
+  if (e instanceof TypeError) return 90000;
+  return 8000;
+}
+function need(cond, msg) { if (!cond) throw new ApiError(msg || "La respuesta de la IA llegó incompleta."); }
+
+// Devuelve la primera respuesta válida. Si todo está ocupado, espera turno en vez de fallar.
+function askAI(prompt, validate, opts = {}) {
+  return new Promise((resolve, reject) => {
+    const list = providers(), running = new Map(), started = Date.now();
+    let lastLaunch = 0, finished = false, ticker = null;
+    const done = (fn, v) => { finished = true; clearInterval(ticker); running.forEach(c => c.abort()); opts.signal?.removeEventListener("abort", onAbort); fn(v); };
+    const onAbort = () => { if (!finished) done(reject, new ApiError("cancelado")); };
+    opts.signal?.addEventListener("abort", onAbort);
+    const launch = provider => {
+      const controller = new AbortController();
+      running.set(provider.name, controller);
+      lastLaunch = Date.now();
+      const timer = setTimeout(() => controller.abort(), AI.timeout);
+      const limit = new Promise((_, no) => controller.signal.addEventListener("abort", () => no(new ApiError("Tiempo agotado"))));
+      Promise.race([provider.call(prompt, controller.signal), limit])
+        .then(text => validate(parseJSON(text)))
+        .then(result => { if (!finished) { delete cooldown[provider.name]; done(resolve, result); } })
+        .catch(e => {
+          if (finished) return;
+          console.warn(provider.name + " falló:", e.message);
+          cooldown[provider.name] = Date.now() + restTime(e);
+        })
+        .finally(() => { clearTimeout(timer); running.delete(provider.name); step(); });
+    };
+    function step() {
+      if (finished) return;
+      const now = Date.now();
+      if (navigator.onLine === false) return done(reject, new ApiError("No tienes conexión a internet."));
+      if (now - started > (opts.deadline || AI.deadline)) return done(reject, new ApiError("Los servicios gratuitos de IA no responden ahora mismo. Inténtalo de nuevo en un momento."));
+      const ready = list.filter(p => !running.has(p.name) && !(cooldown[p.name] > now));
+      if (ready.length && running.size < 2 && (!running.size || now - lastLaunch >= AI.hedge)) launch(ready[0]);
+      else if (!running.size && !ready.length) {
+        const wake = Math.min(...list.map(p => cooldown[p.name] || now));
+        opts.onWait?.(Math.max(1, Math.ceil((wake - now) / 1000)));
+      }
+    }
+    ticker = setInterval(step, 500);
+    step();
+  });
+}
+/* ===================== Reglas (compatibles con 5e, simplificadas) ===================== */
+const ABIL = { fue: "Fuerza", des: "Destreza", con: "Constitución", int: "Inteligencia", sab: "Sabiduría", car: "Carisma" };
+const AB_KEYS = Object.keys(ABIL);
+const mod = v => Math.floor((v - 10) / 2);
+const profB = l => 2 + Math.floor((l - 1) / 4);
+const XP_LEVELS = [0, 100, 300, 700, 1300, 2200, 3400, 5000, 7000, 10000];
+const MAX_LEVEL = 10;
+const levelFromXp = xp => { let l = 1; while (l < MAX_LEVEL && xp >= XP_LEVELS[l]) l++; return l; };
+
+const SKILLS = { atletismo: "fue", acrobacias: "des", juego_de_manos: "des", sigilo: "des", arcanos: "int", historia: "int", investigacion: "int", naturaleza: "int", religion: "int",
+  trato_con_animales: "sab", perspicacia: "sab", medicina: "sab", percepcion: "sab", supervivencia: "sab", enganio: "car", intimidacion: "car", interpretacion: "car", persuasion: "car" };
+const SKILL_NAMES = { atletismo: "Atletismo", acrobacias: "Acrobacias", juego_de_manos: "Juego de manos", sigilo: "Sigilo", arcanos: "Arcanos", historia: "Historia", investigacion: "Investigación",
+  naturaleza: "Naturaleza", religion: "Religión", trato_con_animales: "Trato con animales", perspicacia: "Perspicacia", medicina: "Medicina", percepcion: "Percepción", supervivencia: "Supervivencia",
+  enganio: "Engaño", intimidacion: "Intimidación", interpretacion: "Interpretación", persuasion: "Persuasión" };
+const SKILL_NORM = Object.fromEntries(Object.entries(SKILL_NAMES).map(([k, v]) => [k, norm(v)]));
+const ALIAS = [["trepar", "atletismo"], ["nadar", "atletismo"], ["saltar", "atletismo"], ["esconder", "sigilo"], ["ocult", "sigilo"], ["sigil", "sigilo"], ["mentir", "enganio"], ["enga", "enganio"],
+  ["convenc", "persuasion"], ["persua", "persuasion"], ["intimid", "intimidacion"], ["busca", "investigacion"], ["investig", "investigacion"], ["rastre", "supervivencia"], ["observ", "percepcion"],
+  ["escuch", "percepcion"], ["percep", "percepcion"], ["cerradura", "juego_de_manos"], ["ladron", "juego_de_manos"], ["magia", "arcanos"], ["arcan", "arcanos"], ["acrob", "acrobacias"], ["equilib", "acrobacias"]];
+const sgn2 = n => (n >= 0 ? "+" : "") + n;
+
+function resolveCheck(text) {
+  const t = norm(text);
+  if (/salv/.test(t)) for (const [k, n] of Object.entries(ABIL)) if (t.includes(norm(n))) return { kind: "save", key: k, label: "Salvación de " + n.toLowerCase() };
+  for (const k in SKILLS) if (t.includes(SKILL_NORM[k])) return { kind: "skill", key: k, label: SKILL_NAMES[k] };
+  for (const [a, k] of ALIAS) if (t.includes(a)) return { kind: "skill", key: k, label: SKILL_NAMES[k] };
+  for (const [k, n] of Object.entries(ABIL)) if (t.includes(norm(n))) return { kind: "abil", key: k, label: "Prueba de " + n.toLowerCase() };
+  return { kind: "skill", key: "percepcion", label: "Percepción" };
+}
+function skillBonus(ch, k) { return mod(ch.ab[SKILLS[k]]) + (ch.skills.includes(k) ? profB(ch.level) * ((ch.expert || []).includes(k) ? 2 : 1) : 0); }
+function saveBonus(ch, ab) { return mod(ch.ab[ab]) + (CLASSES[ch.cls].saves.includes(ab) ? profB(ch.level) : 0); }
+function checkBonus(ch, chk) { return chk.kind === "skill" ? skillBonus(ch, chk.key) : chk.kind === "save" ? saveBonus(ch, chk.key) : mod(ch.ab[chk.key]); }
+
+/* ---------- Objetos ---------- */
+const CAT = {
+  espada_larga: { nombre: "Espada larga", tipo: "arma", efecto: { tipo: "arma", dado: "1d8", hab: "fue", rango: 1 } },
+  espada_corta: { nombre: "Espada corta", tipo: "arma", efecto: { tipo: "arma", dado: "1d6", hab: "fin", rango: 1 } },
+  estoque: { nombre: "Estoque", tipo: "arma", efecto: { tipo: "arma", dado: "1d8", hab: "fin", rango: 1 } },
+  daga: { nombre: "Daga", tipo: "arma", efecto: { tipo: "arma", dado: "1d4", hab: "fin", rango: 1 } },
+  hacha: { nombre: "Gran hacha", tipo: "arma", efecto: { tipo: "arma", dado: "1d12", hab: "fue", rango: 1 } },
+  maza: { nombre: "Maza", tipo: "arma", efecto: { tipo: "arma", dado: "1d6", hab: "fue", rango: 1 } },
+  baston: { nombre: "Bastón", tipo: "arma", efecto: { tipo: "arma", dado: "1d6", hab: "fue", rango: 1 } },
+  arco_largo: { nombre: "Arco largo", tipo: "arma", efecto: { tipo: "arma", dado: "1d8", hab: "des", rango: 14 } },
+  arco_corto: { nombre: "Arco corto", tipo: "arma", efecto: { tipo: "arma", dado: "1d6", hab: "des", rango: 8 } },
+  ballesta: { nombre: "Ballesta ligera", tipo: "arma", efecto: { tipo: "arma", dado: "1d8", hab: "des", rango: 10 } },
+  jabalina: { nombre: "Jabalinas", tipo: "arma", efecto: { tipo: "arma", dado: "1d6", hab: "fue", rango: 6 } },
+  cuero: { nombre: "Armadura de cuero", tipo: "armadura", efecto: { tipo: "armadura", ca: 11, maxDex: null } },
+  tunica: { nombre: "Túnica rúnica", tipo: "armadura", efecto: { tipo: "armadura", ca: 12, maxDex: null } },
+  mallas_c: { nombre: "Camisote de mallas", tipo: "armadura", efecto: { tipo: "armadura", ca: 14, maxDex: 2 } },
+  cota: { nombre: "Cota de mallas", tipo: "armadura", efecto: { tipo: "armadura", ca: 16, maxDex: 0 } },
+  placas: { nombre: "Armadura de placas", tipo: "armadura", efecto: { tipo: "armadura", ca: 18, maxDex: 0 } },
+  escudo: { nombre: "Escudo", tipo: "armadura", efecto: { tipo: "escudo" } },
+  pocion: { nombre: "Poción de curación", tipo: "consumible", desc: "Recupera 2d4+2 PV.", efecto: { tipo: "curar", dado: "2d4+2" } },
+  pocion_g: { nombre: "Poción de curación mayor", tipo: "consumible", desc: "Recupera 4d4+4 PV.", efecto: { tipo: "curar", dado: "4d4+4" } },
+  cuerda: { nombre: "Cuerda (15 m)", tipo: "objeto" }, antorchas: { nombre: "Antorchas", tipo: "objeto" }, raciones: { nombre: "Raciones", tipo: "objeto" },
+  ganzuas: { nombre: "Ganzúas", tipo: "objeto", desc: "Útiles de ladrón." }, grimorio: { nombre: "Libro de conjuros", tipo: "objeto" }, simbolo: { nombre: "Símbolo sagrado", tipo: "objeto" },
+  laud: { nombre: "Laúd", tipo: "objeto", desc: "Instrumento musical." }
+};
+function mkItem(k, qty = 1) {
+  const b = CAT[k];
+  return { id: uid(), nombre: b.nombre, desc: b.desc || "", tipo: b.tipo, qty, efecto: b.efecto ? Object.assign({}, b.efecto) : null, eq: false };
+}
+// Valida un objeto inventado por la IA: solo se admiten efectos conocidos y con límites.
+function cleanItem(raw, level = 1) {
+  if (!raw || typeof raw !== "object" || !isText(raw.nombre)) return null;
+  const item = { id: uid(), nombre: trunc(raw.nombre.trim(), 50), desc: asText(raw.desc, 160), tipo: ["arma", "armadura", "consumible", "objeto"].includes(raw.tipo) ? raw.tipo : "objeto", qty: clamp(Math.round(+raw.cantidad || +raw.qty || 1), 1, 99), efecto: null, eq: false };
+  const e = raw.efecto;
+  if (e && typeof e === "object") {
+    const maxAvg = 4 + level * 2.2;
+    if (e.tipo === "curar" && parseDice(e.dado)) item.efecto = { tipo: "curar", dado: capDice(e.dado, 6 + level * 3) };
+    else if (e.tipo === "arma" && parseDice(e.dado)) { item.tipo = "arma"; item.efecto = { tipo: "arma", dado: capDice(e.dado, maxAvg + 2), hab: ["fue", "des", "fin"].includes(e.hab) ? e.hab : "fue", rango: clamp(Math.round(+e.rango || 1), 1, 14), bonus: clamp(Math.round(+e.bonus || 0), 0, 3) }; }
+    else if (e.tipo === "armadura") { item.tipo = "armadura"; item.efecto = { tipo: "armadura", ca: clamp(Math.round(+e.ca || 11), 10, 18), maxDex: e.maxDex == null ? null : clamp(Math.round(+e.maxDex), 0, 2) }; }
+    else if (e.tipo === "escudo") { item.tipo = "armadura"; item.efecto = { tipo: "escudo" }; }
+    else if (e.tipo === "bonus_ca") item.efecto = { tipo: "bonus_ca", valor: clamp(Math.round(+e.valor || 1), 1, 2) };
+  }
+  if (item.tipo === "consumible" && !item.efecto) item.tipo = "objeto";
+  return item;
+}
+function addItem(ch, item) {
+  const same = ch.inv.find(i => norm(i.nombre) === norm(item.nombre));
+  if (same) same.qty += item.qty; else ch.inv.push(item);
+}
+function weaponOf(ch) { return ch.inv.find(i => i.eq && i.efecto?.tipo === "arma") || { nombre: "Puños", efecto: { tipo: "arma", dado: "1d2", hab: "fue", rango: 1 }, unarmed: true }; }
+function weaponStats(ch, w = weaponOf(ch)) {
+  const e = w.efecto, ab = e.hab === "fin" ? (mod(ch.ab.des) >= mod(ch.ab.fue) ? "des" : "fue") : e.hab;
+  return { ab, m: mod(ch.ab[ab]), atk: mod(ch.ab[ab]) + profB(ch.level) + (e.bonus || 0), dmg: mod(ch.ab[ab]) + (e.bonus || 0), dado: e.dado, rango: e.rango || 1, finesse: e.hab === "fin" || (e.rango || 1) > 1 };
+}
+function acOf(ch) {
+  const dexM = mod(ch.ab.des), armor = ch.inv.find(i => i.eq && i.efecto?.tipo === "armadura");
+  let ac = armor ? armor.efecto.ca + (armor.efecto.maxDex == null ? dexM : Math.min(dexM, armor.efecto.maxDex)) : 10 + dexM + (ch.cls === "barbaro" ? mod(ch.ab.con) : 0);
+  if (ch.inv.some(i => i.eq && i.efecto?.tipo === "escudo")) ac += 2;
+  ch.inv.forEach(i => { if (i.eq && i.efecto?.tipo === "bonus_ca") ac += i.efecto.valor; });
+  return ac;
+}
+
+/* ---------- Clases ---------- */
+const lvlDice = (l, a, b, c) => l >= 11 ? c : l >= 5 ? b : a;
+const CLASSES = {
+  guerrero: { n: "Guerrero", emoji: "⚔️", hd: 10, main: ["fue", "con"], saves: ["fue", "con"], order: ["fue", "con", "des", "sab", "car", "int"], skills: ["atletismo", "intimidacion", "percepcion", "supervivencia", "historia", "acrobacias"],
+    desc: "Maestro de las armas y la armadura. Resistente y fiable.", kit: ["cota", "espada_larga", "escudo", "arco_corto", "pocion", "cuerda", "raciones"], extraAttack: 5,
+    acts: [{ id: "aliento", n: "Tomar aliento", t: "heal", self: true, bonus: true, dado: "1d10", flat: "level", uses: l => 1 + (l >= 5 ? 1 : 0), desc: "Recuperas 1d10 + nivel PV." },
+      { id: "brutal", n: "Golpe brutal", t: "wattack", extra: "1d8", min: 3, uses: l => 2 + (l >= 7 ? 1 : 0), desc: "Ataque con arma con +1d8 de daño." }] },
+  mago: { n: "Mago", emoji: "🧙", hd: 6, main: ["int", "con"], saves: ["int", "sab"], order: ["int", "con", "des", "sab", "car", "fue"], skills: ["arcanos", "historia", "investigacion", "perspicacia", "medicina", "religion"],
+    desc: "Erudito de lo arcano. Frágil, pero devastador a distancia.", kit: ["tunica", "baston", "daga", "grimorio", "pocion", "raciones"],
+    acts: [{ id: "rayo", n: "Rayo de fuego", t: "spell", ab: "int", dado: l => lvlDice(l, "1d10", "2d10", "3d10"), rango: 12, desc: "Ataque de conjuro a distancia. Sin límite de usos." },
+      { id: "misil", n: "Proyectil mágico", t: "auto", darts: l => 3 + (l >= 5 ? 1 : 0), dado: "1d4+1", rango: 12, uses: l => 2 + Math.ceil(l / 2), desc: "Dardos de fuerza que nunca fallan." },
+      { id: "bola", n: "Bola de fuego", t: "save", ab: "int", save: "des", dado: l => l >= 9 ? "8d6" : "6d6", rango: 12, radius: 2, half: true, min: 5, uses: l => l >= 9 ? 3 : 2, desc: "Explosión en área (daña también a aliados)." }] },
+  picaro: { n: "Pícaro", emoji: "🗡️", hd: 8, main: ["des", "int"], saves: ["des", "int"], order: ["des", "con", "int", "car", "sab", "fue"], skills: ["sigilo", "juego_de_manos", "acrobacias", "percepcion", "enganio", "investigacion"], expert: ["sigilo", "juego_de_manos"],
+    desc: "Ágil y letal. Ataque furtivo si hay un aliado junto al objetivo.", kit: ["cuero", "estoque", "arco_corto", "daga", "ganzuas", "pocion", "cuerda"],
+    acts: [{ id: "astuta", n: "Carrera astuta", t: "dash", bonus: true, desc: "Correr como acción adicional." }] },
+  clerigo: { n: "Clérigo", emoji: "✨", hd: 8, main: ["sab", "con"], saves: ["sab", "car"], order: ["sab", "con", "fue", "car", "des", "int"], skills: ["medicina", "religion", "perspicacia", "persuasion", "historia", "percepcion"],
+    desc: "Canal del poder divino. Sana y castiga.", kit: ["cota", "maza", "escudo", "simbolo", "pocion", "raciones"],
+    acts: [{ id: "llama", n: "Llama sagrada", t: "save", ab: "sab", save: "des", dado: l => lvlDice(l, "1d8", "2d8", "3d8"), rango: 10, radius: 0, half: false, desc: "Fuego radiante. Sin límite de usos." },
+      { id: "curar", n: "Curar heridas", t: "heal", ab: "sab", dado: "1d8", rango: 1, uses: l => 2 + Math.floor(l / 2), desc: "Curas 1d8 + Sabiduría a alguien a tu lado." },
+      { id: "palabra", n: "Palabra de curación", t: "heal", ab: "sab", bonus: true, dado: "1d4", rango: 12, uses: l => 2 + Math.floor(l / 3), desc: "Curación a distancia como acción adicional." }] },
+  barbaro: { n: "Bárbaro", emoji: "🪓", hd: 12, main: ["fue", "con"], saves: ["fue", "con"], order: ["fue", "con", "des", "sab", "car", "int"], skills: ["atletismo", "intimidacion", "supervivencia", "percepcion", "trato_con_animales", "naturaleza"],
+    desc: "Furia salvaje: más daño y menos heridas.", kit: ["hacha", "jabalina", "pocion", "cuerda", "raciones"], extraAttack: 5,
+    acts: [{ id: "furia", n: "Furia", t: "buff", kind: "furia", self: true, bonus: true, uses: l => 2 + (l >= 3 ? 1 : 0) + (l >= 6 ? 1 : 0), desc: "+2 de daño cuerpo a cuerpo y recibes la mitad de daño en combate." }] },
+  bardo: { n: "Bardo", emoji: "🎶", hd: 8, main: ["car", "des"], saves: ["des", "car"], order: ["car", "des", "con", "sab", "int", "fue"], skills: ["interpretacion", "persuasion", "enganio", "historia", "perspicacia", "acrobacias"],
+    desc: "Voz, ingenio y magia. Apoya e inspira.", kit: ["cuero", "estoque", "laud", "daga", "pocion", "raciones"],
+    acts: [{ id: "burla", n: "Burla cruel", t: "save", ab: "car", save: "sab", dado: l => lvlDice(l, "1d6", "2d6", "3d6"), rango: 12, radius: 0, half: false, cond: "burlado", desc: "Daño psíquico; el objetivo ataca con desventaja." },
+      { id: "inspirar", n: "Inspiración", t: "buff", kind: "inspirar", bonus: true, rango: 12, uses: l => 2 + Math.floor(l / 3), desc: "Un aliado suma 1d6 (1d8 desde nivel 5) a su próxima tirada de d20." },
+      { id: "palabra", n: "Palabra de curación", t: "heal", ab: "car", bonus: true, dado: "1d4", rango: 12, uses: l => 2 + Math.floor(l / 3), desc: "Curación a distancia." }] },
+  explorador: { n: "Explorador", emoji: "🏹", hd: 10, main: ["des", "sab"], saves: ["fue", "des"], order: ["des", "sab", "con", "fue", "int", "car"], skills: ["supervivencia", "sigilo", "percepcion", "naturaleza", "trato_con_animales", "atletismo"],
+    desc: "Cazador y rastreador. Letal con el arco.", kit: ["mallas_c", "arco_largo", "espada_corta", "pocion", "cuerda", "raciones"], extraAttack: 5,
+    acts: [{ id: "marca", n: "Marca del cazador", t: "buff", kind: "marca", bonus: true, rango: 14, uses: l => 2 + Math.floor(l / 2), desc: "Tus ataques hacen +1d6 al objetivo marcado." }] },
+  paladin: { n: "Paladín", emoji: "🛡️", hd: 10, main: ["fue", "car"], saves: ["sab", "car"], order: ["fue", "car", "con", "sab", "des", "int"], skills: ["atletismo", "persuasion", "religion", "intimidacion", "medicina", "perspicacia"],
+    desc: "Guerrero sagrado. Golpes divinos y curación.", kit: ["cota", "espada_larga", "escudo", "simbolo", "pocion", "raciones"], extraAttack: 5,
+    acts: [{ id: "castigo", n: "Castigo divino", t: "wattack", extra: "2d8", uses: l => 1 + Math.floor(l / 2), desc: "Ataque con arma con +2d8 de daño radiante." },
+      { id: "manos", n: "Imposición de manos", t: "heal", ab: "car", dado: "1d8", rango: 1, uses: l => 2 + Math.floor(l / 2), desc: "Curas 1d8 + Carisma a alguien a tu lado." }] }
+};
+const CLASS_SYN = { hechicero: "mago", brujo: "mago", conjurador: "mago", ladron: "picaro", asesino: "picaro", picaro: "picaro", sacerdote: "clerigo", monje: "guerrero", caballero: "paladin", cazador: "explorador", druida: "explorador", arquero: "explorador", barbaro: "barbaro", juglar: "bardo", trovador: "bardo", soldado: "guerrero", luchador: "guerrero" };
+function mapClass(t) {
+  const n = norm(t);
+  for (const k in CLASSES) if (n.includes(norm(CLASSES[k].n)) || n === k) return k;
+  for (const [s, k] of Object.entries(CLASS_SYN)) if (n.includes(s)) return k;
+  return "guerrero";
+}
+const RACES = { humano: { n: "Humano", b: { fue: 1, des: 1, con: 1, int: 1, sab: 1, car: 1 } }, elfo: { n: "Elfo", b: { des: 2 } }, enano: { n: "Enano", b: { con: 2 } }, mediano: { n: "Mediano", b: { des: 2 } },
+  draconido: { n: "Dracónido", b: { fue: 2, car: 1 } }, gnomo: { n: "Gnomo", b: { int: 2 } }, semielfo: { n: "Semielfo", b: { car: 2, des: 1, con: 1 } }, semiorco: { n: "Semiorco", b: { fue: 2, con: 1 } }, tiefling: { n: "Tiefling", b: { car: 2, int: 1 } } };
+function cleanBonus(b) {
+  const out = {}; let sum = 0;
+  if (b && typeof b === "object") for (const k of AB_KEYS) { const v = clamp(Math.round(+b[k] || 0), 0, 2); if (v && sum + v <= 3) { out[k] = v; sum += v; } }
+  return out;
+}
+function actionsFor(ch) {
+  const l = ch.level, out = [];
+  for (const a of CLASSES[ch.cls].acts) {
+    if (l < (a.min || 1)) continue;
+    const o = Object.assign({}, a);
+    ["dado", "darts"].forEach(k => { if (typeof a[k] === "function") o[k] = a[k](l); });
+    o.max = typeof a.uses === "function" ? a.uses(l) : null;
+    o.left = o.max == null ? null : Math.max(0, o.max - ((ch.used || {})[a.id] || 0));
+    out.push(o);
+  }
+  return out;
+}
+const attackCount = ch => (CLASSES[ch.cls].extraAttack && ch.level >= CLASSES[ch.cls].extraAttack) ? 2 : 1;
+
+/* ---------- Personajes ---------- */
+function standardArray(order) { const vals = [15, 14, 13, 12, 10, 8]; return Object.fromEntries(order.map((k, i) => [k, vals[i]])); }
+function roll4d6() { const r = [d(6), d(6), d(6), d(6)].sort((a, b) => a - b); return r[1] + r[2] + r[3]; }
+function buildCharacter(dr) {
+  const cls = CLASSES[dr.cls] ? dr.cls : "guerrero", c = CLASSES[cls], level = clamp(Math.round(dr.level || 1), 1, MAX_LEVEL);
+  const base = Object.assign(standardArray(c.order), dr.abil || {}), bonus = dr.raceKey && RACES[dr.raceKey] ? RACES[dr.raceKey].b : cleanBonus(dr.raceBonus);
+  const ab = {}; AB_KEYS.forEach(k => { ab[k] = clamp((+base[k] || 10) + (bonus[k] || 0), 3, 20); });
+  let skills = [...new Set((dr.skills || []).filter(k => SKILLS[k]))].slice(0, 4);
+  for (const k of c.skills) if (skills.length < 4 && !skills.includes(k)) skills.push(k);
+  const ch = { id: uid(), name: trunc((dr.name || "Aventurero").trim(), 30) || "Aventurero", race: trunc(dr.race || "Humano", 30), cls, level, xp: XP_LEVELS[level - 1], emoji: Array.from(String(dr.emoji || c.emoji)).slice(0, 3).join("") || c.emoji,
+    bg: asText(dr.bg, 80), appearance: asText(dr.appearance, 300), personality: asText(dr.personality, 300), backstory: asText(dr.backstory, 700), ab, skills, expert: c.expert ? c.expert.slice() : [],
+    hpMax: 1, hp: 1, hdMax: level, hdLeft: level, used: {}, conds: [], inv: [], downed: false, dead: false, ds: { ok: 0, fail: 0 }, inspired: 0 };
+  ch.hpMax = Math.max(1, c.hd + (level - 1) * (Math.floor(c.hd / 2) + 1) + level * mod(ab.con));
+  ch.hp = ch.hpMax;
+  c.kit.forEach(k => ch.inv.push(mkItem(k, k === "pocion" ? 2 : k === "raciones" ? 3 : 1)));
+  ch.inv.forEach(i => { if (i.tipo === "arma" || i.tipo === "armadura") i.eq = false; });
+  const w = ch.inv.find(i => i.tipo === "arma"); if (w) w.eq = true;
+  const a = ch.inv.find(i => i.efecto?.tipo === "armadura"); if (a) a.eq = true;
+  const s = ch.inv.find(i => i.efecto?.tipo === "escudo"); if (s) s.eq = true;
+  (dr.extraItems || []).slice(0, 3).forEach(it => { const ci = cleanItem(Object.assign({}, it, { efecto: null, tipo: "objeto" }), level); if (ci) addItem(ch, ci); });
+  return ch;
+}
+function levelUp(ch) {
+  const c = CLASSES[ch.cls];
+  ch.level++;
+  const inc = Math.max(1, Math.floor(c.hd / 2) + 1 + mod(ch.ab.con));
+  ch.hpMax += inc; ch.hp += inc; ch.hdMax = ch.level; ch.hdLeft = Math.min(ch.hdMax, ch.hdLeft + 1);
+  let extra = "";
+  if (ch.level === 4 || ch.level === 8) { c.main.forEach(k => { ch.ab[k] = Math.min(20, ch.ab[k] + 1); }); extra = " Mejora de atributos."; }
+  const news = c.acts.filter(a => (a.min || 1) === ch.level).map(a => a.n);
+  return ch.name + " sube a nivel " + ch.level + " (+" + inc + " PV)." + extra + (news.length ? " Nueva habilidad: " + news.join(", ") + "." : "");
+}
+function gainXp(ch, xp) {
+  ch.xp += xp;
+  const msgs = [];
+  while (ch.level < MAX_LEVEL && ch.xp >= XP_LEVELS[ch.level]) msgs.push(levelUp(ch));
+  return msgs;
+}
+
+/* ---------- Dificultad ---------- */
+const DIFFS = {
+  facil: { n: "Fácil", hp: 0.75, atk: -1, cd: -2, rest: 1, enc: 0, threat: 0.7 },
+  normal: { n: "Normal", hp: 1, atk: 0, cd: 0, rest: 1, enc: 0.1, threat: 1 },
+  dificil: { n: "Difícil", hp: 1.25, atk: 1, cd: 2, rest: 1, enc: 0.2, threat: 1.35 },
+  mortal: { n: "Mortal", hp: 1.5, atk: 2, cd: 4, rest: 0.5, enc: 0.3, threat: 1.8 }
+};
+const diffOf = c => DIFFS[c.settings.difficulty] || DIFFS.normal;
+
+/* ---------- Bestiario: la IA propone, el código limita ---------- */
+const TAGS = { esbirro: [0.2, 0.8, 0.5, 0.5], normal: [0.5, 1.6, 1, 1], jefe: [1.5, 4, 2.5, 2.5] };   // rango PV, peso de amenaza, XP
+const refHP = n => 6 + n * 7;
+function cleanEnemy(raw, partyLevel = 1) {
+  if (!raw || typeof raw !== "object" || !isText(raw.nombre)) return null;
+  const nivel = clamp(Math.round(+raw.nivel || partyLevel), 1, 12), tag = Object.prototype.hasOwnProperty.call(TAGS, raw.tag) ? raw.tag : "normal", r = TAGS[tag], ref = refHP(nivel);
+  const pv = Math.round(clamp(+raw.pv || ref * r[0] * 1.5, ref * r[0], ref * r[1]));
+  const dmgRaw = parseDice(raw.dado) ? raw.dado : "1d" + (4 + 2 * Math.min(3, Math.ceil(nivel / 3))) + "+" + Math.floor(nivel / 2);
+  return { id: uid(), nombre: trunc(raw.nombre.trim(), 40), emoji: Array.from(String(raw.emoji || "👾")).slice(0, 3).join("") || "👾", nivel, tag, pv,
+    ca: clamp(Math.round(+raw.ca || 10 + Math.ceil(nivel / 2)), 8, 19), atq: clamp(Math.round(raw.atq != null && raw.atq !== "" && Number.isFinite(+raw.atq) ? +raw.atq : 3 + Math.floor(nivel / 2)), 0, 10), dado: capDice(dmgRaw, 3 + nivel * 3.2 * (tag === "jefe" ? 1.4 : 1)),
+    rango: clamp(Math.round(+raw.rango || 1), 1, 12), vel: clamp(Math.round(+raw.vel || 5), 2, 9), desc: asText(raw.desc, 160) };
+}
+const xpOf = e => Math.round((20 * e.nivel + 10) * TAGS[e.tag][3]);
+const threatOf = e => (0.5 + e.nivel * 0.5) * TAGS[e.tag][2];
+
+/* ---------- Terrenos y mapas tácticos ---------- */
+const TERRAINS = [
+  { k: "bosque", kw: ["bosq", "selva", "jungla", "arbol", "floresta", "seta", "hongo", "pradera"], floor: "#22381f", wall: "🌳", diff: "🌿", water: "💧", haz: "☠️", w: .1, d: .16 },
+  { k: "cueva", kw: ["cuev", "caver", "mina", "subterr", "tunel"], floor: "#2a2630", wall: "🪨", diff: "🕸️", water: "💧", haz: "🔥", w: .22, d: .08 },
+  { k: "mazmorra", kw: ["mazmorra", "calabozo", "cripta", "tumba", "ruina", "templo", "laberinto"], floor: "#2b2a30", wall: "🧱", diff: "🦴", water: "💧", haz: "🔥", w: .2, d: .07 },
+  { k: "ciudad", kw: ["ciudad", "pueblo", "calle", "aldea", "mercado", "taberna", "puerto", "villa"], floor: "#3a3430", wall: "🏠", diff: "📦", water: "⛲", haz: "🔥", w: .14, d: .08 },
+  { k: "castillo", kw: ["castillo", "fortaleza", "palacio", "torre", "salon", "mansion"], floor: "#34303b", wall: "🏰", diff: "🪑", water: "💧", haz: "🔥", w: .17, d: .06 },
+  { k: "desierto", kw: ["desiert", "dunas", "arena"], floor: "#5a4a2a", wall: "🪨", diff: "🏜️", water: "💧", haz: "🌵", w: .07, d: .12 },
+  { k: "nieve", kw: ["nieve", "hielo", "glaci", "helad", "tundra"], floor: "#3d4a58", wall: "🧊", diff: "❄️", water: "💧", haz: "🧊", w: .09, d: .15 },
+  { k: "pantano", kw: ["pantano", "cienaga", "marisma", "fango"], floor: "#2b3524", wall: "🌳", diff: "🪷", water: "🌊", haz: "☠️", w: .08, d: .22 },
+  { k: "playa", kw: ["playa", "costa", "isla", "barco", "cubierta", " mar"], floor: "#6a5c3a", wall: "🪨", diff: "🐚", water: "🌊", haz: "🦀", w: .06, d: .1 },
+  { k: "volcan", kw: ["volcan", "lava", "infierno", "magma"], floor: "#3a1f1a", wall: "🌋", diff: "🪨", water: "🔥", haz: "🔥", w: .1, d: .1 },
+  { k: "nave", kw: ["nave", "espacio", "estacion", "laborat", "cyber", "ciber", "neon", "futur", "fabrica"], floor: "#1f2a38", wall: "🔩", diff: "📦", water: "⚡", haz: "⚡", w: .16, d: .07 },
+  { k: "llanura", kw: [], floor: "#2f4026", wall: "🪨", diff: "🌾", water: "💧", haz: "🔥", w: .07, d: .12 }
+];
+function matchTerrain(text) {
+  const t = " " + norm(text);
+  return TERRAINS.find(x => x.kw.some(k => t.includes(k))) || TERRAINS[TERRAINS.length - 1];
+}
+const T_FLOOR = 0, T_WALL = 1, T_DIFF = 2, T_WATER = 3, T_HAZ = 4;
+const walkable = t => t !== T_WALL && t !== T_WATER;
+function genMap(w, h, terr) {
+  for (let tries = 0; tries < 40; tries++) {
+    const t = Array.from({ length: h }, () => Array(w).fill(T_FLOOR));
+    const put = (count, type, x0, x1, clump) => {
+      let placed = 0;
+      for (let a = 0; a < 400 && placed < count; a++) {
+        const x = x0 + rnd(Math.max(1, x1 - x0 + 1)), y = rnd(h), len = clump ? 1 + rnd(3) : 1, dx = rnd(2), dy = 1 - dx;
+        for (let i = 0; i < len && placed < count; i++) { const xx = x + dx * i, yy = y + dy * i; if (xx >= x0 && xx <= x1 && yy < h && t[yy][xx] === T_FLOOR) { t[yy][xx] = type; placed++; } }
+      }
+    };
+    const area = w * h;
+    put(Math.round(area * terr.w), T_WALL, 2, w - 3, true);
+    put(Math.round(area * terr.d), T_DIFF, 1, w - 2, true);
+    if (["pantano", "playa", "bosque", "ciudad", "volcan", "nave"].includes(terr.k)) put(Math.round(area * 0.04), T_WATER, 2, w - 3, true);
+    put(Math.round(area * 0.03), T_HAZ, 2, w - 3, false);
+    // todas las casillas de las franjas de salida deben estar conectadas
+    const seen = new Set(), q = []; let sy = 0; while (sy < h && !walkable(t[sy][0])) sy++;
+    if (sy >= h) continue;
+    q.push([0, sy]); seen.add(sy * w);
+    while (q.length) { const [x, y] = q.shift(); for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + ox, ny = y + oy; if (nx >= 0 && ny >= 0 && nx < w && ny < h && walkable(t[ny][nx]) && !seen.has(ny * w + nx)) { seen.add(ny * w + nx); q.push([nx, ny]); } } }
+    let ok = true;
+    for (let y = 0; y < h && ok; y++) for (let x = 0; x < w && ok; x++) if (walkable(t[y][x]) && !seen.has(y * w + x)) ok = false;
+    if (ok) return t;
+  }
+  return Array.from({ length: h }, () => Array(w).fill(T_FLOOR));
+}
+/* ===================== Campaña, biblia del mundo y memoria ===================== */
+const TONES = { epico: "épico y heroico", oscuro: "oscuro, peligroso y tenso", comico: "cómico y desenfadado", misterio: "misterio e intriga", familiar: "apto para todos los públicos, aventurero y amable" };
+const FREQS = { bajo: "Los combates son poco frecuentes: prioriza exploración, diálogo e ingenio.", medio: "Alterna combate, exploración y diálogo.", alto: "Los combates son frecuentes: la acción manda." };
+const MAP_SIZES = { pequeno: [10, 8, "Pequeño"], medio: [14, 10, "Medio"], grande: [18, 12, "Grande"] };
+const THEMES = { mazmorra: "Mazmorra", bosque: "Bosque", mar: "Mar", ciber: "Neón", sangre: "Sangre", pergamino: "Pergamino" };
+const SKILL_LIST = Object.values(SKILL_NAMES).join(", ");
+
+const alive = c => c.party.filter(p => !p.dead);
+const charById = (c, id) => c.party.find(p => p.id === id);
+function activeChar(c) {
+  const a = charById(c, c.activeId);
+  if (a && !a.dead) return a;
+  return alive(c)[0] || c.party[0] || null;
+}
+function nextActive(c) {
+  const live = alive(c).filter(p => !p.downed);
+  if (!live.length) return;
+  const i = live.findIndex(p => p.id === c.activeId);
+  c.activeId = live[(i + 1) % live.length].id;
+}
+function partyLevel(c) { const l = alive(c); return l.length ? Math.max(1, Math.round(l.reduce((a, p) => a + p.level, 0) / l.length)) : (c.settings.startLevel || 1); }
+
+function newCampaign(premise, settings) {
+  return { id: uid(), v: 1, name: trunc(premise, 40), premise, createdAt: Date.now(), updatedAt: Date.now(), settings, theme: cfg.theme, bible: null, party: [], activeId: null,
+    log: [], facts: [], summary: "", summaryUpTo: 0, turn: 0, quests: [], npcs: [], location: "", places: [], edges: [], gold: 0, pending: null, options: [], combat: null,
+    session: 1, sessions: [], recap: "", started: false };
+}
+
+/* ---------- Biblia del mundo ---------- */
+function bibleCompact(c) {
+  const b = c.bible; if (!b) return "";
+  const bes = b.bestiario.map(e => e.nombre + " (" + e.tag + ", nv" + e.nivel + ")").join("; ");
+  const pnj = c.npcs.length ? c.npcs : b.pnj;
+  return "MUNDO: " + b.titulo + ". " + b.ambientacion + "\nReglas del mundo: " + b.reglas_de_mundo + "\nObjetivo de la campaña: " + b.objetivo +
+    "\nBESTIARIO (enemigos permitidos): " + bes + "\nLUGARES: " + b.lugares.map(l => l.nombre).join("; ") + "\nPNJ: " + pnj.slice(0, 8).map(p => p.nombre + (p.actitud ? " (" + p.actitud + ")" : "")).join("; ") +
+    (b.facciones.length ? "\nFACCIONES: " + b.facciones.map(f => f.nombre).join("; ") : "");
+}
+function biblePrompt(premise, s) {
+  return "Crea la «biblia» de una campaña de rol de mesa (compatible con D&D 5e) a partir de esta premisa del jugador: «" + premise + "».\n" +
+    "Tono: " + TONES[s.tone] + ". Nivel inicial de los personajes: " + s.startLevel + ".\n" +
+    "IMPORTANTE: respeta el universo de la premisa. Si menciona una obra, franquicia, época o género, el bestiario, lugares y PNJ deben ser reconocibles de ese universo (adaptados a un juego de rol). Los enemigos deben encajar con el mundo (si es una historia de Mario: goombas, koopas, etc.).\n" +
+    "Devuelve JSON con esta forma exacta:\n" +
+    '{"titulo":"título corto de la campaña","tema":"mazmorra|bosque|mar|ciber|sangre|pergamino","ambientacion":"2-3 frases","reglas_de_mundo":"2-3 normas que siempre deben cumplirse (magia, tecnología, tono)","objetivo":"gran objetivo de la campaña",' +
+    '"escena_inicial":"dónde y cómo empieza la aventura, 2 frases","bestiario":[{"nombre":"","emoji":"un emoji","tag":"esbirro|normal|jefe","nivel":1,"pv":10,"ca":11,"atq":3,"dado":"1d6+1","rango":1,"desc":"una frase"}],' +
+    '"lugares":[{"nombre":"","desc":"una frase"}],"pnj":[{"nombre":"","desc":"una frase","actitud":"aliado|neutral|hostil"}],"facciones":[{"nombre":"","desc":"una frase"}]}\n' +
+    "Incluye 8 enemigos del bestiario (esbirros, normales y 1-2 jefes; niveles de 1 a 6, rango en casillas: 1 cuerpo a cuerpo, 6-10 a distancia), 5 lugares, 4 PNJ y 2 facciones.";
+}
+function validateBible(j) {
+  need(j && isText(j.titulo), "Falta el título de la campaña.");
+  const bes = (Array.isArray(j.bestiario) ? j.bestiario : []).map(e => cleanEnemy(e, 1)).filter(Boolean).slice(0, 14);
+  need(bes.length >= 2, "El bestiario llegó incompleto.");
+  const list = (a, n, keys) => (Array.isArray(a) ? a : []).filter(x => x && isText(x.nombre)).slice(0, n).map(x => Object.fromEntries(keys.map(k => [k, asText(x[k], k === "nombre" ? 50 : 160)])));
+  return { titulo: asText(j.titulo, 60), tema: THEMES[j.tema] ? j.tema : "mazmorra", ambientacion: asText(j.ambientacion, 500) || "Un mundo por descubrir.", reglas_de_mundo: asText(j.reglas_de_mundo, 400) || "Fantasía clásica.",
+    objetivo: asText(j.objetivo, 300) || "Sobrevivir y descubrir la verdad.", escena_inicial: asText(j.escena_inicial, 400), bestiario: bes, lugares: list(j.lugares, 8, ["nombre", "desc"]),
+    pnj: list(j.pnj, 8, ["nombre", "desc", "actitud"]), facciones: list(j.facciones, 5, ["nombre", "desc"]) };
+}
+
+/* ---------- Memoria por capas ---------- */
+function partyBlock(c) {
+  const rows = c.party.map(p => {
+    const st = p.dead ? "MUERTO" : p.downed ? "inconsciente" : "PV " + p.hp + "/" + p.hpMax;
+    const inv = p.inv.filter(i => i.tipo !== "armadura" || i.eq).slice(0, 8).map(i => i.nombre + (i.qty > 1 ? " x" + i.qty : "")).join(", ");
+    return "- " + p.name + " (" + p.race + " " + CLASSES[p.cls].n + " nv" + p.level + ", " + st + ", CA " + acOf(p) + (p.conds.length ? ", " + p.conds.join("/") : "") + "). " + (p.personality ? "Carácter: " + trunc(p.personality, 90) + ". " : "") + "Lleva: " + inv;
+  });
+  return "GRUPO:\n" + rows.join("\n") + "\nLugar actual: " + (c.location || "sin determinar") + ". Oro del grupo: " + c.gold + ". Misiones activas: " + (c.quests.filter(q => q.estado === "activa").map(q => q.titulo).join("; ") || "ninguna") + ".";
+}
+function relevantFacts(c, query, n = 8) {
+  if (!c.facts.length) return [];
+  const words = new Set(norm(query).split(" ").filter(w => w.length > 3));
+  const scored = c.facts.map((f, i) => {
+    let s = i / c.facts.length;                         // los recientes pesan algo más
+    norm(f.t).split(" ").forEach(w => { if (words.has(w)) s += 2; });
+    if (f.pin) s += 1.5;
+    return { f, s };
+  }).sort((a, b) => b.s - a.s).slice(0, n);
+  return scored.map(x => x.f).sort((a, b) => a.n - b.n).map(f => f.t);
+}
+function recentLog(c, n = 6) {
+  return c.log.filter(l => ["dm", "pl", "roll", "cmb"].includes(l.k)).slice(-n).map(l => (l.k === "dm" ? "NARRADOR: " : l.k === "pl" ? "JUGADOR " + (l.who || "") + ": " : "RESULTADO: ") + trunc(l.text, 700)).join("\n");
+}
+function rulesBlock(c) {
+  const s = c.settings, solo = alive(c).length === 1;
+  return "REGLAS DEL NARRADOR:\n" +
+    "- Escribe en español, " + (solo ? "hablando al jugador en segunda persona" : "hablando al grupo en segunda persona del plural") + ", entre 70 y 150 palabras. Tono: " + TONES[s.tone] + ". " + FREQS[s.combatFreq] + "\n" +
+    "- NUNCA decidas el resultado de una acción incierta: usa \"pide_tirada\" y detén la narración justo antes del desenlace. No decidas lo que hacen, dicen o sienten los personajes jugadores.\n" +
+    "- No inventes daño, PV ni resultados de combate: si debe haber lucha, usa \"combate\" y el juego la resuelve. Los enemigos salen del BESTIARIO por su nombre exacto; solo crea enemigos nuevos si encajan en el mundo.\n" +
+    "- Como mucho UNA de las dos: \"pide_tirada\" o \"combate\". Si no hace falta ninguna, déjalas en null.\n" +
+    "- Mantén la coherencia con el mundo, el resumen y los hechos. Los PNJ recuerdan lo que ocurrió.\n" +
+    "- habilidad de la tirada: una de [" + SKILL_LIST + "] o \"Salvación de destreza\" (etc.). cd: 8 trivial, 11 fácil, 14 media, 17 difícil, 20 muy difícil.\n" +
+    "- \"opciones\": 3 acciones sugeridas cortas (los jugadores pueden hacer otra cosa). \"hechos\": 0-3 hechos permanentes, concretos y nuevos (muertes, promesas, descubrimientos, objetos clave).\n" +
+    "- Recompensas solo cuando tengan sentido y sean modestas (oro y objetos, nada de PV)." +
+    (s.notes ? "\n- Instrucciones del jugador para la campaña: " + s.notes : "");
+}
+const TURN_SHAPE = 'Responde SOLO con JSON: {"narracion":"...","pide_tirada":null,"combate":null,"opciones":["","",""],"lugar":"nombre del lugar actual","hechos":[],"recompensas":null,"dano":null,"misiones":[],"pnj":[]}\n' +
+  'pide_tirada = {"jugador":"nombre","habilidad":"Sigilo","cd":13,"motivo":"frase corta"}. combate = {"intro":"frase","terreno":"tipo de escenario","enemigos":[{"nombre":"","cantidad":2,"emoji":"","tag":"esbirro|normal|jefe","nivel":1,"pv":8,"ca":10,"atq":2,"dado":"1d4","rango":1}]}. ' +
+  'recompensas = {"oro":0,"objetos":[{"nombre":"","desc":"","tipo":"objeto|arma|consumible","efecto":null}]}. dano = {"jugador":"nombre","dado":"1d6","motivo":"trampa"} (solo daño ambiental leve). misiones = [{"titulo":"","estado":"activa|completada|fallida"}]. pnj = [{"nombre":"","desc":"","actitud":""}].';
+
+function buildTurnPrompt(c, ev) {
+  const query = (ev.text || "") + " " + c.location + " " + (c.log.filter(l => l.k === "dm").slice(-1)[0]?.text || "");
+  const facts = relevantFacts(c, query);
+  return bibleCompact(c) + "\n\n" + partyBlock(c) + "\n\n" +
+    (c.summary ? "RESUMEN DE LO OCURRIDO HASTA AHORA:\n" + c.summary + "\n\n" : "") +
+    (facts.length ? "HECHOS IMPORTANTES RECORDADOS:\n- " + facts.join("\n- ") + "\n\n" : "") +
+    (recentLog(c) ? "ÚLTIMOS SUCESOS:\n" + recentLog(c) + "\n\n" : "") +
+    rulesBlock(c) + "\n\nAHORA: " + ev.prompt + "\n\n" + TURN_SHAPE;
+}
+function validateTurn(j) {
+  need(j && isText(j.narracion), "La IA no escribió narración.");
+  const out = { narracion: asText(j.narracion, 1800), opciones: [], hechos: [], misiones: [], pnj: [], lugar: asText(j.lugar, 60) };
+  out.opciones = (Array.isArray(j.opciones) ? j.opciones : []).filter(isText).map(o => asText(o, 90)).slice(0, 4);
+  out.hechos = (Array.isArray(j.hechos) ? j.hechos : []).filter(isText).map(h => asText(h, 180)).slice(0, 3);
+  out.misiones = (Array.isArray(j.misiones) ? j.misiones : []).filter(m => m && isText(m.titulo)).map(m => ({ titulo: asText(m.titulo, 80), estado: ["completada", "fallida"].includes(m.estado) ? m.estado : "activa" })).slice(0, 3);
+  out.pnj = (Array.isArray(j.pnj) ? j.pnj : []).filter(p => p && isText(p.nombre)).map(p => ({ nombre: asText(p.nombre, 40), desc: asText(p.desc, 140), actitud: asText(p.actitud, 20) })).slice(0, 3);
+  const t = j.pide_tirada;
+  if (t && typeof t === "object" && isText(t.habilidad)) out.tirada = { jugador: asText(t.jugador, 40), habilidad: asText(t.habilidad, 40), cd: clamp(Math.round(+t.cd || 13), 5, 24), motivo: asText(t.motivo, 120) };
+  const cb = j.combate;
+  if (!out.tirada && cb && typeof cb === "object" && Array.isArray(cb.enemigos) && cb.enemigos.length) out.combate = { intro: asText(cb.intro, 240), terreno: asText(cb.terreno, 60), enemigos: cb.enemigos.filter(e => e && isText(e.nombre)).slice(0, 8).map(e => Object.assign({}, e, { cantidad: clamp(Math.round(+e.cantidad || 1), 1, 10) })) };
+  const r = j.recompensas;
+  if (r && typeof r === "object") out.recompensas = { oro: clamp(Math.round(+r.oro || 0), 0, 500), objetos: (Array.isArray(r.objetos) ? r.objetos : []).slice(0, 3) };
+  const dn = j.dano;
+  if (dn && typeof dn === "object" && parseDice(dn.dado)) out.dano = { jugador: asText(dn.jugador, 40), dado: dn.dado, motivo: asText(dn.motivo, 80) };
+  return out;
+}
+
+/* ---------- Aplicar lo que propone la IA (siempre validado) ---------- */
+function addLog(c, k, text, extra) { c.log.push(Object.assign({ id: uid(), k, text, t: Date.now() }, extra || {})); }
+function addFact(c, text, pin) {
+  const t = asText(text, 180);
+  if (!t || c.facts.some(f => norm(f.t) === norm(t))) return;
+  c.facts.push({ t, n: c.turn, pin: !!pin });
+  if (c.facts.length > 220) { const i = c.facts.findIndex(f => !f.pin); c.facts.splice(i < 0 ? 0 : i, 1); }
+}
+function findChar(c, name) {
+  const n = norm(name); if (!n) return null;
+  return c.party.find(p => !p.dead && (norm(p.name) === n || norm(p.name).includes(n) || n.includes(norm(p.name)))) || null;
+}
+function setLocation(c, name) {
+  if (!name || norm(name) === norm(c.location)) return;
+  const prev = c.location;
+  c.location = name;
+  let node = c.places.find(p => norm(p.n) === norm(name));
+  if (!node) { node = { id: uid(), n: name, visits: 0, turn: c.turn }; c.places.push(node); }
+  node.visits++;
+  if (prev) {
+    const a = c.places.find(p => norm(p.n) === norm(prev));
+    if (a && a !== node && !c.edges.some(e => (e[0] === a.id && e[1] === node.id) || (e[0] === node.id && e[1] === a.id))) c.edges.push([a.id, node.id]);
+  }
+}
+function spawnList(c, cb) {
+  const lvl = partyLevel(c), diff = diffOf(c), out = [];
+  const known = c.bible.bestiario;
+  for (const req of cb.enemigos) {
+    let base = known.find(e => norm(e.nombre) === norm(req.nombre)) || known.find(e => norm(e.nombre).includes(norm(req.nombre)) || norm(req.nombre).includes(norm(e.nombre)));
+    if (!base) {
+      base = cleanEnemy(req, lvl);
+      if (!base) continue;
+      if (known.length < 24) known.push(base);          // el mundo recuerda al enemigo nuevo
+    }
+    out.push({ base: scaleEnemy(base, lvl), n: req.cantidad });
+  }
+  // presupuesto de amenaza según el grupo y la dificultad
+  const live = alive(c).filter(p => !p.downed).length || 1;
+  const budget = live * (1 + lvl * 0.6) * diff.threat * 1.15;
+  const list = []; let spent = 0;
+  for (const g of out) for (let i = 0; i < g.n; i++) {
+    const th = threatOf(g.base);
+    if (list.length && spent + th > budget) continue;
+    list.push(g.base); spent += th;
+    if (list.length >= 12) break;
+  }
+  return list.length ? list : out.slice(0, 1).map(g => g.base);
+}
+function scaleEnemy(e, lvl) {
+  if (e.nivel <= lvl + 2) return e;
+  const r = lvl / e.nivel;
+  return Object.assign({}, e, { nivel: lvl, pv: Math.max(4, Math.round(e.pv * r)), atq: Math.max(0, e.atq - Math.round((e.nivel - lvl) / 2)), ca: Math.min(e.ca, 11 + Math.ceil(lvl / 2)), dado: capDice(e.dado, 3 + lvl * 3.2 * (e.tag === "jefe" ? 1.4 : 1)) });
+}
+function applyTurn(c, t, who) {
+  c.turn++;
+  addLog(c, "dm", t.narracion);
+  setLocation(c, t.lugar);
+  t.hechos.forEach(h => addFact(c, h));
+  t.misiones.forEach(m => {
+    const q = c.quests.find(x => norm(x.titulo) === norm(m.titulo));
+    if (q) q.estado = m.estado; else c.quests.push({ id: uid(), titulo: m.titulo, estado: m.estado });
+    addLog(c, "sys", (m.estado === "activa" ? "📜 Nueva misión: " : m.estado === "completada" ? "✅ Misión completada: " : "❌ Misión fallida: ") + m.titulo);
+  });
+  t.pnj.forEach(p => { const n = c.npcs.find(x => norm(x.nombre) === norm(p.nombre)); if (n) Object.assign(n, p); else c.npcs.push(p); });
+  const lvl = partyLevel(c), target = who || activeChar(c);
+  if (t.recompensas) {
+    const g = Math.min(t.recompensas.oro, 40 * lvl);
+    if (g > 0) { c.gold += g; addLog(c, "sys", "💰 +" + g + " de oro."); }
+    t.recompensas.objetos.forEach(o => {
+      const it = cleanItem(o, lvl);
+      if (it && target) { addItem(target, it); addLog(c, "sys", "🎒 " + target.name + " obtiene: " + it.nombre + (it.efecto ? " (" + describeEffect(it) + ")" : "") + "."); }
+    });
+  }
+  if (t.dano) {
+    const victim = findChar(c, t.dano.jugador) || target;
+    if (victim && !victim.dead) {
+      const r = rollDice(capDice(t.dano.dado, 2 + lvl * 2.5));
+      victim.hp = Math.max(1, victim.hp - r.total);
+      addLog(c, "sys", "💥 " + victim.name + " sufre " + r.total + " de daño" + (t.dano.motivo ? " (" + t.dano.motivo + ")" : "") + ".");
+      sfx("hit");
+    }
+  }
+  c.pending = null; c.options = t.opciones;
+  if (t.tirada) {
+    const ch = findChar(c, t.tirada.jugador) || target;
+    const chk = resolveCheck(t.tirada.habilidad);
+    c.pending = { who: ch.id, label: chk.label, kind: chk.kind, key: chk.key, cd: clamp(t.tirada.cd + diffOf(c).cd, 5, 28), motivo: t.tirada.motivo };
+  }
+  if (t.combate) c.pendingCombat = t.combate;
+}
+
+/* ---------- Turno del DM ---------- */
+let busy = false, lastEvent = null, undoSnap = null, waitText = "";
+async function dmTurn(ev, retry) {
+  const c = cur;
+  if (!c || busy) return;
+  busy = true; lastEvent = ev; waitText = ""; renderAll();
+  if (!retry) undoSnap = JSON.stringify(c);
+  try {
+    const t = await askAI(buildTurnPrompt(c, ev), validateTurn, { onWait: s => { waitText = "Servicios gratuitos ocupados, reintentando en " + s + " s…"; renderBusy(); } });
+    if (cur !== c) return;
+    applyTurn(c, t, ev.who ? charById(c, ev.who) : null);
+    lastEvent = null; c.started = true;
+    if (c.pendingCombat) { const cb = c.pendingCombat; c.pendingCombat = null; sfx("bad"); startCombat(cb); }
+    else if (c.pending && cfg.autoRoll) { busy = false; await flush(); renderAll(); doPendingRoll(); return; }
+    else sfx("good");
+    if (ev.rotate) nextActive(c);
+    maybeSummarize(c);
+  } catch (e) {
+    if (cur === c) { c.error = e.message || "Error de la IA"; }
+  } finally { busy = false; if (cur === c) { save(); renderAll(); scrollLog(); } }
+}
+function retryTurn() { if (cur) { cur.error = ""; if (lastEvent) dmTurn(lastEvent, true); } }
+function undoTurn() {
+  if (!undoSnap || busy) return;
+  const snap = JSON.parse(undoSnap); snap.error = "";
+  campaigns.set(snap.id, snap); cur = snap; undoSnap = null; lastEvent = null; save(); renderAll();
+  toast("Turno deshecho.");
+}
+
+/* ---------- Resumen automático (la memoria a largo plazo) ---------- */
+let summarizing = false;
+async function maybeSummarize(c) {
+  const mem = c.log.filter(l => ["dm", "pl", "roll", "cmb"].includes(l.k));
+  const fresh = mem.length - (c.summaryUpTo || 0);
+  if (summarizing || fresh < 18) return;
+  summarizing = true;
+  const upTo = mem.length - 6, chunk = mem.slice(c.summaryUpTo || 0, upTo);
+  const text = chunk.map(l => (l.k === "dm" ? "NARRADOR: " : l.k === "pl" ? "JUGADOR: " : "RESULTADO: ") + trunc(l.text, 500)).join("\n");
+  const prompt = "Resume en español, en un solo párrafo de máximo 900 caracteres, lo que ha ocurrido en esta campaña de rol. Conserva nombres, lugares, decisiones, promesas, objetos clave y consecuencias; descarta el adorno.\n\n" +
+    (c.summary ? "RESUMEN PREVIO:\n" + c.summary + "\n\n" : "") + "NUEVOS SUCESOS:\n" + text + '\n\nResponde SOLO con JSON: {"resumen":"..."}';
+  try {
+    const r = await askAI(prompt, j => { need(j && isText(j.resumen), "Resumen vacío."); return asText(j.resumen, 1100); }, { deadline: 70000 });
+    c.summary = r; c.summaryUpTo = upTo; save();
+  } catch (e) {
+    if (fresh > 40) { c.summary = trunc((c.summary + " " + chunk.filter(l => l.k === "dm").map(l => trunc(l.text, 140)).join(" ")), 1100); c.summaryUpTo = upTo; save(); }
+  } finally { summarizing = false; }
+}
+
+/* ---------- Tiradas pendientes ---------- */
+function doPendingRoll() {
+  const c = cur, p = c?.pending; if (!c || !p || busy) return;
+  const ch = charById(c, p.who) || activeChar(c);
+  const bonus = checkBonus(ch, p), r = d20();
+  let extra = 0, ins = "";
+  if (ch.inspired) { extra = d(ch.inspired); ins = " +" + extra + " inspiración"; ch.inspired = 0; }
+  const total = r.val + bonus + extra, ok = total >= p.cd;
+  const detail = ch.name + " · " + p.label + ": d20 " + r.val + " " + sgn(bonus) + ins + " = " + total + " vs CD " + p.cd;
+  addLog(c, "roll", detail + (r.val === 20 ? " — ¡20 natural!" : r.val === 1 ? " — ¡1 natural!" : "") + (ok ? " — ÉXITO" : " — FALLO"), { ok, nat: r.val, die: r.val });
+  sfx("roll");
+  c.pending = null;
+  dmTurn({ kind: "roll", who: ch.id, rotate: true, prompt: "Resultado de la tirada. " + ch.name + " intentó «" + (p.motivo || p.label) + "» (" + p.label + "): sacó " + total + " contra CD " + p.cd + " → " + (ok ? "ÉXITO" : "FALLO") +
+    (r.val === 20 ? " (20 natural: éxito espectacular)" : r.val === 1 ? " (1 natural: fallo catastrófico o cómico)" : "") + (total - p.cd >= 5 ? " por mucho margen" : p.cd - total >= 5 ? " por mucho margen" : "") + ". Narra las consecuencias y continúa la historia." });
+}
+function submitAction(text) {
+  const c = cur, ch = activeChar(c);
+  text = String(text || "").trim();
+  if (!c || !ch || !text || busy) return;
+  addLog(c, "pl", text, { who: ch.name });
+  dmTurn({ kind: "action", who: ch.id, text, rotate: true, prompt: ch.name + " (jugador activo) hace o dice: «" + text + "». Narra la reacción del mundo; si el resultado es incierto, pide una tirada." });
+}
+function startAdventure() {
+  const c = cur;
+  if (!c.party.length) return toast("Crea al menos un personaje.");
+  c.activeId = c.party[0].id;
+  const names = c.party.map(p => p.name + " (" + p.race + " " + CLASSES[p.cls].n + ")").join(", ");
+  addLog(c, "sys", "Comienza la campaña «" + c.bible.titulo + "».");
+  dmTurn({ kind: "start", prompt: "Comienza la aventura. Describe la escena inicial (" + (c.bible.escena_inicial || "elige un buen comienzo") + ") presentando el gancho. Los protagonistas son: " + names + ". Termina dando margen para actuar; no pidas tirada ni combate todavía salvo que la escena lo exija." });
+}
+
+/* ---------- Descansos ---------- */
+function shortRest(c) {
+  const lines = [];
+  alive(c).forEach(p => {
+    if (p.downed) { p.downed = false; p.hp = 1; p.ds = { ok: 0, fail: 0 }; }
+    let healed = 0, spent = 0;
+    while (p.hdLeft > 0 && p.hp < p.hpMax && spent < 3) { const r = Math.max(1, d(CLASSES[p.cls].hd) + mod(p.ab.con)); p.hp = Math.min(p.hpMax, p.hp + r); healed += r; p.hdLeft--; spent++; }
+    Object.keys(p.used).forEach(k => { p.used[k] = Math.max(0, p.used[k] - Math.ceil(p.used[k] / 2)); });
+    if (healed) lines.push(p.name + " +" + healed);
+  });
+  addLog(c, "sys", "🏕️ Descanso corto." + (lines.length ? " " + lines.join(", ") + " PV." : ""));
+  addFact(c, "El grupo hizo un descanso corto en " + (c.location || "el camino") + ".");
+}
+function longRest(c) {
+  alive(c).forEach(p => {
+    const rest = diffOf(c).rest;
+    p.hp = rest < 1 ? Math.min(p.hpMax, Math.max(p.hp, Math.ceil(p.hpMax * 0.5))) : p.hpMax;
+    p.downed = false; p.ds = { ok: 0, fail: 0 }; p.used = {}; p.conds = []; p.inspired = 0;
+    p.hdLeft = Math.min(p.hdMax, p.hdLeft + Math.max(1, Math.floor(p.hdMax / 2)));
+  });
+  addLog(c, "sys", "🌙 Descanso largo: el grupo recupera fuerzas.");
+}
+function doRest(kind) {
+  const c = cur; if (!c || busy || c.combat) return;
+  undoSnap = JSON.stringify(c);
+  if (kind === "short") { shortRest(c); save(); renderAll(); return; }
+  longRest(c);
+  const amb = rnd(100) < diffOf(c).enc * 100;
+  save(); renderAll();
+  if (amb) dmTurn({ kind: "rest", prompt: "El grupo hizo un descanso largo, pero algo lo interrumpe (una emboscada, un visitante, un suceso extraño acorde al mundo). Descríbelo; si es una amenaza, usa «combate».", retry: false });
+  else toast("Descanso largo completado.");
+}
+function describeEffect(it) {
+  const e = it.efecto; if (!e) return "";
+  if (e.tipo === "arma") return e.dado + (e.bonus ? "+" + e.bonus : "") + (e.rango > 1 ? ", alcance " + e.rango : "");
+  if (e.tipo === "armadura") return "CA " + e.ca;
+  if (e.tipo === "escudo") return "+2 CA";
+  if (e.tipo === "curar") return "cura " + e.dado;
+  if (e.tipo === "bonus_ca") return "+" + e.valor + " CA";
+  return "";
+}
+
+/* ---------- Fin de sesión ---------- */
+async function endSession() {
+  const c = cur; if (!c || busy) return;
+  busy = true; waitText = ""; renderAll();
+  const mem = c.log.filter(l => ["dm", "pl", "roll"].includes(l.k)).slice(-14).map(l => trunc(l.text, 350)).join("\n");
+  const prompt = "Escribe un «Anteriormente en la campaña…» en español (máximo 600 caracteres) para retomar la partida la próxima vez: qué ha pasado, dónde están y qué amenaza o decisión queda pendiente.\n\n" +
+    (c.summary ? "RESUMEN:\n" + c.summary + "\n\n" : "") + "ÚLTIMOS SUCESOS:\n" + mem + '\n\nResponde SOLO con JSON: {"recap":"..."}';
+  let recap = "";
+  try { recap = await askAI(prompt, j => { need(j && isText(j.recap), "Recap vacío."); return asText(j.recap, 700); }, { deadline: 60000 }); }
+  catch (e) { recap = trunc(c.log.filter(l => l.k === "dm").slice(-2).map(l => l.text).join(" "), 600); }
+  c.sessions.push({ n: c.session, end: Date.now(), turn: c.turn });
+  c.session++; c.recap = recap; c.recapShown = false;
+  c.summary = trunc((c.summary ? c.summary + " " : "") + "", 1100);
+  addLog(c, "sys", "── Fin de la sesión " + (c.session - 1) + " ──");
+  busy = false; await flush(); closeCampaign();
+  toast("Sesión guardada. Retómala cuando quieras.");
+}
+/* ===================== Combate táctico por turnos (lo arbitra el código, la IA solo narra) ===================== */
+const SPEED = 6;
+let cmbUi = { mode: null }, ticking = false;
+const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+const cbLog = (c, text, cls) => addLog(c, "cb", text, { cls: cls || "" });
+const tokChar = (c, t) => t.side === "p" ? charById(c, t.id) : null;
+const tokLabel = (c, t) => t.side === "p" ? tokChar(c, t).name : t.name;
+const livingTok = (c, t) => t.side === "e" ? t.hp > 0 : !!(tokChar(c, t) && !tokChar(c, t).dead);
+const standing = (c, t) => t.side === "e" ? t.hp > 0 : !!(tokChar(c, t) && !tokChar(c, t).dead && !tokChar(c, t).downed);
+const tokAt = (c, x, y) => c.combat.toks.find(t => t.x === x && t.y === y && livingTok(c, t));
+const curTok = c => c.combat && c.combat.toks.find(t => t.id === c.combat.order[c.combat.turn]);
+const playerTurn = c => { const t = c.combat && curTok(c); return !!(t && t.side === "p" && standing(c, t) && !c.combat.over); };
+
+/* ---------- Geometría ---------- */
+function losClear(tiles, a, b) {
+  let x0 = a.x, y0 = a.y; const x1 = b.x, y1 = b.y, dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx - dy;
+  while (x0 !== x1 || y0 !== y1) {
+    const e2 = 2 * err;
+    if (e2 > -dy) { err -= dy; x0 += sx; }
+    if (e2 < dx) { err += dx; y0 += sy; }
+    if ((x0 !== x1 || y0 !== y1) && tiles[y0][x0] === T_WALL) return false;
+  }
+  return true;
+}
+function inRange(c, a, b, range) {
+  const dist = cheb(a, b);
+  if (dist > range) return false;
+  return dist <= 1 || losClear(c.combat.tiles, a, b);
+}
+// Dijkstra por casillas (8 direcciones; terreno difícil cuesta 2). Los enemigos bloquean, los aliados se atraviesan.
+function dijkstra(c, tok, budget, ignoreTokens) {
+  const cmb = c.combat, W = cmb.w, H = cmb.h, key = (x, y) => y * W + x, best = new Map([[key(tok.x, tok.y), { cost: 0, prev: null, x: tok.x, y: tok.y }]]), open = [key(tok.x, tok.y)], done = new Set();
+  while (open.length) {
+    let bi = 0; for (let i = 1; i < open.length; i++) if (best.get(open[i]).cost < best.get(open[bi]).cost) bi = i;
+    const k = open.splice(bi, 1)[0], cur = best.get(k);
+    if (done.has(k)) continue; done.add(k);
+    for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+      if (!ox && !oy) continue;
+      const nx = cur.x + ox, ny = cur.y + oy;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H || !walkable(cmb.tiles[ny][nx])) continue;
+      const other = ignoreTokens ? null : tokAt(c, nx, ny);
+      if (other && other.side !== tok.side) continue;
+      const cost = cur.cost + (cmb.tiles[ny][nx] === T_DIFF ? 2 : 1);
+      if (cost > budget) continue;
+      const nk = key(nx, ny), old = best.get(nk);
+      if (!old || cost < old.cost) { best.set(nk, { cost, prev: k, x: nx, y: ny, pass: !!other }); open.push(nk); }
+    }
+  }
+  return best;
+}
+function stopCells(c, tok, budget) {
+  const m = dijkstra(c, tok, budget, false), out = [];
+  m.forEach(v => { if (!v.pass && !(v.x === tok.x && v.y === tok.y) && !tokAt(c, v.x, v.y)) out.push(v); });
+  return { map: m, cells: out };
+}
+function pathTo(c, map, x, y) {
+  const out = []; let k = y * c.combat.w + x;
+  while (k != null) { const v = map.get(k); if (!v) break; out.unshift(v); k = v.prev; }
+  return out.slice(1);
+}
+
+/* ---------- Inicio ---------- */
+function startCombat(cb) {
+  const c = cur, terr = matchTerrain((cb.terreno || "") + " " + (c.location || "")), size = MAP_SIZES[c.settings.mapSize] || MAP_SIZES.medio, [w, h] = size;
+  const tiles = genMap(w, h, terr), toks = [], lvl = partyLevel(c), diff = diffOf(c);
+  const free = (x0, x1) => shuffle(Array.from({ length: h }, (_, y) => Array.from({ length: x1 - x0 + 1 }, (_, i) => ({ x: x0 + i, y }))).flat().filter(p => tiles[p.y][p.x] === T_FLOOR || tiles[p.y][p.x] === T_DIFF));
+  const pc = free(0, 1), ec = free(w - 2, w - 1);
+  const enemies = spawnList(c, cb);
+  if (pc.length < alive(c).length || ec.length < enemies.length) { const all = free(0, w - 1); pc.splice(0, pc.length, ...all.filter(p => p.x < w / 2)); ec.splice(0, ec.length, ...all.filter(p => p.x >= w / 2)); }
+  alive(c).forEach(p => { const pos = pc.shift(); if (pos) toks.push({ id: p.id, side: "p", x: pos.x, y: pos.y, dodge: false, furia: false }); p.downed = false; });
+  const counts = {}; enemies.forEach(e => { counts[e.nombre] = (counts[e.nombre] || 0) + 1; });
+  const seen = {};
+  enemies.forEach(e => {
+    const pos = ec.shift(); if (!pos) return;
+    seen[e.nombre] = (seen[e.nombre] || 0) + 1;
+    const hp = Math.max(2, Math.round(e.pv * diff.hp));
+    toks.push({ id: uid(), side: "e", e: Object.assign({}, e, { atq: e.atq + diff.atk }), name: e.nombre + (counts[e.nombre] > 1 ? " " + String.fromCharCode(64 + seen[e.nombre]) : ""), emoji: e.emoji, hp, hpMax: hp, x: pos.x, y: pos.y, dodge: false, burlado: false });
+  });
+  const init = toks.map(t => ({ id: t.id, v: d(20) + (t.side === "p" ? mod(tokChar(c, t).ab.des) : Math.floor(t.e.nivel / 3)), p: t.side === "p" ? 1 : 0 }))
+    .sort((a, b) => b.v - a.v || b.p - a.p);
+  c.combat = { w, h, tiles, terr: terr.k, terrain: terr, intro: cb.intro || "", round: 1, order: init.map(i => i.id), turn: -1, toks, st: null, marks: {}, over: false, xp: toks.filter(t => t.side === "e").reduce((a, t) => a + xpOf(t.e), 0), names: [...new Set(toks.filter(t => t.side === "e").map(t => t.e.nombre))] };
+  cmbUi = { mode: null };
+  addLog(c, "sys", "⚔️ ¡Combate! " + (cb.intro || "") + " (" + c.combat.names.join(", ") + ")");
+  cbLog(c, "Iniciativa: " + init.map(i => tokLabel(c, toks.find(t => t.id === i.id)) + " " + i.v).join(" · "), "info");
+  advanceTurn(c, true);
+  setTimeout(combatTick, 400);
+}
+function advanceTurn(c, first) {
+  const cmb = c.combat;
+  for (let i = 0; i < cmb.order.length + 1; i++) {
+    cmb.turn++;
+    if (cmb.turn >= cmb.order.length) { cmb.turn = 0; cmb.round++; if (!first) cbLog(c, "— Ronda " + cmb.round + " —", "round"); }
+    const t = curTok(c);
+    if (t && livingTok(c, t)) break;
+  }
+  const t = curTok(c);
+  cmbUi = { mode: null };
+  t.dodge = false;
+  const ch = tokChar(c, t);
+  cmb.st = { mv: SPEED, act: true, bonus: true, extra: 0, sneak: false };
+  if (ch) {
+    if (ch.downed && !ch.dead) deathSave(c, ch);
+  } else cmb.st.mv = t.e.vel;
+}
+function deathSave(c, ch) {
+  if (ch.stable) return;
+  const r = d(20);
+  if (r === 20) { ch.hp = 1; ch.downed = false; ch.ds = { ok: 0, fail: 0 }; cbLog(c, ch.name + " saca un 20 en la salvación de muerte y se levanta con 1 PV.", "good"); return; }
+  if (r >= 10) { ch.ds.ok++; cbLog(c, ch.name + " resiste la muerte (" + r + "): " + ch.ds.ok + "/3 éxitos.", "info"); }
+  else { ch.ds.fail += r === 1 ? 2 : 1; cbLog(c, ch.name + " se aferra a la vida… falla (" + r + "): " + ch.ds.fail + "/3 fallos.", "bad"); }
+  if (ch.ds.ok >= 3) { ch.stable = true; cbLog(c, ch.name + " se estabiliza.", "good"); }
+  else if (ch.ds.fail >= 3) failDeath(c, ch);
+}
+function failDeath(c, ch) {
+  ch.ds = { ok: 0, fail: 0 };
+  if (c.settings.permadeath) { ch.dead = true; ch.downed = false; cbLog(c, "💀 " + ch.name + " ha muerto.", "bad"); addFact(c, ch.name + " murió en combate.", true); }
+  else { ch.stable = true; cbLog(c, ch.name + " queda inconsciente y fuera de combate.", "bad"); }
+}
+
+/* ---------- Daño y curación ---------- */
+function dealDamage(c, tok, amt, crit) {
+  amt = Math.max(0, Math.round(amt));
+  if (tok.side === "e") {
+    tok.hp = Math.max(0, tok.hp - amt);
+    if (tok.hp === 0) cbLog(c, "☠️ " + tok.name + " cae derrotado.", "good");
+    return amt;
+  }
+  const ch = tokChar(c, tok);
+  if (tok.furia && amt > 0) amt = Math.max(1, Math.floor(amt / 2));
+  if (ch.downed) {
+    ch.ds.fail += crit ? 2 : 1; ch.stable = false;
+    if (ch.ds.fail >= 3) failDeath(c, ch);
+    return amt;
+  }
+  const over = amt - ch.hp;
+  ch.hp = Math.max(0, ch.hp - amt);
+  if (ch.hp === 0) {
+    if (over >= ch.hpMax && c.settings.permadeath) { ch.dead = true; cbLog(c, "💀 " + ch.name + " muere en el acto.", "bad"); addFact(c, ch.name + " murió en combate.", true); }
+    else { ch.downed = true; ch.stable = false; ch.ds = { ok: 0, fail: 0 }; tok.furia = false; ch.conds = ch.conds.filter(x => x !== "furia"); cbLog(c, ch.name + " cae inconsciente.", "bad"); }
+  }
+  return amt;
+}
+function healTok(c, tok, amt) {
+  const ch = tokChar(c, tok);
+  if (!ch) { tok.hp = Math.min(tok.hpMax, tok.hp + amt); return; }
+  const wasDown = ch.downed;
+  ch.hp = Math.min(ch.hpMax, Math.max(1, ch.hp + amt));
+  if (wasDown) { ch.downed = false; ch.stable = false; ch.ds = { ok: 0, fail: 0 }; cbLog(c, ch.name + " recobra el conocimiento.", "good"); }
+}
+
+/* ---------- Ataques ---------- */
+function resolveAttack(c, atk, tgt, o) {
+  const mode = o.adv && !o.dis ? "adv" : o.dis && !o.adv ? "dis" : null, r = d20(mode);
+  const ch = tokChar(c, atk);
+  let ins = 0;
+  if (ch && ch.inspired) { ins = d(ch.inspired); ch.inspired = 0; }
+  const total = r.val + o.bonus + ins, crit = r.val === 20, fumble = r.val === 1, hit = crit || (!fumble && total >= o.ac);
+  let txt = tokLabel(c, atk) + " → " + tokLabel(c, tgt) + " (" + o.name + "): d20 " + (r.rolls.length > 1 ? "[" + r.rolls.join(",") + "]→" : "") + r.val + sgn(o.bonus) + (ins ? " +" + ins : "") + " = " + total + " vs CA " + o.ac;
+  if (!hit) { cbLog(c, txt + " — falla.", "miss"); sfx("miss"); return { hit: false }; }
+  let dmg = 0;
+  const parts = [];
+  const add = (spec, label) => { const x = rollDice(spec, crit); dmg += x.total; parts.push(x.total); };
+  add(o.dado); dmg += o.dmgBonus || 0;
+  (o.extra || []).forEach(e => add(e));
+  dmg = Math.max(1, dmg);
+  const real = dealDamage(c, tgt, dmg, crit);
+  cbLog(c, txt + (crit ? " — ¡CRÍTICO! " : " — impacto. ") + real + " de daño.", crit ? "crit" : "hit");
+  sfx("hit");
+  return { hit: true, crit, dmg: real };
+}
+function hostileAdjacent(c, tok) { return c.combat.toks.some(t => t.side !== tok.side && standing(c, t) && cheb(t, tok) <= 1); }
+
+function playerWeapon(c, tok, tgt, ability) {
+  const ch = tokChar(c, tok), st = c.combat.st, w = weaponOf(ch), s = weaponStats(ch, w);
+  if (!inRange(c, tok, tgt, s.rango)) { toast("Fuera de alcance (" + s.rango + " casillas)."); return false; }
+  if (ability && ability.max != null && ability.left <= 0) { toast("Sin usos de " + ability.n + "."); return false; }
+  if (st.extra > 0) st.extra--; else if (st.act) { st.act = false; st.extra = attackCount(ch) - 1; } else { toast("Ya no tienes acciones."); return false; }
+  const ranged = s.rango > 1, extra = [];
+  if (ability && ability.extra) extra.push(ability.extra);
+  if (ch.cls === "picaro" && !st.sneak && s.finesse && (c.combat.toks.some(t => t.side === "p" && t.id !== tok.id && standing(c, t) && cheb(t, tgt) <= 1))) { extra.push(Math.ceil(ch.level / 2) + "d6"); st.sneak = true; }
+  if (c.combat.marks[ch.id] === tgt.id) extra.push("1d6");
+  if (ability) ch.used[ability.id] = (ch.used[ability.id] || 0) + 1;
+  const r = resolveAttack(c, tok, tgt, { name: w.nombre + (ability ? " · " + ability.n : ""), bonus: s.atk, ac: tgt.e.ca, dado: s.dado, dmgBonus: s.dmg + (tok.furia && !ranged ? 2 : 0), extra, dis: (ranged && hostileAdjacent(c, tok)) || tgt.dodge || false });
+  return true;
+}
+
+/* ---------- Acciones del jugador ---------- */
+function spendAction(c, a) {
+  const st = c.combat.st;
+  if (a.bonus) { if (!st.bonus) { toast("Ya usaste tu acción adicional."); return false; } st.bonus = false; }
+  else { if (!st.act) { toast("Ya usaste tu acción."); return false; } st.act = false; st.extra = 0; }
+  return true;
+}
+function useUse(ch, a) { if (a.max != null) ch.used[a.id] = (ch.used[a.id] || 0) + 1; }
+async function afterPlayer(c) {
+  if (checkEnd(c)) return;
+  renderAll(); save();
+}
+function cmbClickCell(x, y) {
+  const c = cur;
+  if (!c || !c.combat || ticking || !playerTurn(c)) return;
+  const tok = curTok(c), ch = tokChar(c, tok), m = cmbUi.mode, tgt = tokAt(c, x, y), st = c.combat.st;
+  if (!m) {
+    if (tgt && tgt.side === "e") { if (playerWeapon(c, tok, tgt)) afterPlayer(c); else renderAll(); return; }
+    cmbMove(c, tok, x, y); return;
+  }
+  const a = m.ab;
+  if (m.item) {
+    if (!tgt || tgt.side !== "p" || cheb(tok, tgt) > 1) return toast("Elige a un aliado adyacente (o a ti).");
+    const it = ch.inv.find(i => i.id === m.item); if (!it || it.qty < 1) return;
+    if (!st.act) return toast("Ya usaste tu acción.");
+    st.act = false; st.extra = 0; it.qty--; if (it.qty <= 0) ch.inv = ch.inv.filter(i => i !== it);
+    const r = rollDice(it.efecto.dado); healTok(c, tgt, r.total);
+    cbLog(c, ch.name + " usa " + it.nombre + " sobre " + tokLabel(c, tgt) + ": +" + r.total + " PV.", "good"); sfx("good");
+    cmbUi = { mode: null }; afterPlayer(c); return;
+  }
+  if (a.t === "wattack") {
+    if (!tgt || tgt.side !== "e") return toast("Elige un enemigo.");
+    if (playerWeapon(c, tok, tgt, a)) { cmbUi = { mode: null }; afterPlayer(c); } else renderAll();
+    return;
+  }
+  if (a.t === "spell" || a.t === "auto" || (a.t === "buff" && a.kind === "marca")) {
+    if (!tgt || tgt.side !== "e") return toast("Elige un enemigo.");
+    if (!inRange(c, tok, tgt, a.rango || 12)) return toast("Fuera de alcance o sin visión.");
+    if (a.max != null && a.left <= 0) return toast("Sin usos.");
+    if (!spendAction(c, a)) return;
+    useUse(ch, a);
+    if (a.t === "spell") {
+      const dis = hostileAdjacent(c, tok) || tgt.dodge;
+      resolveAttack(c, tok, tgt, { name: a.n, bonus: mod(ch.ab[a.ab]) + profB(ch.level), ac: tgt.e.ca, dado: a.dado, dis });
+    } else if (a.t === "auto") {
+      let total = 0; for (let i = 0; i < a.darts; i++) total += rollDice(a.dado).total;
+      const real = dealDamage(c, tgt, total); cbLog(c, ch.name + " lanza " + a.n + " (" + a.darts + " dardos) contra " + tgt.name + ": " + real + " de daño.", "hit"); sfx("hit");
+    } else { c.combat.marks[ch.id] = tgt.id; cbLog(c, ch.name + " marca a " + tgt.name + " como presa.", "info"); sfx("good"); }
+    cmbUi = { mode: null }; afterPlayer(c); return;
+  }
+  if (a.t === "save") {
+    const cell = { x, y };
+    if (cheb(tok, cell) > a.rango || (cheb(tok, cell) > 1 && !losClear(c.combat.tiles, tok, cell))) return toast("Fuera de alcance o sin visión.");
+    if (a.radius === 0 && (!tgt || tgt.side !== "e")) return toast("Elige un enemigo.");
+    if (a.max != null && a.left <= 0) return toast("Sin usos.");
+    if (!spendAction(c, a)) return;
+    useUse(ch, a);
+    const dc = 8 + profB(ch.level) + mod(ch.ab[a.ab]), dmg = rollDice(a.dado);
+    cbLog(c, ch.name + " lanza " + a.n + " (CD " + dc + "): " + dmg.total + " de daño base.", "info");
+    c.combat.toks.filter(t => livingTok(c, t) && (a.radius === 0 ? t === tgt : cheb(t, cell) <= a.radius)).forEach(t => {
+      if (t.side === "p" && t.id === ch.id && a.radius === 0) return;
+      const bonus = t.side === "e" ? Math.floor(t.e.nivel / 2) + (t.e.tag === "jefe" ? 2 : 0) : saveBonus(tokChar(c, t), a.save), r = d20().val, ok = r + bonus >= dc;
+      const real = ok ? (a.half ? Math.floor(dmg.total / 2) : 0) : dmg.total;
+      const dealt = real ? dealDamage(c, t, real) : 0;
+      if (!ok && a.cond && t.side === "e") t.burlado = true;
+      cbLog(c, "  " + tokLabel(c, t) + ": salvación " + r + sgn(bonus) + " = " + (r + bonus) + (ok ? " (resiste" + (a.half ? ", mitad" : "") + ")" : " (falla)") + (dealt ? " · " + dealt + " de daño" : ""), ok ? "miss" : "hit");
+    });
+    sfx("hit"); cmbUi = { mode: null }; afterPlayer(c); return;
+  }
+  if (a.t === "heal" || (a.t === "buff" && a.kind === "inspirar")) {
+    if (!tgt || tgt.side !== "p" || cheb(tok, tgt) > (a.rango || 0)) return toast("Elige a un aliado dentro del alcance" + (a.rango ? " (" + a.rango + ")." : "."));
+    if (a.max != null && a.left <= 0) return toast("Sin usos.");
+    if (!spendAction(c, a)) return;
+    useUse(ch, a);
+    if (a.t === "heal") {
+      const amt = Math.max(1, rollDice(a.dado).total + (a.ab ? mod(ch.ab[a.ab]) : 0) + (a.flat === "level" ? ch.level : 0));
+      healTok(c, tgt, amt); cbLog(c, ch.name + " usa " + a.n + " sobre " + tokLabel(c, tgt) + ": +" + amt + " PV.", "good");
+    } else { tokChar(c, tgt).inspired = ch.level >= 5 ? 8 : 6; cbLog(c, ch.name + " inspira a " + tokLabel(c, tgt) + ".", "good"); }
+    sfx("good"); cmbUi = { mode: null }; afterPlayer(c); return;
+  }
+}
+function cmbPickAbility(a) {
+  const c = cur; if (!c || ticking || !playerTurn(c)) return;
+  const tok = curTok(c), ch = tokChar(c, tok), st = c.combat.st;
+  if (a.max != null && a.left <= 0) return toast("Sin usos de " + a.n + ".");
+  if (a.t === "dash") { if (!spendAction(c, a)) return; st.mv += SPEED; cbLog(c, ch.name + " corre.", "info"); cmbUi = { mode: null }; afterPlayer(c); return; }
+  if (a.t === "buff" && a.kind === "furia") {
+    if (!spendAction(c, a)) return; useUse(ch, a); tok.furia = true; if (!ch.conds.includes("furia")) ch.conds.push("furia");
+    cbLog(c, "🔥 " + ch.name + " entra en furia: +2 de daño cuerpo a cuerpo y la mitad de daño recibido.", "good"); sfx("good"); cmbUi = { mode: null }; afterPlayer(c); return;
+  }
+  cmbUi = cmbUi.mode && cmbUi.mode.ab && cmbUi.mode.ab.id === a.id ? { mode: null } : { mode: { ab: a } };
+  renderAll();
+}
+function cmbPickItem(id) { const c = cur; if (!c || ticking || !playerTurn(c)) return; cmbUi = { mode: { item: id } }; renderAll(); }
+function cmbDodge() {
+  const c = cur; if (!c || ticking || !playerTurn(c)) return;
+  const tok = curTok(c); if (!c.combat.st.act) return toast("Ya usaste tu acción.");
+  c.combat.st.act = false; c.combat.st.extra = 0; tok.dodge = true; cbLog(c, tokLabel(c, tok) + " se pone a la defensiva: los ataques contra " + "él/ella tienen desventaja.", "info");
+  afterPlayer(c);
+}
+function cmbAttackMode() { cmbUi = { mode: null }; renderAll(); }
+async function cmbMove(c, tok, x, y) {
+  const st = c.combat.st, r = stopCells(c, tok, st.mv), cell = r.cells.find(v => v.x === x && v.y === y);
+  if (!cell) return;
+  const path = pathTo(c, r.map, x, y);
+  ticking = true;
+  for (const step of path) {
+    tok.x = step.x; tok.y = step.y; renderAll(); await sleep(90);
+    if (c.combat.tiles[step.y][step.x] === T_HAZ) { const r2 = rollDice("1d4"); dealDamage(c, tok, r2.total); cbLog(c, tokLabel(c, tok) + " pisa un terreno peligroso: " + r2.total + " de daño.", "bad"); if (!standing(c, tok)) break; }
+  }
+  st.mv = Math.max(0, st.mv - cell.cost);
+  ticking = false;
+  afterPlayer(c);
+}
+function cmbEndTurn() {
+  const c = cur; if (!c || ticking || !playerTurn(c)) return;
+  nextAfter(c);
+}
+function nextAfter(c) {
+  if (checkEnd(c)) return;
+  advanceTurn(c); save(); renderAll(); combatTick();
+}
+function cmbFlee() {
+  const c = cur; if (!c || !c.combat) return;
+  if (!confirm("¿Retirarse del combate? No obtendréis experiencia y los enemigos seguirán ahí.")) return;
+  endCombat(c, "flee");
+}
+
+/* ---------- IA de los enemigos ---------- */
+async function enemyAct(c, tok) {
+  const e = tok.e, st = c.combat.st;
+  let targets = c.combat.toks.filter(t => t.side === "p" && standing(c, t));
+  if (!targets.length) return;
+  const pick = () => c.combat.toks.filter(t => t.side === "p" && standing(c, t)).sort((a, b) => cheb(tok, a) - cheb(tok, b) || tokChar(c, a).hp - tokChar(c, b).hp)[0];
+  let tgt = pick();
+  if (!inRange(c, tok, tgt, e.rango)) {
+    const reach = stopCells(c, tok, e.vel), dist = dijkstra(c, { x: tgt.x, y: tgt.y, side: "p" }, 99, true);
+    const good = reach.cells.filter(v => inRange(c, v, tgt, e.rango));
+    let dest = null;
+    if (good.length) dest = e.rango > 1 ? good.sort((a, b) => cheb(b, tgt) - cheb(a, tgt) || a.cost - b.cost)[0] : good.sort((a, b) => a.cost - b.cost)[0];
+    else { const key = v => (dist.get(v.y * c.combat.w + v.x) || { cost: 99 }).cost; dest = reach.cells.sort((a, b) => key(a) - key(b) || a.cost - b.cost)[0]; if (dest && key(dest) >= (dist.get(tok.y * c.combat.w + tok.x) || { cost: 99 }).cost) dest = null; }
+    if (dest) {
+      for (const step of pathTo(c, reach.map, dest.x, dest.y)) { tok.x = step.x; tok.y = step.y; renderAll(); await sleep(90); if (c.combat.tiles[step.y][step.x] === T_HAZ) dealDamage(c, tok, d(4)); if (tok.hp <= 0) return; }
+    }
+  }
+  const attacks = e.tag === "jefe" && e.nivel >= 3 ? 2 : 1;
+  for (let i = 0; i < attacks; i++) {
+    if (!standing(c, tgt) || !inRange(c, tok, tgt, e.rango)) { const alt = c.combat.toks.filter(t => t.side === "p" && standing(c, t) && inRange(c, tok, t, e.rango)).sort((a, b) => tokChar(c, a).hp - tokChar(c, b).hp)[0]; if (!alt) break; tgt = alt; }
+    const ch = tokChar(c, tgt), dis = tgt.dodge || tok.burlado || (e.rango > 1 && hostileAdjacent(c, tok));
+    resolveAttack(c, tok, tgt, { name: e.desc ? "ataque" : "ataque", bonus: e.atq, ac: acOf(ch), dado: e.dado, dis });
+    if (tok.burlado) { tok.burlado = false; }
+    renderAll(); await sleep(520);
+    if (checkEndSilent(c)) break;
+  }
+}
+const checkEndSilent = c => !c.combat.toks.some(t => t.side === "e" && t.hp > 0) || !c.combat.toks.some(t => t.side === "p" && standing(c, t));
+function checkEnd(c) {
+  const cmb = c.combat; if (!cmb || cmb.over) return true;
+  if (!cmb.toks.some(t => t.side === "e" && t.hp > 0)) { endCombat(c, "win"); return true; }
+  if (!cmb.toks.some(t => t.side === "p" && standing(c, t))) { endCombat(c, "lose"); return true; }
+  return false;
+}
+async function combatTick() {
+  const c = cur;
+  if (!c || !c.combat || ticking || c.combat.over) return;
+  ticking = true;
+  try {
+    while (c.combat && !c.combat.over) {
+      if (checkEnd(c)) break;
+      const t = curTok(c);
+      if (t.side === "p") {
+        const ch = tokChar(c, t);
+        if (standing(c, t)) break;                           // espera al jugador
+        renderAll(); await sleep(700);                       // inconsciente: ya hizo su salvación al empezar
+        if (checkEnd(c)) break;
+        advanceTurn(c); save(); continue;
+      }
+      renderAll(); await sleep(450);
+      await enemyAct(c, t);
+      if (checkEnd(c)) break;
+      advanceTurn(c); save(); renderAll();
+    }
+  } finally { ticking = false; if (cur === c) { save(); renderAll(); } }
+}
+
+/* ---------- Final del combate ---------- */
+async function endCombat(c, how) {
+  const cmb = c.combat; if (!cmb || cmb.over) return;
+  cmb.over = true;
+  const names = cmb.names.join(", "), rounds = cmb.round;
+  let xp = 0, lines = [];
+  if (how === "win") {
+    xp = cmb.xp;
+    const members = c.party.filter(p => !p.dead), share = Math.max(1, Math.round(xp / Math.max(1, members.length)));
+    members.forEach(p => { lines.push(...gainXp(p, share)); });
+    sfx("win");
+  }
+  c.party.forEach(p => { p.conds = []; if (!p.dead && p.downed) { p.downed = false; p.hp = Math.max(1, p.hp); } p.stable = false; p.ds = { ok: 0, fail: 0 }; });
+  if (how === "lose") c.party.forEach(p => { if (!p.dead) p.hp = Math.max(p.hp, Math.ceil(p.hpMax / 2)); });
+  const summary = (how === "win" ? "Victoria" : how === "flee" ? "Retirada" : "Derrota") + " contra " + names + " tras " + rounds + " ronda(s).";
+  c.log = c.log.filter(l => l.k !== "cb");
+  c.combat = null; cmbUi = { mode: null };
+  addLog(c, "sys", (how === "win" ? "🏆 ¡Victoria! +" + xp + " XP repartidos." : how === "flee" ? "🏃 El grupo se retira del combate." : "💀 El grupo ha caído…"));
+  lines.forEach(l => addLog(c, "sys", "⭐ " + l));
+  addLog(c, "cmb", summary);
+  if (how === "lose" && !alive(c).length) { c.gameOver = true; save(); renderAll(); return; }
+  const prompts = {
+    win: "El combate ha terminado: el grupo venció a " + names + ". Narra el final de la lucha y qué encuentran después (botín modesto si encaja: oro u objetos en «recompensas») y continúa la historia con opciones.",
+    flee: "El grupo ha huido del combate contra " + names + ". Narra la huida y sus consecuencias: los enemigos pueden perseguirlos. Continúa con opciones.",
+    lose: "El grupo ha sido derrotado por " + names + ", pero nadie muere definitivamente: narra cómo despiertan (capturados, abandonados, rescatados…) con consecuencias, sin repetir el combate. Continúa con opciones."
+  };
+  save(); renderAll();
+  addFact(c, summary);
+  await dmTurn({ kind: "combat_end", rotate: false, prompt: prompts[how] });
+}
+/* ===================== Interfaz ===================== */
+let tab = "play", showAll = false, diceHist = [], cdraft = null, sheetId = null, appReady = false;
+const DEFAULT_SETTINGS = { difficulty: "normal", tone: "epico", combatFreq: "medio", startLevel: 1, mapSize: "medio", permadeath: false, notes: "" };
+const NAMES = ["Aldric", "Brenna", "Cael", "Dara", "Eryn", "Fenn", "Gorm", "Hana", "Ivo", "Jora", "Kael", "Lira", "Mord", "Nyx", "Orin", "Pia", "Quill", "Rhea", "Soren", "Tamsin", "Ulf", "Vex", "Wren", "Yara", "Zed"];
+const TRAITS = ["curioso hasta la imprudencia", "leal, pero testarudo", "sarcástico y desconfiado", "amable con todos, incluso con los villanos", "obsesionado con el oro", "valiente por orgullo", "supersticioso", "soñador y distraído", "disciplinado y frío", "bromista incorregible"];
+const EXAMPLES = ["Una aventura en el Reino Champiñón con Mario: goombas, koopas y una princesa que rescatar", "Piratas en un mar de islas flotantes, con un kraken y un tesoro maldito", "Una mazmorra clásica bajo una aldea que desaparece cada luna nueva", "Cyberpunk: atraco corporativo en una megaciudad de neón", "Misterio gótico en una mansión victoriana llena de secretos"];
+
+const toast = msg => { const r = $("#toast"), el = document.createElement("div"); el.textContent = msg; r.appendChild(el); setTimeout(() => el.remove(), 3800); };
+const hpPct = (a, b) => Math.max(0, Math.min(100, Math.round(a / Math.max(1, b) * 100)));
+const bar = (a, b, cls) => '<div class="bar ' + (cls || "") + (hpPct(a, b) < 30 && !cls ? " low" : "") + '"><i style="width:' + hpPct(a, b) + '%"></i></div>';
+function fixCampaign(c) {
+  c.settings = Object.assign({}, DEFAULT_SETTINGS, c.settings || {});
+  ["log", "facts", "party", "quests", "npcs", "places", "edges", "sessions"].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; });
+  if (typeof c.gold !== "number") c.gold = 0;
+  c.error = "";
+  return c;
+}
+function applyTheme() {
+  document.documentElement.dataset.theme = (cur && cur.theme) || cfg.theme;
+  document.documentElement.style.setProperty("--fs", cfg.size || 1);
+}
+
+/* ---------- Modal ---------- */
+function modal(html, wide) {
+  const r = $("#modal-root");
+  r.innerHTML = '<div class="ov" data-act="ovclose"><div class="md ' + (wide ? "wide" : "") + '" role="dialog" aria-modal="true">' + html + "</div></div>";
+  return r.firstChild;
+}
+function closeModal() { $("#modal-root").innerHTML = ""; sheetId = null; cdraft = null; }
+function loadingOverlay(msg) {
+  const el = document.createElement("div"); el.className = "loading";
+  el.innerHTML = '<div><div class="d20">🎲</div><h2 class="serif">' + esc(msg) + '</h2><p class="muted small" id="lwait">Consultando a los oráculos gratuitos…</p></div>';
+  document.body.appendChild(el);
+  return { el, wait: s => { const w = $("#lwait", el); if (w) w.textContent = "Servicios ocupados, reintentando en " + s + " s…"; }, done: () => el.remove() };
+}
+
+/* ---------- Cabecera y vistas ---------- */
+function headerHTML() {
+  return '<button class="brand" data-act="home" aria-label="Inicio">🎲 ORÁCULO</button><div class="title">' + (cur ? esc(cur.name) + " · sesión " + cur.session : "Tu Dungeon Master con IA") + "</div>" +
+    '<button class="btn icon ghost" data-act="mute" title="Sonido">' + (cfg.mute ? "🔇" : "🔊") + "</button>" +
+    (cur ? '<button class="btn icon ghost" data-act="csettings" title="Ajustes de la campaña">🛠️</button>' : "") +
+    '<button class="btn icon ghost" data-act="settings" title="Ajustes">⚙️</button>';
+}
+function captureUi() {
+  const ta = $("#act"), lg = $("#log");
+  return { draft: ta ? ta.value : null, focus: ta && document.activeElement === ta, sel: ta ? [ta.selectionStart, ta.selectionEnd] : null, top: lg ? lg.scrollTop : 0, bottom: lg ? lg.scrollHeight - lg.scrollTop - lg.clientHeight < 90 : true, win: window.scrollY };
+}
+let draftText = "";
+function renderAll() {
+  applyTheme();
+  const ui = captureUi();
+  if (ui.draft !== null) draftText = ui.draft;
+  $("#top").innerHTML = headerHTML();
+  $("#view").innerHTML = cur ? campHTML() : homeHTML();
+  const lg = $("#log"), ta = $("#act");
+  if (lg) lg.scrollTop = ui.bottom ? lg.scrollHeight : ui.top;
+  if (ta) { ta.value = draftText; if (ui.focus) { ta.focus(); if (ui.sel) ta.setSelectionRange(ui.sel[0], ui.sel[1]); } }
+  window.scrollTo(0, ui.win);
+}
+function renderBusy() { const w = $("#wait"); if (w) w.textContent = waitText; }
+function scrollLog() { requestAnimationFrame(() => { const l = $("#log"); if (l) l.scrollTop = l.scrollHeight; }); }
+
+function homeHTML() {
+  const list = [...campaigns.values()].sort((a, b) => b.updatedAt - a.updatedAt);
+  return '<section class="hero"><div class="d20">🎲</div><h1>ORÁCULO</h1><p>Rol estilo D&amp;D <b>sin Dungeon Master</b>. Una IA gratuita narra tu historia, el juego tira los dados de verdad y la campaña se recuerda para siempre.</p>' +
+    '<div class="row" style="justify-content:center"><button class="btn pri" data-act="newcamp">✨ Nueva campaña</button><button class="btn" data-act="import">📥 Importar</button></div></section>' +
+    (list.length ? '<h2 class="serif" style="margin:.5rem 0">Tus campañas</h2><div class="grid-c">' + list.map(c =>
+      '<article class="card camp-card" data-act="open" data-id="' + c.id + '"><h3>' + esc(c.name) + '</h3><div class="muted small">' + esc(trunc(c.premise, 120)) + '</div><div class="avatars">' + (c.party.map(p => "<span>" + esc(p.emoji) + "</span>").join("") || '<span class="muted small">Sin personajes</span>') +
+      '</div><div class="muted tiny">Sesión ' + c.session + " · turno " + c.turn + " · " + DIFFS[c.settings.difficulty].n + " · " + new Date(c.updatedAt).toLocaleDateString() + '</div><div class="row"><button class="btn sm" data-act="export" data-id="' + c.id + '">📤 Exportar</button><button class="btn sm danger" data-act="del" data-id="' + c.id + '">🗑️</button></div></article>').join("") + "</div>" : "") +
+    '<div class="feat"><div><b>🧠 Memoria real</b>Estado exacto, resumen automático y hechos clave recuperados por relevancia: la campaña dura todas las sesiones que quieras.</div><div><b>🎲 Dados honestos</b>Las tiradas, el daño y los PV los decide el código. La IA nunca hace trampas.</div><div><b>🌍 Mundo coherente</b>Del prompt inicial nace un bestiario y un mundo: si es Mario, salen goombas.</div><div><b>⚔️ Combate táctico</b>Mapas en cuadrícula, iniciativa, clases, dificultad y tantos jugadores como quieras.</div></div>' +
+    '<p class="muted small" style="text-align:center">Compatible con las reglas de 5e (versión simplificada). Todo se guarda en tu navegador; exporta tus campañas para tener copia.</p>';
+}
+
+function campHTML() {
+  const c = cur;
+  const tabs = [["play", "📖 Aventura"], ["map", "🗺️ Mapa"], ["journal", "📓 Diario"]];
+  return '<div class="camp"><section class="stage"><div class="tabs">' + tabs.map(t => '<button class="tab ' + (tab === t[0] ? "on" : "") + '" data-act="tab" data-id="' + t[0] + '">' + t[1] + "</button>").join("") + "</div>" +
+    (tab === "play" ? playHTML() : tab === "map" ? mapHTML() : journalHTML()) + '</section><aside class="side">' + partyHTML() + restHTML() + diceHTML() + "</aside></div>";
+}
+
+/* ---------- Aventura ---------- */
+function logHTML(c) {
+  const entries = c.log.filter(l => l.k !== "cb");
+  const shown = showAll ? entries : entries.slice(-70);
+  let h = entries.length > shown.length ? '<button class="btn sm ghost" data-act="showall" style="align-self:center">Mostrar ' + (entries.length - shown.length) + " mensajes anteriores</button>" : "";
+  for (const l of shown) {
+    if (l.k === "dm") h += '<article class="dm">' + (canSpeak ? '<button class="speak" data-speak="1" data-act="speak" data-id="' + l.id + '" title="Escuchar">🔊</button>' : "") + l.text.split(/\n+/).filter(Boolean).map(p => "<p>" + esc(p) + "</p>").join("") + "</article>";
+    else if (l.k === "pl") h += '<div class="pl"><b>' + esc(l.who || "Jugador") + "</b>" + esc(l.text) + "</div>";
+    else if (l.k === "roll") h += '<div class="roll ' + (l.ok ? "ok" : "ko") + '"><span class="die">' + (l.die || "?") + "</span><span>" + esc(l.text) + "</span></div>";
+    else if (l.k === "cmb") h += '<div class="sys cmbsum">⚔ ' + esc(l.text) + "</div>";
+    else h += '<div class="sys">' + esc(l.text) + "</div>";
+  }
+  return h;
+}
+function playHTML() {
+  const c = cur;
+  if (c.combat) return combatHTML(c);
+  const ch = activeChar(c);
+  let h = "";
+  if (!c.started && !c.log.some(l => l.k === "dm")) {
+    h += '<div class="card intro"><div class="d20">🌍</div><h2>' + esc(c.bible.titulo) + '</h2><p class="muted">' + esc(c.bible.ambientacion) + '</p><p class="small"><b>Objetivo:</b> ' + esc(c.bible.objetivo) + "</p>" +
+      (c.party.length ? "" : '<p>Crea al menos un personaje en el panel de la derecha.</p>') +
+      '<div class="row" style="justify-content:center"><button class="btn" data-act="addchar">➕ Crear personaje</button><button class="btn pri" data-act="start" ' + (c.party.length && !busy ? "" : "disabled") + '>🎬 Empezar aventura</button></div></div>';
+  } else h += '<div class="log" id="log">' + logHTML(c) + "</div>";
+  if (busy) h += '<div class="thinking"><span class="dots"><span></span><span></span><span></span></span><span>El narrador está pensando…</span><span class="small" id="wait">' + esc(waitText) + "</span></div>";
+  if (c.gameOver) h += '<div class="err"><b>💀 Todo el grupo ha muerto.</b> Puedes deshacer el último turno, exportar la campaña o crear nuevos personajes en otra.</div>';
+  if (c.error) h += '<div class="err"><b>No se pudo continuar:</b> ' + esc(c.error) + '<div class="row" style="margin-top:.5rem"><button class="btn pri sm" data-act="retry">🔁 Reintentar</button>' + (undoSnap ? '<button class="btn sm" data-act="undo">↩ Deshacer</button>' : "") + "</div></div>";
+  const p = c.pending;
+  if (p && !busy && !c.error) {
+    const who = charById(c, p.who) || ch;
+    h += '<div class="pending"><span style="font-size:1.6rem">🎲</span><div class="grow"><b>' + esc(who.name) + ": " + esc(p.label) + " (CD " + p.cd + ")</b><div class=\"muted small\">" + esc(p.motivo || "") + " · bonificador " + sgn(checkBonus(who, p)) + '</div></div><button class="btn pri" data-act="roll">Tirar d20</button><button class="btn sm ghost" data-act="skiproll" title="Hacer otra cosa">✖</button></div>';
+  }
+  if (c.options.length && !busy && !p && !c.error && !c.gameOver) h += '<div class="chips">' + c.options.map((o, i) => '<button class="chip" data-act="opt" data-id="' + i + '">' + esc(o) + "</button>").join("") + "</div>";
+  if (c.started || c.log.some(l => l.k === "dm")) {
+    const off = busy || !!p || !!c.error || c.gameOver || !ch;
+    h += '<div class="composer">' + (alive(c).length > 1 ? '<select id="who" data-act-change="who">' + alive(c).map(a => '<option value="' + a.id + '"' + (ch && a.id === ch.id ? " selected" : "") + ">" + esc(a.emoji + " " + a.name) + "</option>").join("") + "</select>" : "") +
+      '<textarea id="act" rows="2" placeholder="' + (p ? "Haz la tirada primero…" : "¿Qué hace " + (ch ? esc(ch.name) : "tu personaje") + "? Escribe cualquier cosa…") + '" ' + (off ? "disabled" : "") + '></textarea><button class="btn pri" data-act="send" ' + (off ? "disabled" : "") + ">Enviar</button></div>";
+  }
+  return h;
+}
+
+/* ---------- Combate (vista) ---------- */
+function weaponReach(c, tok) { return weaponStats(tokChar(c, tok)).rango; }
+function highlights(c, tok) {
+  const cmb = c.combat, out = {}, W = cmb.w, m = cmbUi.mode;
+  if (ticking || !playerTurn(c)) return out;
+  const ch = tokChar(c, tok), st = cmb.st, foes = cmb.toks.filter(t => t.side === "e" && t.hp > 0), allies = cmb.toks.filter(t => t.side === "p" && livingTok(c, t));
+  const mark = (t, cls) => { out[t.y * W + t.x] = cls; };
+  if (!m) {
+    stopCells(c, tok, st.mv).cells.forEach(v => { out[v.y * W + v.x] = "reach"; });
+    if (st.act || st.extra > 0) foes.filter(t => inRange(c, tok, t, weaponReach(c, tok))).forEach(t => mark(t, "atk"));
+  } else if (m.item) allies.filter(t => cheb(tok, t) <= 1).forEach(t => mark(t, "tgt"));
+  else {
+    const a = m.ab;
+    if (a.t === "wattack") foes.filter(t => inRange(c, tok, t, weaponReach(c, tok))).forEach(t => mark(t, "atk"));
+    else if (a.t === "spell" || a.t === "auto" || (a.t === "buff" && a.kind === "marca")) foes.filter(t => inRange(c, tok, t, a.rango || 12)).forEach(t => mark(t, "atk"));
+    else if (a.t === "heal" || a.t === "buff") allies.filter(t => cheb(tok, t) <= (a.rango || 0)).forEach(t => mark(t, "tgt"));
+    else if (a.t === "save") {
+      if (a.radius === 0) foes.filter(t => inRange(c, tok, t, a.rango)).forEach(t => mark(t, "atk"));
+      else for (let y = 0; y < cmb.h; y++) for (let x = 0; x < W; x++) { const cell = { x, y }; if (cheb(tok, cell) <= a.rango && (cheb(tok, cell) <= 1 || losClear(cmb.tiles, tok, cell)) && walkable(cmb.tiles[y][x])) out[y * W + x] = "area"; }
+    }
+  }
+  return out;
+}
+function combatHTML(c) {
+  const cmb = c.combat, tok = curTok(c), mine = playerTurn(c), terr = cmb.terrain || TERRAINS.find(t => t.k === cmb.terr) || TERRAINS[0], st = cmb.st;
+  const hl = highlights(c, tok), W = cmb.w, deco = { 1: terr.wall, 2: terr.diff, 3: terr.water, 4: terr.haz };
+  let h = '<div class="init" aria-label="Orden de iniciativa">' + cmb.order.map(id => {
+    const t = cmb.toks.find(x => x.id === id), ok = livingTok(c, t), ch = tokChar(c, t);
+    return '<div class="' + (t.side === "e" ? "foe" : "fr") + (t.id === tok.id ? " cur" : "") + (!ok || (ch && ch.downed) ? " out" : "") + '" title="' + esc(tokLabel(c, t)) + '">' + esc(t.side === "p" ? ch.emoji : t.emoji) + "<small>" + esc(tokLabel(c, t)) + "</small></div>";
+  }).join("") + '</div><div class="boardwrap"><div class="board" style="--w:' + W + ";--floor:" + terr.floor + '">';
+  for (let y = 0; y < cmb.h; y++) for (let x = 0; x < W; x++) {
+    const t = cmb.tiles[y][x], o = tokAt(c, x, y), cls = hl[y * W + x] || "";
+    let tk = "";
+    if (o) {
+      const ch = tokChar(c, o), pct = o.side === "e" ? hpPct(o.hp, o.hpMax) : hpPct(ch.hp, ch.hpMax), down = ch && ch.downed;
+      tk = '<div class="tok ' + o.side + (o.id === tok.id ? " cur" : "") + (down ? " down" : "") + '" title="' + esc(tokLabel(c, o)) + " " + (o.side === "e" ? o.hp + "/" + o.hpMax : ch.hp + "/" + ch.hpMax) + '">' + esc(o.side === "p" ? ch.emoji : o.emoji) +
+        '<div class="hpb"><i style="width:' + pct + '%"></i></div>' + (down ? '<span class="st">💤</span>' : o.furia ? '<span class="st">🔥</span>' : o.dodge ? '<span class="st">🛡️</span>' : o.burlado ? '<span class="st">😖</span>' : cmb.marks && Object.values(cmb.marks).includes(o.id) ? '<span class="st">🎯</span>' : "") + "</div>";
+    }
+    h += '<div class="cell t' + t + " " + cls + '" data-act="cell" data-x="' + x + '" data-y="' + y + '">' + (deco[t] ? '<span class="dec">' + deco[t] + "</span>" : "") + tk + "</div>";
+  }
+  h += "</div></div>";
+  h += '<div class="tools">';
+  if (mine) {
+    const ch = tokChar(c, tok), acts = actionsFor(ch), w = weaponOf(ch), m = cmbUi.mode;
+    const spent = a => (a.bonus ? !st.bonus : !st.act) || (a.max != null && a.left <= 0);
+    h += '<div class="info"><b>Turno de ' + esc(ch.name) + '</b> · Movimiento ' + st.mv + ' · Acción <span class="pip ' + (st.act || st.extra > 0 ? "" : "off") + '"></span>' + (st.extra > 0 ? "(+" + st.extra + " ataque)" : "") + ' · Adicional <span class="pip ' + (st.bonus ? "" : "off") + '"></span></div>';
+    h += '<button class="btn sm ' + (!m ? "on" : "") + '" data-act="catk">⚔️ ' + esc(w.nombre) + " (alc. " + weaponStats(ch, w).rango + ")</button>";
+    acts.forEach(a => { h += '<button class="btn sm ' + (m && m.ab && m.ab.id === a.id ? "on" : "") + '" data-act="cab" data-id="' + a.id + '" title="' + esc(a.desc) + '" ' + (spent(a) ? "disabled" : "") + ">" + esc(a.n) + (a.max != null ? " " + a.left + "/" + a.max : "") + (a.bonus ? " ⚡" : "") + "</button>"; });
+    ch.inv.filter(i => i.efecto?.tipo === "curar").forEach(i => { h += '<button class="btn sm ' + (m && m.item === i.id ? "on" : "") + '" data-act="citem" data-id="' + i.id + '" ' + (!st.act ? "disabled" : "") + ">🧪 " + esc(i.nombre) + " ×" + i.qty + "</button>"; });
+    h += '<button class="btn sm" data-act="cdodge" ' + (!st.act ? "disabled" : "") + '>🛡️ Esquivar</button><button class="btn sm pri" data-act="cend">➤ Fin de turno</button><button class="btn sm ghost danger" data-act="cflee">🏃 Retirada</button>';
+    h += '<div class="info">' + (m ? (m.item ? "Elige a un aliado adyacente." : esc(m.ab.desc) + " Elige el objetivo en el tablero.") : "Casillas azules: moverte. Haz clic en un enemigo marcado en rojo para atacar con tu arma.") + "</div>";
+  } else h += '<div class="info"><b>' + esc(tokLabel(c, tok)) + "</b> actúa…</div>";
+  h += '</div><div class="clog" id="log">' + c.log.filter(l => l.k === "cb").slice(-40).map(l => '<div class="' + esc(l.cls) + '">' + esc(l.text) + "</div>").join("") + "</div>";
+  if (c.error) h += '<div class="err">' + esc(c.error) + "</div>";
+  return h;
+}
+
+/* ---------- Mapa y diario ---------- */
+function mapHTML() {
+  const c = cur, pl = c.places.slice(), ghost = c.bible.lugares.filter(l => !pl.some(p => norm(p.n) === norm(l.nombre))).slice(0, 6);
+  const nodes = pl.map(p => ({ id: p.id, n: p.n, ghost: false, cur: norm(p.n) === norm(c.location) })).concat(ghost.map(g => ({ id: "g" + g.nombre, n: g.nombre, ghost: true })));
+  if (!nodes.length) return '<div class="card muted">Aún no has visitado ningún lugar. Empieza la aventura para ver aquí tu recorrido.</div>';
+  const per = 4, dx = 200, dy = 110, pos = {};
+  nodes.forEach((n, i) => { const r = Math.floor(i / per), cc = i % per; pos[n.id] = { x: 70 + (r % 2 ? per - 1 - cc : cc) * dx, y: 60 + r * dy }; });
+  const H = 60 + (Math.ceil(nodes.length / per)) * dy;
+  let s = '<svg class="mapsvg" viewBox="0 0 ' + (70 + per * dx - 60) + " " + H + '" role="img" aria-label="Mapa de lugares visitados">';
+  c.edges.forEach(e => { const a = pos[e[0]], b = pos[e[1]]; if (a && b) s += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/>'; });
+  nodes.forEach(n => { const p = pos[n.id]; s += '<g class="n ' + (n.ghost ? "ghost " : "") + (n.cur ? "curp" : "") + '"><circle cx="' + p.x + '" cy="' + p.y + '" r="' + (n.cur ? 20 : 15) + '"/><text x="' + p.x + '" y="' + (p.y + 36) + '" text-anchor="middle">' + esc(trunc(n.n, 22)) + "</text>" + (n.cur ? '<text x="' + p.x + '" y="' + (p.y + 5) + '" text-anchor="middle">📍</text>' : "") + "</g>"; });
+  return '<div class="card"><div class="muted small" style="margin-bottom:.5rem">📍 Estás en: <b>' + esc(c.location || "—") + "</b>. Los círculos discontinuos son lugares del mundo aún por descubrir.</div>" + s + "</svg></div>";
+}
+function journalHTML() {
+  const c = cur;
+  const quests = c.quests.map(q => '<li>' + (q.estado === "activa" ? "📜" : q.estado === "completada" ? "✅" : "❌") + " " + esc(q.titulo) + "</li>").join("") || '<li class="muted">Sin misiones.</li>';
+  const npcs = (c.npcs.length ? c.npcs : c.bible.pnj).map(n => "<li><span><b>" + esc(n.nombre) + "</b>" + (n.actitud ? " <span class=\"tag\">" + esc(n.actitud) + "</span>" : "") + "<br><span class=\"muted\">" + esc(n.desc) + "</span></span></li>").join("");
+  const facts = c.facts.slice().reverse().map((f, i) => { const idx = c.facts.length - 1 - i; return '<li><span>' + (f.pin ? "📌 " : "") + esc(f.t) + '</span><button class="x" data-act="pinfact" data-id="' + idx + '" title="Fijar">📌</button><button class="x" data-act="delfact" data-id="' + idx + '" title="Olvidar">✖</button></li>'; }).join("") || '<li class="muted">Aún no hay hechos.</li>';
+  const bes = c.bible.bestiario.map(e => "<li><span>" + esc(e.emoji) + " <b>" + esc(e.nombre) + "</b> <span class=\"tag\">" + e.tag + " nv" + e.nivel + "</span> <span class=\"muted\">PV " + e.pv + " · CA " + e.ca + " · " + esc(e.dado) + "</span></span></li>").join("");
+  return '<div class="jr"><div class="card"><h3>Misiones</h3><ul>' + quests + '</ul></div><div class="card"><h3>Personajes del mundo</h3><ul>' + npcs + '</ul></div>' +
+    '<div class="card" style="grid-column:1/-1"><h3>Memoria de la campaña</h3><p class="muted small">Esto es lo que el narrador recuerda. Puedes corregirlo: olvida, fija 📌 o añade hechos.</p><label class="f">Resumen de lo ocurrido<textarea data-f="summary" rows="4">' + esc(c.summary) + '</textarea></label><div class="sec">Hechos importantes</div><ul>' + facts + '</ul><div class="row" style="margin-top:.6rem"><input type="text" id="newfact" placeholder="Añadir un hecho que el narrador debe recordar…" class="grow"><button class="btn" data-act="addfact">Añadir</button></div></div>' +
+    '<div class="card"><h3>Bestiario del mundo</h3><ul>' + bes + '</ul></div><div class="card"><h3>Mundo</h3><p class="small">' + esc(c.bible.ambientacion) + '</p><p class="small muted"><b>Reglas:</b> ' + esc(c.bible.reglas_de_mundo) + '</p><p class="small"><b>Objetivo:</b> ' + esc(c.bible.objetivo) + "</p>" +
+    (c.sessions.length ? '<p class="muted small">Sesiones jugadas: ' + c.sessions.length + "</p>" : "") + "</div></div>";
+}
+
+/* ---------- Lateral ---------- */
+function partyHTML() {
+  const c = cur, act = activeChar(c);
+  return '<div class="card"><h3>Grupo · 💰 ' + c.gold + '</h3>' + (c.party.map(p => {
+    const st = p.dead ? '<span class="tag bad">muerto</span>' : p.downed ? '<span class="tag bad">💤 ' + (p.stable ? "estable" : "✓" + p.ds.ok + " ✗" + p.ds.fail) + "</span>" : "";
+    const nextXp = XP_LEVELS[p.level] || XP_LEVELS[XP_LEVELS.length - 1];
+    return '<div class="pc ' + (act && p.id === act.id ? "act" : "") + (p.dead ? " dead" : "") + '" data-act="setactive" data-id="' + p.id + '"><div class="em">' + esc(p.emoji) + '</div><div class="grow" style="min-width:0"><div class="nm">' + esc(p.name) + " " + st + '</div><div class="muted tiny">' + esc(p.race) + " " + CLASSES[p.cls].n + " · nv " + p.level + " · CA " + acOf(p) + " · PV " + p.hp + "/" + p.hpMax + "</div>" + bar(p.hp, p.hpMax) +
+      bar(p.xp - (XP_LEVELS[p.level - 1] || 0), nextXp - (XP_LEVELS[p.level - 1] || 0), "xp") + (p.conds.length ? '<div>' + p.conds.map(x => '<span class="tag good">' + esc(x) + "</span>").join("") + "</div>" : "") + '</div><button class="btn sm icon" data-act="sheet" data-id="' + p.id + '" title="Ficha">📋</button></div>';
+  }).join("") || '<p class="muted small">Aún no hay personajes.</p>') + '<button class="btn sm" data-act="addchar" style="width:100%;justify-content:center">➕ Añadir personaje</button></div>';
+}
+function restHTML() {
+  const off = busy || !!cur.combat || !cur.started;
+  return '<div class="card"><h3>Campamento</h3><div class="row"><button class="btn sm" data-act="rest" data-id="short" ' + (off ? "disabled" : "") + '>🏕️ Descanso corto</button><button class="btn sm" data-act="rest" data-id="long" ' + (off ? "disabled" : "") + '>🌙 Descanso largo</button></div>' +
+    '<div class="row" style="margin-top:.5rem"><button class="btn sm" data-act="undo" ' + (undoSnap && !busy ? "" : "disabled") + '>↩ Deshacer turno</button><button class="btn sm" data-act="endsession" ' + (busy || cur.combat || !cur.started ? "disabled" : "") + ">💾 Terminar sesión</button></div></div>";
+}
+function diceHTML() {
+  return '<div class="card"><h3>Dados</h3><div class="row" style="margin-bottom:.5rem"><label class="f" style="width:4.2rem">Cant.<input type="number" id="dn" value="1" min="1" max="20"></label><label class="f" style="width:4.2rem">Mod.<input type="number" id="dm" value="0" min="-20" max="30"></label><label class="f grow">d20<select id="dmode"><option value="">Normal</option><option value="adv">Ventaja</option><option value="dis">Desventaja</option></select></label></div>' +
+    '<div class="dice">' + [4, 6, 8, 10, 12, 20, 100].map(s => '<button data-act="die" data-id="' + s + '">d' + s + "</button>").join("") + '</div><div class="dres">' + (diceHist.map((r, i) => (i === 0 ? "<b>" + r.total + "</b> " : "") + esc(r.text)).map(x => "<div>" + x + "</div>").join("") || "Tira cuando quieras.") + "</div></div>";
+}
+
+/* ---------- Ficha de personaje ---------- */
+function sheetHTML(ch) {
+  const c = cur, clsd = CLASSES[ch.cls], w = weaponStats(ch), acts = actionsFor(ch), locked = !!c.combat;
+  const inv = ch.inv.map(i => {
+    const e = i.efecto?.tipo, equip = i.tipo === "arma" || e === "armadura" || e === "escudo" || e === "bonus_ca";
+    return '<div><span>' + (i.eq ? "✅ " : "") + esc(i.nombre) + (i.qty > 1 ? " ×" + i.qty : "") + (i.efecto ? ' <span class="muted">(' + esc(describeEffect(i)) + ")</span>" : "") + (i.desc ? '<br><span class="muted tiny">' + esc(i.desc) + "</span>" : "") + "</span>" +
+      (equip ? '<button class="btn sm" data-act="equip" data-id="' + i.id + '" ' + (locked ? "disabled" : "") + ">" + (i.eq ? "Quitar" : "Equipar") + "</button>" : "") + (e === "curar" ? '<button class="btn sm" data-act="useitem" data-id="' + i.id + '" ' + (locked ? "disabled" : "") + ">Usar</button>" : "") +
+      '<button class="btn sm ghost danger" data-act="drop" data-id="' + i.id + '" ' + (locked ? "disabled" : "") + ">✖</button></div>";
+  }).join("") || '<span class="muted">Mochila vacía.</span>';
+  return '<div class="row"><div style="font-size:2.6rem">' + esc(ch.emoji) + '</div><div class="grow"><input type="text" data-f="cname" data-id="' + ch.id + '" value="' + esc(ch.name) + '" style="font-weight:700;font-size:1.1rem"><div class="muted small">' + esc(ch.race) + " " + clsd.n + " · nivel " + ch.level + " · XP " + ch.xp + (ch.level < MAX_LEVEL ? "/" + XP_LEVELS[ch.level] : " (máx.)") + '</div></div></div>' +
+    '<div class="row" style="margin:.6rem 0"><span class="tag">PV ' + ch.hp + "/" + ch.hpMax + '</span><span class="tag">CA ' + acOf(ch) + '</span><span class="tag">Competencia +' + profB(ch.level) + '</span><span class="tag">Dados de golpe ' + ch.hdLeft + "/" + ch.hdMax + "d" + clsd.hd + '</span><span class="tag">Ataque ' + sgn(w.atk) + " · " + w.dado + sgn(w.dmg) + "</span></div>" +
+    '<div class="abil">' + AB_KEYS.map(k => "<div><small>" + k.toUpperCase() + "</small><b>" + ch.ab[k] + "</b><span>" + sgn(mod(ch.ab[k])) + "</span></div>").join("") + "</div>" +
+    '<div class="sec">Habilidades</div><div class="sk">' + Object.keys(SKILLS).map(k => "<div class=\"" + (ch.skills.includes(k) ? "p" : "") + "\">" + (ch.skills.includes(k) ? "● " : "○ ") + SKILL_NAMES[k] + " " + sgn(skillBonus(ch, k)) + "</div>").join("") + "</div>" +
+    '<div class="sec">Poderes de clase</div>' + acts.map(a => '<div class="small"><b>' + esc(a.n) + "</b>" + (a.max != null ? " (" + a.left + "/" + a.max + ")" : "") + ' <span class="muted">— ' + esc(a.desc) + "</span></div>").join("") +
+    '<div class="sec">Equipo</div><div class="inv">' + inv + '</div><div class="sec">Historia</div><div class="form"><label class="f full">Aspecto<textarea data-f="appearance" data-id="' + ch.id + '" rows="2">' + esc(ch.appearance) + '</textarea></label><label class="f full">Personalidad<textarea data-f="personality" data-id="' + ch.id + '" rows="2">' + esc(ch.personality) + '</textarea></label><label class="f full">Trasfondo<textarea data-f="backstory" data-id="' + ch.id + '" rows="3">' + esc(ch.backstory) + "</textarea></label></div>" +
+    '<div class="acts"><button class="btn danger" data-act="delchar" data-id="' + ch.id + '">Retirar del grupo</button><button class="btn pri" data-act="mclose">Cerrar</button></div>';
+}
+function openSheet(id) { const ch = charById(cur, id); if (!ch) return; sheetId = id; modal("<h2>Ficha</h2>" + sheetHTML(ch), true); }
+
+/* ---------- Crear personaje ---------- */
+function charPrompt(c, text) {
+  return "Crea un personaje jugador de rol (compatible con D&D 5e) para esta campaña: «" + c.bible.titulo + "» — " + c.bible.ambientacion + "\nNivel " + c.settings.startLevel + ". Petición del jugador: «" + (text || "sorpréndeme, algo que encaje con el mundo") + "».\n" +
+    "Respeta el universo (si es Mario, un toad o un koopa amistoso; si es cyberpunk, un hacker, etc.). Clases disponibles: " + Object.values(CLASSES).map(x => x.n).join(", ") + ".\n" +
+    'Responde SOLO con JSON: {"nombre":"","raza":"raza o especie","clase":"una de las clases","emoji":"un emoji que lo represente","bonus_raza":{"des":2},"habilidades":["Sigilo","Percepción"],"aspecto":"1-2 frases","personalidad":"1-2 frases","historia":"2-4 frases","objeto_extra":{"nombre":"","desc":""}}\n' +
+    "bonus_raza: claves fue,des,con,int,sab,car; en total máximo +3. habilidades: 3-4 de [" + SKILL_LIST + "].";
+}
+function validateChar(j) {
+  need(j && isText(j.nombre), "La IA no dio un nombre al personaje.");
+  const skills = (Array.isArray(j.habilidades) ? j.habilidades : []).map(h => Object.keys(SKILLS).find(k => norm(k.replace(/_/g, " ")) === norm(h) || SKILL_NORM[k] === norm(h))).filter(Boolean);
+  return { name: asText(j.nombre, 30), race: asText(j.raza, 30) || "Humano", cls: mapClass(j.clase || ""), emoji: asText(j.emoji, 8), raceBonus: cleanBonus(j.bonus_raza), skills, appearance: asText(j.aspecto, 300), personality: asText(j.personalidad, 300), backstory: asText(j.historia, 700), extra: j.objeto_extra };
+}
+const raceKeyOf = t => Object.keys(RACES).find(k => norm(RACES[k].n) === norm(t));
+function rollAbil(order) { const v = Array.from({ length: 6 }, roll4d6).sort((a, b) => b - a); return Object.fromEntries(order.map((k, i) => [k, v[i]])); }
+function abilHTML() {
+  const t = $("#cr-race") ? $("#cr-race").value : "", rk = raceKeyOf(t), b = rk ? RACES[rk].b : cdraft.raceBonus || {};
+  return '<div class="abil">' + AB_KEYS.map(k => { const base = cdraft.abil[k], tot = Math.min(20, base + (b[k] || 0)); return "<div><small>" + k.toUpperCase() + "</small><b>" + tot + "</b><span>" + sgn(mod(tot)) + (b[k] ? " (+" + b[k] + " raza)" : "") + "</span></div>"; }).join("") + "</div>";
+}
+function refreshAbil() { const el = $("#cr-abil"); if (el) el.innerHTML = abilHTML(); }
+function openCharModal() {
+  cdraft = { cls: "guerrero", abil: standardArray(CLASSES.guerrero.order), raceBonus: {}, skills: [], extra: null, method: "array" };
+  const others = [...campaigns.values()].flatMap(cc => cc.id === cur.id ? [] : cc.party.filter(p => !p.dead).map(p => ({ cc, p })));
+  modal('<h2>Nuevo personaje</h2><div class="card" style="margin-bottom:.8rem;background:var(--panel2)"><label class="f">✨ Descríbelo con tus palabras (opcional) y deja que la IA lo cree<textarea id="cr-desc" rows="2" placeholder="Ej: una gnoma alquimista algo despistada que busca a su hermano… o déjalo vacío para una sorpresa"></textarea></label><div class="row" style="margin-top:.5rem"><button class="btn pri sm" data-act="cr-ai">✨ Generar con IA</button><button class="btn sm" data-act="cr-rand">🎲 Aleatorio (sin IA)</button>' +
+    (others.length ? '<select id="cr-reuse" style="width:auto"><option value="">♻️ Traer de otra campaña…</option>' + others.map((o, i) => '<option value="' + i + '">' + esc(o.p.emoji + " " + o.p.name + " (nv " + o.p.level + ", " + o.cc.name + ")") + "</option>").join("") + "</select>" : "") + '</div></div>' +
+    '<div class="form"><label class="f">Nombre<input type="text" id="cr-name" maxlength="30"></label><label class="f">Emoji<input type="text" id="cr-emoji" maxlength="4" value="' + CLASSES.guerrero.emoji + '"></label>' +
+    '<label class="f">Raza o especie<input type="text" id="cr-race" list="races" value="Humano"><datalist id="races">' + Object.values(RACES).map(r => '<option value="' + r.n + '">').join("") + "</datalist></label>" +
+    '<label class="f">Clase<select id="cr-cls">' + Object.entries(CLASSES).map(([k, v]) => '<option value="' + k + '">' + v.emoji + " " + v.n + "</option>").join("") + '</select></label><div class="full muted small" id="cr-cdesc">' + esc(CLASSES.guerrero.desc) + '</div>' +
+    '<div class="full"><div class="row" style="justify-content:space-between;margin-bottom:.3rem"><span class="muted small">Atributos</span><span><button class="btn sm" data-act="cr-std">Valores estándar</button> <button class="btn sm" data-act="cr-roll">🎲 Tirar 4d6</button></span></div><div id="cr-abil">' + abilHTML() + '</div></div>' +
+    '<label class="f full">Personalidad<textarea id="cr-pers" rows="2"></textarea></label><label class="f full">Aspecto<textarea id="cr-app" rows="2"></textarea></label><label class="f full">Historia<textarea id="cr-back" rows="3"></textarea></label></div>' +
+    '<div class="acts"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="cr-ok">Crear personaje</button></div>', true);
+}
+function fillChar(r) {
+  $("#cr-name").value = r.name; $("#cr-race").value = r.race; $("#cr-cls").value = r.cls; $("#cr-emoji").value = r.emoji || CLASSES[r.cls].emoji;
+  $("#cr-pers").value = r.personality || ""; $("#cr-app").value = r.appearance || ""; $("#cr-back").value = r.backstory || "";
+  cdraft.cls = r.cls; cdraft.raceBonus = r.raceBonus || {}; cdraft.skills = r.skills || []; cdraft.extra = r.extra || null;
+  cdraft.abil = cdraft.method === "roll" ? rollAbil(CLASSES[r.cls].order) : standardArray(CLASSES[r.cls].order);
+  $("#cr-cdesc").textContent = CLASSES[r.cls].desc; refreshAbil();
+}
+async function createCharFromForm() {
+  const c = cur, name = $("#cr-name").value.trim() || pick(NAMES), cls = $("#cr-cls").value, race = $("#cr-race").value.trim() || "Humano", rk = raceKeyOf(race);
+  const ch = buildCharacter({ name, race: rk ? RACES[rk].n : race, raceKey: rk, raceBonus: cdraft.raceBonus, cls, level: c.settings.startLevel, abil: cdraft.abil, skills: cdraft.skills, emoji: $("#cr-emoji").value.trim() || CLASSES[cls].emoji,
+    personality: $("#cr-pers").value, appearance: $("#cr-app").value, backstory: $("#cr-back").value, extraItems: cdraft.extra && isText(cdraft.extra.nombre) ? [cdraft.extra] : [] });
+  c.party.push(ch); if (!c.activeId) c.activeId = ch.id;
+  addLog(c, "sys", "➕ " + ch.name + " se une al grupo (" + ch.race + " " + CLASSES[ch.cls].n + ").");
+  if (c.started) addFact(c, ch.name + " (" + ch.race + " " + CLASSES[ch.cls].n + ") se unió al grupo.");
+  closeModal(); save(); renderAll();
+}
+
+/* ---------- Campañas y ajustes ---------- */
+function settingsFields(s, withLevel) {
+  const sel = (id, label, opts, val) => '<label class="f">' + label + '<select id="' + id + '">' + Object.entries(opts).map(([k, v]) => '<option value="' + k + '"' + (k === val ? " selected" : "") + ">" + v + "</option>").join("") + "</select></label>";
+  return sel("s-diff", "Dificultad", Object.fromEntries(Object.entries(DIFFS).map(([k, v]) => [k, v.n])), s.difficulty) + sel("s-tone", "Tono", { epico: "Épico", oscuro: "Oscuro", comico: "Cómico", misterio: "Misterio", familiar: "Familiar" }, s.tone) +
+    sel("s-freq", "Frecuencia de combates", { bajo: "Pocos", medio: "Equilibrado", alto: "Muchos" }, s.combatFreq) + sel("s-map", "Tamaño de los mapas", Object.fromEntries(Object.entries(MAP_SIZES).map(([k, v]) => [k, v[2] + " (" + v[0] + "×" + v[1] + ")"])), s.mapSize) +
+    (withLevel ? sel("s-lvl", "Nivel inicial", { 1: "1", 2: "2", 3: "3", 4: "4", 5: "5" }, String(s.startLevel)) : "") +
+    '<label class="f" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" id="s-perma" ' + (s.permadeath ? "checked" : "") + ' style="width:auto"> Muerte permanente</label><label class="f full">Notas para el narrador (opcional)<textarea id="s-notes" rows="2" placeholder="Ej: sin romance, más humor, que haya muchos acertijos…">' + esc(s.notes || "") + "</textarea></label>";
+}
+function readSettings(base) {
+  return Object.assign({}, base, { difficulty: $("#s-diff").value, tone: $("#s-tone").value, combatFreq: $("#s-freq").value, mapSize: $("#s-map").value, permadeath: $("#s-perma").checked, notes: $("#s-notes").value.trim().slice(0, 300), startLevel: $("#s-lvl") ? +$("#s-lvl").value : base.startLevel });
+}
+function newCampModal() {
+  modal('<h2>Nueva campaña</h2><label class="f">¿De qué va tu historia? Cuanto más detalle, mejor<textarea id="np-premise" rows="3" placeholder="Ej: Una aventura en el Reino Champiñón: Bowser ha secuestrado a la princesa y el grupo debe cruzar tierras llenas de goombas y koopas…"></textarea></label>' +
+    '<div class="row" style="margin:.5rem 0">' + EXAMPLES.map((e, i) => '<button class="chip" data-act="example" data-id="' + i + '">' + esc(trunc(e, 38)) + "</button>").join("") + '</div><div class="form">' + settingsFields(DEFAULT_SETTINGS, true) + '</div><div class="acts"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="np-ok">🌍 Crear mundo</button></div>', true);
+}
+async function createCampaign() {
+  const premise = $("#np-premise").value.trim();
+  if (premise.length < 4) return toast("Cuéntame de qué va la historia.");
+  const s = readSettings(DEFAULT_SETTINGS), c = newCampaign(premise, s), ld = loadingOverlay("Creando tu mundo…");
+  try {
+    const b = await askAI(biblePrompt(premise, s), validateBible, { onWait: ld.wait });
+    c.bible = b; c.theme = b.tema; c.name = b.titulo;
+    campaigns.set(c.id, c); cur = c; tab = "play"; undoSnap = null; lastEvent = null; busy = false;
+    await dbPut(c); closeModal(); ld.done(); renderAll();
+  } catch (e) { ld.done(); toast("No se pudo crear el mundo: " + e.message); }
+}
+function globalSettings() {
+  modal('<h2>Ajustes</h2><div class="form"><label class="f">Tema visual<select data-cfg="theme">' + Object.entries(THEMES).map(([k, v]) => '<option value="' + k + '"' + (k === ((cur && cur.theme) || cfg.theme) ? " selected" : "") + ">" + v + "</option>").join("") + '</select></label>' +
+    '<label class="f">Tamaño del texto<select data-cfg="size">' + [[0.9, "Pequeño"], [1, "Normal"], [1.15, "Grande"], [1.3, "Muy grande"]].map(([v, t]) => '<option value="' + v + '"' + (+cfg.size === v ? " selected" : "") + ">" + t + "</option>").join("") + '</select></label>' +
+    '<label class="f full" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" data-cfg="autoRoll" ' + (cfg.autoRoll ? "checked" : "") + ' style="width:auto"> Tirar automáticamente los dados que pide el narrador</label>' +
+    '<div class="full sec">IA (opcional, mejora la calidad)</div><label class="f full">Clave de Google Gemini (gratuita en aistudio.google.com)<input type="password" data-cfg="gemini" value="' + esc(cfg.gemini) + '" placeholder="AIza…" autocomplete="off"></label>' +
+    '<div class="full row"><button class="btn" data-act="puter">' + (cfg.puter ? "✅ Puter conectado" : "Conectar Puter (gratis)") + '</button><span class="muted small">Sin claves también funciona: se usan servicios gratuitos con relevo automático.</span></div>' +
+    '<div class="full sec">Datos</div><div class="full row"><button class="btn" data-act="exportall">📤 Exportar todo</button><button class="btn" data-act="import">📥 Importar</button></div></div><div class="acts"><button class="btn pri" data-act="mclose">Listo</button></div>');
+}
+function campSettings() {
+  const c = cur;
+  modal('<h2>Ajustes de la campaña</h2><div class="form"><label class="f full">Nombre<input type="text" id="s-name" value="' + esc(c.name) + '"></label>' + settingsFields(c.settings, false) + '</div><div class="acts"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="cs-ok">Guardar</button></div>');
+}
+function download(name, data) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+  a.download = name.replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 50) + ".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function importFile() {
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/json,.json";
+  inp.onchange = async () => {
+    try {
+      const data = JSON.parse(await inp.files[0].text()), list = data.format === "oraculo-all" ? data.campaigns : data.format === "oraculo-campaign" ? [data.campaign] : null;
+      if (!list) throw new Error("no es un archivo de ORÁCULO");
+      let n = 0;
+      for (const raw of list) { if (!raw || !raw.id || !Array.isArray(raw.party) || !raw.bible) continue; if (campaigns.has(raw.id) && !confirm("«" + campaigns.get(raw.id).name + "» ya existe. ¿Sobrescribir?")) continue; const c = fixCampaign(raw); campaigns.set(c.id, c); await dbPut(c); n++; }
+      toast(n + " campaña(s) importada(s)."); closeModal(); renderAll();
+    } catch (e) { toast("No se pudo importar: " + e.message); }
+  };
+  inp.click();
+}
+async function openCampaign(id) {
+  const c = campaigns.get(id); if (!c) return;
+  cur = fixCampaign(c); tab = "play"; busy = false; lastEvent = null; undoSnap = null; showAll = false; draftText = ""; cmbUi = { mode: null };
+  renderAll(); scrollLog();
+  if (c.recap && !c.recapShown) { c.recapShown = true; save(); modal('<h2>📜 Anteriormente…</h2><p class="serif" style="font-size:1.1rem;line-height:1.7">' + esc(c.recap) + '</p><div class="acts"><button class="btn pri" data-act="mclose">Continuar la aventura</button></div>'); }
+  if (c.combat) setTimeout(combatTick, 300);
+}
+async function closeCampaign() { stopSpeech(); await flush(); cur = null; busy = false; renderAll(); }
+
+/* ===================== Eventos ===================== */
+function rollFree(sides) {
+  const n = clamp(Math.round(+$("#dn").value || 1), 1, 20), m = clamp(Math.round(+$("#dm").value || 0), -20, 30), mode = $("#dmode").value;
+  let text, total;
+  if (sides === 20 && n === 1) { const r = d20(mode); total = r.val + m; text = "d20" + (m ? sgn(m) : "") + (mode ? " (" + (mode === "adv" ? "ventaja" : "desventaja") + ")" : "") + ": [" + r.rolls.join(", ") + "]" + (m ? " " + sgn(m) : "") + " = " + total + (r.val === 20 ? " ¡CRÍTICO!" : r.val === 1 ? " ¡PIFIA!" : ""); }
+  else { const r = rollDice({ n, s: sides, b: m }); total = r.total; text = r.text + ": [" + r.rolls.join(", ") + "]" + (m ? " " + sgn(m) : "") + " = " + total; }
+  diceHist.unshift({ total, text }); diceHist = diceHist.slice(0, 8); sfx("roll");
+  const box = $(".dres"); if (box) box.innerHTML = diceHist.map((r, i) => "<div>" + (i === 0 ? "<b>" + r.total + "</b> " : "") + esc(r.text) + "</div>").join("");
+}
+async function aiCharacter() {
+  const btn = $('[data-act="cr-ai"]'); if (btn) { btn.disabled = true; btn.textContent = "Creando…"; }
+  try {
+    const r = await askAI(charPrompt(cur, $("#cr-desc").value.trim()), validateChar, { deadline: 120000 });
+    if ($("#cr-name")) fillChar(r);
+  } catch (e) { toast("La IA no pudo: " + e.message + " Prueba el modo aleatorio."); }
+  if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = "✨ Generar con IA"; }
+}
+function randomCharacter() {
+  const cls = pick(Object.keys(CLASSES)), race = pick(Object.values(RACES)).n;
+  fillChar({ name: pick(NAMES), race, cls, emoji: CLASSES[cls].emoji, personality: (t => t[0].toUpperCase() + t.slice(1) + ".")(pick(TRAITS)), appearance: "", backstory: "", raceBonus: {}, skills: [] });
+}
+function reuseCharacter(i) {
+  const others = [...campaigns.values()].flatMap(cc => cc.id === cur.id ? [] : cc.party.filter(p => !p.dead).map(p => ({ cc, p }))), o = others[i]; if (!o) return;
+  const ch = JSON.parse(JSON.stringify(o.p)); ch.id = uid(); ch.hp = ch.hpMax; ch.downed = false; ch.stable = false; ch.conds = []; ch.used = {}; ch.ds = { ok: 0, fail: 0 }; ch.hdLeft = ch.hdMax; ch.inspired = 0;
+  ch.inv.forEach(it => { it.id = uid(); });
+  cur.party.push(ch); if (!cur.activeId) cur.activeId = ch.id;
+  addLog(cur, "sys", "➕ " + ch.name + " se une al grupo (viene de «" + o.cc.name + "», nivel " + ch.level + ").");
+  closeModal(); save(); renderAll();
+}
+function equipToggle(ch, id) {
+  const it = ch.inv.find(i => i.id === id); if (!it) return;
+  const kind = it.efecto?.tipo, on = !it.eq;
+  if (on) ch.inv.forEach(o => { if (o !== it && o.eq && ((kind === "arma" && o.efecto?.tipo === "arma") || (kind === "armadura" && o.efecto?.tipo === "armadura") || (kind === "escudo" && o.efecto?.tipo === "escudo"))) o.eq = false; });
+  it.eq = on;
+}
+function useOutside(ch, id) {
+  const it = ch.inv.find(i => i.id === id); if (!it || it.efecto?.tipo !== "curar" || cur.combat) return;
+  const r = rollDice(it.efecto.dado); ch.hp = Math.min(ch.hpMax, ch.hp + r.total);
+  if (ch.downed) { ch.downed = false; ch.hp = Math.max(1, ch.hp); }
+  it.qty--; if (it.qty <= 0) ch.inv = ch.inv.filter(i => i !== it);
+  addLog(cur, "sys", "🧪 " + ch.name + " usa " + it.nombre + ": +" + r.total + " PV."); sfx("good");
+}
+
+const ACTS = {
+  home: () => { if (cur) closeCampaign(); },
+  mute: () => { cfg.mute = !cfg.mute; saveCfg(); renderAll(); },
+  settings: () => globalSettings(), csettings: () => campSettings(), mclose: () => closeModal(),
+  ovclose: (el, e) => { if (e.target === el) closeModal(); },
+  newcamp: () => newCampModal(),
+  example: el => { $("#np-premise").value = EXAMPLES[+el.dataset.id]; },
+  "np-ok": () => createCampaign(),
+  open: el => openCampaign(el.dataset.id),
+  export: el => { const c = campaigns.get(el.dataset.id); if (c) download(c.name, { format: "oraculo-campaign", v: 1, campaign: c }); },
+  exportall: () => download("oraculo-copia", { format: "oraculo-all", v: 1, campaigns: [...campaigns.values()] }),
+  import: () => importFile(),
+  del: async el => { const c = campaigns.get(el.dataset.id); if (c && confirm("¿Borrar «" + c.name + "» para siempre? Exporta antes si quieres conservarla.")) { campaigns.delete(c.id); await dbDel(c.id); renderAll(); } },
+  puter: async () => { try { await connectPuter(); toast("Puter conectado."); globalSettings(); } catch (e) { toast("No se pudo conectar Puter."); } },
+  tab: el => { tab = el.dataset.id; renderAll(); },
+  showall: () => { showAll = true; renderAll(); },
+  start: () => startAdventure(),
+  send: () => { const t = $("#act"); if (t && t.value.trim() && !t.disabled) { const v = t.value; draftText = ""; t.value = ""; submitAction(v); } },
+  opt: el => submitAction(cur.options[+el.dataset.id]),
+  roll: () => doPendingRoll(),
+  skiproll: () => { cur.pending = null; save(); renderAll(); },
+  retry: () => retryTurn(), undo: () => undoTurn(),
+  rest: el => doRest(el.dataset.id),
+  endsession: () => { if (confirm("¿Terminar la sesión? Se guardará un resumen para retomarla luego.")) endSession(); },
+  speak: (el) => { if (el.dataset.on) return stopSpeech(); const e = cur.log.find(l => l.id === el.dataset.id); if (e) speak(e.text, "es-ES", el); },
+  setactive: el => { if (!cur.combat) { const p = charById(cur, el.dataset.id); if (p && !p.dead) { cur.activeId = p.id; renderAll(); } } },
+  sheet: (el, e) => { e.stopPropagation(); openSheet(el.dataset.id); },
+  addchar: () => openCharModal(),
+  "cr-ai": () => aiCharacter(), "cr-rand": () => randomCharacter(),
+  "cr-std": () => { cdraft.method = "array"; cdraft.abil = standardArray(CLASSES[$("#cr-cls").value].order); refreshAbil(); },
+  "cr-roll": () => { cdraft.method = "roll"; cdraft.abil = rollAbil(CLASSES[$("#cr-cls").value].order); refreshAbil(); sfx("roll"); },
+  "cr-ok": () => createCharFromForm(),
+  "cs-ok": () => { const c = cur; c.settings = readSettings(c.settings); c.name = $("#s-name").value.trim() || c.name; closeModal(); save(); renderAll(); toast("Ajustes guardados."); },
+  equip: el => { const ch = charById(cur, sheetId); if (ch) { equipToggle(ch, el.dataset.id); save(); openSheet(sheetId); renderAll(); } },
+  useitem: el => { const ch = charById(cur, sheetId); if (ch) { useOutside(ch, el.dataset.id); save(); openSheet(sheetId); renderAll(); } },
+  drop: el => { const ch = charById(cur, sheetId); if (ch) { ch.inv = ch.inv.filter(i => i.id !== el.dataset.id); save(); openSheet(sheetId); renderAll(); } },
+  delchar: el => { if (confirm("¿Retirar este personaje del grupo?")) { cur.party = cur.party.filter(p => p.id !== el.dataset.id); if (cur.activeId === el.dataset.id) cur.activeId = (alive(cur)[0] || {}).id || null; closeModal(); save(); renderAll(); } },
+  die: el => rollFree(+el.dataset.id),
+  addfact: () => { const i = $("#newfact"); if (i && i.value.trim()) { addFact(cur, i.value, true); save(); renderAll(); } },
+  delfact: el => { cur.facts.splice(+el.dataset.id, 1); save(); renderAll(); },
+  pinfact: el => { const f = cur.facts[+el.dataset.id]; if (f) f.pin = !f.pin; save(); renderAll(); },
+  cell: el => cmbClickCell(+el.dataset.x, +el.dataset.y),
+  catk: () => cmbAttackMode(),
+  cab: el => { const ch = tokChar(cur, curTok(cur)); const a = actionsFor(ch).find(x => x.id === el.dataset.id); if (a) cmbPickAbility(a); },
+  citem: el => cmbPickItem(el.dataset.id),
+  cdodge: () => cmbDodge(), cend: () => cmbEndTurn(), cflee: () => cmbFlee()
+};
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  const fn = ACTS[el.dataset.act];
+  if (fn) fn(el, e);
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "who") { cur.activeId = t.value; save(); renderAll(); return; }
+  if (t.id === "cr-cls" && cdraft) { cdraft.cls = t.value; cdraft.abil = cdraft.method === "roll" ? rollAbil(CLASSES[t.value].order) : standardArray(CLASSES[t.value].order); $("#cr-emoji").value = CLASSES[t.value].emoji; $("#cr-cdesc").textContent = CLASSES[t.value].desc; refreshAbil(); return; }
+  if (t.id === "cr-race" && cdraft) { cdraft.raceBonus = {}; refreshAbil(); return; }
+  if (t.id === "cr-reuse") { if (t.value !== "") reuseCharacter(+t.value); return; }
+  if (t.dataset.cfg) {
+    const k = t.dataset.cfg; cfg[k] = t.type === "checkbox" ? t.checked : k === "size" ? +t.value : t.value; saveCfg();
+    if (k === "theme" && cur) { cur.theme = t.value; save(); }
+    applyTheme(); if (k === "autoRoll" || k === "theme" || k === "size") renderAll(); return;
+  }
+  if (t.dataset.f && cur) {
+    const f = t.dataset.f;
+    if (f === "summary") { cur.summary = t.value.slice(0, 1500); cur.summaryUpTo = cur.log.filter(l => ["dm", "pl", "roll", "cmb"].includes(l.k)).length - Math.min(6, cur.log.length); save(); return; }
+    const ch = charById(cur, t.dataset.id); if (!ch) return;
+    if (f === "cname") ch.name = trunc(t.value.trim(), 30) || ch.name; else ch[f] = trunc(t.value, f === "backstory" ? 700 : 300);
+    save(); renderAll();
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.target.id === "act" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ACTS.send(); }
+  if (e.key === "Escape" && $("#modal-root").firstChild) closeModal();
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
+window.addEventListener("pagehide", () => { flush(); });
+window.addEventListener("beforeunload", e => { if (busy) { e.preventDefault(); e.returnValue = ""; } });
+
+(async function init() {
+  try { (await dbAll()).forEach(c => { if (c && c.id && c.bible) campaigns.set(c.id, fixCampaign(c)); }); } catch (e) { /* sin datos previos */ }
+  applyTheme(); renderAll(); appReady = true;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* no disponible */ }
+})();
+</script>
+</body>
+</html>
