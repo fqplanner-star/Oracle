@@ -242,9 +242,74 @@ textarea{resize:vertical;min-height:70px}
 :root[data-kawaii=on] .ov.solid{background:rgba(255,238,246,.96)}
 :root[data-kawaii=on] .top{background:color-mix(in srgb,var(--panel) 90%,transparent)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pcbtns{display:flex;flex-direction:column;gap:.25rem}
+.pc.camped{opacity:.72;border-style:dashed}
+.campban{border-style:dashed;margin:.5rem 0;line-height:1.7}
+.codebox{font:700 2rem/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-align:center;padding:.7rem;border:2px dashed var(--accent);border-radius:14px;margin:.6rem 0;user-select:all}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.4rem 0 .8rem}
+.mode{display:flex;gap:.5rem;align-items:flex-start;padding:.6rem;border:1px solid var(--line);border-radius:12px;background:var(--panel2);cursor:pointer}
+.mode input{width:auto;margin-top:.2rem}
+.mode:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.chip.sync{padding:.2rem .6rem;font-size:.78rem;white-space:nowrap}
+.chip.sync.ko{border-color:#c0392b;color:#c0392b}
+.catchbox{max-height:48vh;overflow:auto;padding:.2rem .5rem;border-left:3px solid var(--accent);margin:.5rem 0}
+.catch{font-family:var(--serif,Georgia,serif);line-height:1.6;margin:.5rem 0}
+.bad{color:#c0392b}
+@media(max-width:520px){.modes{grid-template-columns:1fr}}
+@media(max-width:480px){.top .title{display:none}}
+
+/* ================= Estética v2: más cálida y menos formal ================= */
+#dg{display:none}
+:root[data-bg=dungeon]:not([data-theme=pergamino]):not([data-kawaii=on]) #dg{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#120e0b}
+:root[data-bg=dungeon]:not([data-theme=pergamino]):not([data-kawaii=on]) body::before{display:none}
+.dgwall{position:absolute;inset:0;background:linear-gradient(rgba(8,6,4,.42),rgba(8,6,4,.62)),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%2280%22 viewBox=%220 0 160 80%22%3E%3Crect width=%22160%22 height=%2280%22 fill=%22%2318130f%22/%3E%3Crect x=%22-78%22 y=%222%22 width=%2272%22 height=%2236%22 rx=%223%22 fill=%22%23403730%22/%3E%3Crect x=%22-78%22 y=%222%22 width=%2272%22 height=%223%22 rx=%221.5%22 fill=%22%23ffffff%22 opacity=%22.06%22/%3E%3Crect x=%222%22 y=%222%22 width=%2272%22 height=%2236%22 rx=%223%22 fill=%22%23352e27%22/%3E%3Crect x=%222%22 y=%222%22 width=%2272%22 height=%223%22 rx=%221.5%22 fill=%22%23ffffff%22 opacity=%22.06%22/%3E%3Crect x=%2282%22 y=%222%22 width=%2272%22 height=%2236%22 rx=%223%22 fill=%22%232f2923%22/%3E%3Crect x=%2282%22 y=%222%22 width=%2272%22 height=%223%22 rx=%221.5%22 fill=%22%23ffffff%22 opacity=%22.06%22/%3E%3Crect x=%22162%22 y=%222%22 width=%2272%22 height=%2236%22 rx=%223%22 fill=%22%233b332b%22/%3E%3Crect x=%22162%22 y=%222%22 width=%2272%22 height=%223%22 rx=%221.5%22 fill=%22%23ffffff%22 opacity=%22.06%22/%3E%3Crect x=%22-38%22 y=%2242%22 width=%2272%22 height=%2236%22 rx=%223%22 fill=%22%233b332b%22/%3E%3Crect x=%22-38%22 y=%2242%22 width=%2272%22 height=%223%22 rx=%221.5%22 fill=%22%23ffffff%22 opacity=%22.06%22/%3E%3Crect x=%2242%22 y=%2242%22 width=%2272%22 height=%2236%22 rx=%223%22 fill=%22%2338302a%22/%3E%3Crect x=%2242%22 y=%2242%22 width=%2272%22 height=%223%22 rx=%221.5%22 fill=%22%23ffffff%22 opacity=%22.06%22/%3E%3Crect x=%22122%22 y=%2242%22 width=%2272%22 height=%2236%22 rx=%223%22 fill=%22%233b332b%22/%3E%3Crect x=%22122%22 y=%2242%22 width=%2272%22 height=%223%22 rx=%221.5%22 fill=%22%23ffffff%22 opacity=%22.06%22/%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%22.9%22 numOctaves=%222%22 seed=%223%22/%3E%3CfeColorMatrix values=%220 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 -.12%22/%3E%3C/filter%3E%3Crect width=%22160%22 height=%2280%22 filter=%22url%28%23n%29%22 opacity=%22.7%22/%3E%3C/svg%3E");background-size:auto,160px 80px;filter:saturate(.9)}
+.dgvig{position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% 45%,transparent 35%,rgba(0,0,0,.78) 100%),radial-gradient(ellipse 40% 50% at 8% 55%,rgba(255,150,50,.18),transparent 70%),radial-gradient(ellipse 40% 50% at 92% 55%,rgba(255,150,50,.18),transparent 70%);animation:flick 3.1s ease-in-out infinite}
+.cand{overflow:visible;position:absolute;bottom:3vh;height:clamp(300px,64vh,600px);width:auto;opacity:.92;filter:drop-shadow(0 0 24px rgba(255,140,40,.25))}
+.cand.cl{left:max(.5vw,calc(50vw - 780px))}
+.cand.cr{right:max(.5vw,calc(50vw - 780px));transform:scaleX(-1)}
+.rocks{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(110px,24vh,260px)}
+.fl{animation:flame .9s ease-in-out infinite alternate}
+.gl{animation:glowf 1.7s ease-in-out infinite alternate}
+@keyframes flame{0%{transform:scale(1,1) rotate(-2deg)}35%{transform:scale(.92,1.1) rotate(2deg)}70%{transform:scale(1.05,.94) rotate(-1deg)}100%{transform:scale(.96,1.08) rotate(3deg)}}
+@keyframes glowf{from{opacity:.65}to{opacity:1}}
+@keyframes flick{0%,100%{opacity:1}45%{opacity:.88}60%{opacity:.97}}
+@media(max-width:700px){.cand{height:38vh;opacity:.5}.cand.cl{left:-30px}.cand.cr{right:-30px}}
+:root[data-bg=dungeon]:not([data-theme=pergamino]):not([data-kawaii=on]) .card,:root[data-bg=dungeon]:not([data-theme=pergamino]):not([data-kawaii=on]) .dm{background-color:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(9px) saturate(1.15)}
+:root[data-bg=dungeon]:not([data-theme=pergamino]):not([data-kawaii=on]) .top{background:color-mix(in srgb,#0c0907 82%,transparent)}
+/* formas más suaves y juguetonas */
+.card,.md,.pending,.wxbar,.prevn{border-radius:20px}
+.card{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.06)}
+.btn{border-radius:14px;padding:.55rem 1rem;font-weight:600;transition:transform .15s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,border-color .15s,background .15s}
+.btn:hover:not(:disabled){transform:translateY(-2px) scale(1.02);box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.btn:active:not(:disabled){transform:translateY(0) scale(.97)}
+.btn.pri{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 100%,#fff 12%),var(--accent2));box-shadow:0 4px 20px color-mix(in srgb,var(--accent) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.35);text-shadow:0 1px 0 rgba(255,255,255,.18)}
+.btn.pri:hover:not(:disabled){box-shadow:0 8px 28px color-mix(in srgb,var(--accent) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.icon{border-radius:50%;width:2.4rem;height:2.4rem;padding:0;justify-content:center}
+.chip{border-radius:999px;transition:transform .15s cubic-bezier(.3,1.6,.5,1),border-color .15s,background .15s}
+.chip:hover{transform:translateY(-2px) rotate(-1deg);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel2))}
+.tabs{border-bottom:0;gap:.4rem}
+.tab{border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--panel) 70%,transparent);padding:.45rem 1rem}
+.tab.on{background:linear-gradient(160deg,var(--accent),var(--accent2));color:var(--onacc);border-color:transparent;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 35%,transparent)}
+input[type=text],input[type=number],input[type=password],select,textarea{border-radius:14px}
+.hero h1{background:linear-gradient(180deg,#fff2c9,var(--accent) 45%,var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--accent) 45%,transparent))}
+.hero .d20{font-size:4rem;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.camp-card{border-radius:22px;transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .15s,box-shadow .2s}
+.camp-card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 14px 34px rgba(0,0,0,.4),0 0 0 1px var(--accent)}
+.feat div{border-radius:18px;border-style:solid;background:color-mix(in srgb,var(--panel) 60%,transparent);backdrop-filter:blur(6px)}
+.dm{border-radius:6px 22px 22px 22px;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+.pl{border-radius:22px 22px 6px 22px}
+.roll{border-radius:16px}
+.pc{border-radius:16px;transition:transform .15s,border-color .15s}
+.pc:hover{transform:translateX(2px)}
+.top{box-shadow:0 4px 24px rgba(0,0,0,.35)}
+.brand{text-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent)}
+.ov{backdrop-filter:blur(3px)}
+.md{box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 0 1px color-mix(in srgb,var(--accent) 25%,var(--line))}
+.chip.sync.ok{border-color:var(--good)}.chip.sync.ko{border-color:var(--bad);color:var(--bad)}
 </style>
 </head>
 <body>
+<div id="dg" aria-hidden="true"><div class="dgwall"></div><svg class="cand cl" viewBox="0 0 200 520" aria-hidden="true"><defs><linearGradient id="iron" x1="0" x2="1"><stop offset="0" stop-color="#2a231d"/><stop offset=".45" stop-color="#8a7a68"/><stop offset="1" stop-color="#2c251f"/></linearGradient><linearGradient id="wax" x1="0" x2="1"><stop offset="0" stop-color="#cdbf9f"/><stop offset=".5" stop-color="#f0e6cc"/><stop offset="1" stop-color="#b3a584"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset=".5" stop-color="#ff8a1f" stop-opacity=".16"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient><linearGradient id="flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs><path d="M100 262 L100 168" fill="none" stroke="url(#iron)" stroke-width="7" stroke-linecap="round"/><path d="M100 262 C60 262 58 218 58 193" fill="none" stroke="url(#iron)" stroke-width="7" stroke-linecap="round"/><path d="M100 262 C140 262 142 218 142 193" fill="none" stroke="url(#iron)" stroke-width="7" stroke-linecap="round"/><path d="M100 278 C40 278 22 238 22 213" fill="none" stroke="url(#iron)" stroke-width="7" stroke-linecap="round"/><path d="M100 278 C160 278 178 238 178 213" fill="none" stroke="url(#iron)" stroke-width="7" stroke-linecap="round"/><path d="M92 270 L88 480 L112 480 L108 270Z" fill="url(#iron)"/><circle cx="100" cy="340" r="11" fill="url(#iron)"/><circle cx="100" cy="410" r="14" fill="url(#iron)"/><path d="M40 505 C40 480 70 478 100 478 C130 478 160 480 160 505Z" fill="url(#iron)"/><ellipse cx="100" cy="506" rx="62" ry="9" fill="#17130f"/><circle class="gl" style="animation-delay:0.00s" cx="100" cy="110" r="62" fill="url(#glow)"/><rect x="91" y="160" width="18" height="7" rx="3" fill="#5a4e42"/><rect x="95" y="126" width="10" height="36" rx="2" fill="url(#wax)"/><path d="M95 126 q2 10 4 3 q2 -6 4 4 q2 3 2 -7Z" fill="#fff6dc" opacity=".8"/><g class="fl" style="animation-delay:0.00s;transform-origin:100px 126px"><path d="M100 98 C109 110 108 124 100 126 C92 124 91 110 100 98Z" fill="url(#flame)"/><path d="M100 108 C104 115 104 122 100 124 C96 122 96 115 100 108Z" fill="#fff3b0"/></g><circle class="gl" style="animation-delay:-0.37s" cx="58" cy="135" r="62" fill="url(#glow)"/><rect x="49" y="185" width="18" height="7" rx="3" fill="#5a4e42"/><rect x="53" y="151" width="10" height="36" rx="2" fill="url(#wax)"/><path d="M53 151 q2 10 4 3 q2 -6 4 4 q2 3 2 -7Z" fill="#fff6dc" opacity=".8"/><g class="fl" style="animation-delay:-0.29s;transform-origin:58px 151px"><path d="M58 123 C67 135 66 149 58 151 C50 149 49 135 58 123Z" fill="url(#flame)"/><path d="M58 133 C62 140 62 147 58 149 C54 147 54 140 58 133Z" fill="#fff3b0"/></g><circle class="gl" style="animation-delay:-0.74s" cx="142" cy="135" r="62" fill="url(#glow)"/><rect x="133" y="185" width="18" height="7" rx="3" fill="#5a4e42"/><rect x="137" y="151" width="10" height="36" rx="2" fill="url(#wax)"/><path d="M137 151 q2 10 4 3 q2 -6 4 4 q2 3 2 -7Z" fill="#fff6dc" opacity=".8"/><g class="fl" style="animation-delay:-0.58s;transform-origin:142px 151px"><path d="M142 123 C151 135 150 149 142 151 C134 149 133 135 142 123Z" fill="url(#flame)"/><path d="M142 133 C146 140 146 147 142 149 C138 147 138 140 142 133Z" fill="#fff3b0"/></g><circle class="gl" style="animation-delay:-1.11s" cx="22" cy="155" r="62" fill="url(#glow)"/><rect x="13" y="205" width="18" height="7" rx="3" fill="#5a4e42"/><rect x="17" y="171" width="10" height="36" rx="2" fill="url(#wax)"/><path d="M17 171 q2 10 4 3 q2 -6 4 4 q2 3 2 -7Z" fill="#fff6dc" opacity=".8"/><g class="fl" style="animation-delay:-0.87s;transform-origin:22px 171px"><path d="M22 143 C31 155 30 169 22 171 C14 169 13 155 22 143Z" fill="url(#flame)"/><path d="M22 153 C26 160 26 167 22 169 C18 167 18 160 22 153Z" fill="#fff3b0"/></g><circle class="gl" style="animation-delay:-1.48s" cx="178" cy="155" r="62" fill="url(#glow)"/><rect x="169" y="205" width="18" height="7" rx="3" fill="#5a4e42"/><rect x="173" y="171" width="10" height="36" rx="2" fill="url(#wax)"/><path d="M173 171 q2 10 4 3 q2 -6 4 4 q2 3 2 -7Z" fill="#fff6dc" opacity=".8"/><g class="fl" style="animation-delay:-1.16s;transform-origin:178px 171px"><path d="M178 143 C187 155 186 169 178 171 C170 169 169 155 178 143Z" fill="url(#flame)"/><path d="M178 153 C182 160 182 167 178 169 C174 167 174 160 178 153Z" fill="#fff3b0"/></g></svg><svg class="cand cr" viewBox="0 0 200 520" aria-hidden="true"><defs><linearGradient id="iron" x1="0" x2="1"><stop offset="0" stop-color="#16120e"/><stop offset=".45" stop-color="#5b5046"/><stop offset="1" stop-color="#1a1612"/></linearGradient><linearGradient id="wax" x1="0" x2="1"><stop offset="0" stop-color="#cdbf9f"/><stop offset=".5" stop-color="#f0e6cc"/><stop offset="1" stop-color="#b3a584"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset=".5" stop-color="#ff8a1f" stop-opacity=".16"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient><linearGradient id="flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs><path d="M100 262 L100 168" fill="none" stroke="url(#iron)" stroke-width="7" stroke-linecap="round"/><path d="M100 262 C60 262 58 218 58 193" fill="none" stroke="url(#iron)" stroke-width="7" stroke-linecap="round"/><path d="M100 262 C140 262 142 218 142 193" fill="none" stroke="url(#iron)" stroke-width="7" stroke-linecap="round"/><path d="M100 278 C40 278 22 238 22 213" fill="none" stroke="url(#iron)" stroke-width="7" stroke-linecap="round"/><path d="M100 278 C160 278 178 238 178 213" fill="none" stroke="url(#iron)" stroke-width="7" stroke-linecap="round"/><path d="M92 270 L88 480 L112 480 L108 270Z" fill="url(#iron)"/><circle cx="100" cy="340" r="11" fill="url(#iron)"/><circle cx="100" cy="410" r="14" fill="url(#iron)"/><path d="M40 505 C40 480 70 478 100 478 C130 478 160 480 160 505Z" fill="url(#iron)"/><ellipse cx="100" cy="506" rx="62" ry="9" fill="#17130f"/><circle class="gl" style="animation-delay:0.00s" cx="100" cy="110" r="62" fill="url(#glow)"/><rect x="91" y="160" width="18" height="7" rx="3" fill="#5a4e42"/><rect x="95" y="126" width="10" height="36" rx="2" fill="url(#wax)"/><path d="M95 126 q2 10 4 3 q2 -6 4 4 q2 3 2 -7Z" fill="#fff6dc" opacity=".8"/><g class="fl" style="animation-delay:0.00s;transform-origin:100px 126px"><path d="M100 98 C109 110 108 124 100 126 C92 124 91 110 100 98Z" fill="url(#flame)"/><path d="M100 108 C104 115 104 122 100 124 C96 122 96 115 100 108Z" fill="#fff3b0"/></g><circle class="gl" style="animation-delay:-0.37s" cx="58" cy="135" r="62" fill="url(#glow)"/><rect x="49" y="185" width="18" height="7" rx="3" fill="#5a4e42"/><rect x="53" y="151" width="10" height="36" rx="2" fill="url(#wax)"/><path d="M53 151 q2 10 4 3 q2 -6 4 4 q2 3 2 -7Z" fill="#fff6dc" opacity=".8"/><g class="fl" style="animation-delay:-0.29s;transform-origin:58px 151px"><path d="M58 123 C67 135 66 149 58 151 C50 149 49 135 58 123Z" fill="url(#flame)"/><path d="M58 133 C62 140 62 147 58 149 C54 147 54 140 58 133Z" fill="#fff3b0"/></g><circle class="gl" style="animation-delay:-0.74s" cx="142" cy="135" r="62" fill="url(#glow)"/><rect x="133" y="185" width="18" height="7" rx="3" fill="#5a4e42"/><rect x="137" y="151" width="10" height="36" rx="2" fill="url(#wax)"/><path d="M137 151 q2 10 4 3 q2 -6 4 4 q2 3 2 -7Z" fill="#fff6dc" opacity=".8"/><g class="fl" style="animation-delay:-0.58s;transform-origin:142px 151px"><path d="M142 123 C151 135 150 149 142 151 C134 149 133 135 142 123Z" fill="url(#flame)"/><path d="M142 133 C146 140 146 147 142 149 C138 147 138 140 142 133Z" fill="#fff3b0"/></g><circle class="gl" style="animation-delay:-1.11s" cx="22" cy="155" r="62" fill="url(#glow)"/><rect x="13" y="205" width="18" height="7" rx="3" fill="#5a4e42"/><rect x="17" y="171" width="10" height="36" rx="2" fill="url(#wax)"/><path d="M17 171 q2 10 4 3 q2 -6 4 4 q2 3 2 -7Z" fill="#fff6dc" opacity=".8"/><g class="fl" style="animation-delay:-0.87s;transform-origin:22px 171px"><path d="M22 143 C31 155 30 169 22 171 C14 169 13 155 22 143Z" fill="url(#flame)"/><path d="M22 153 C26 160 26 167 22 169 C18 167 18 160 22 153Z" fill="#fff3b0"/></g><circle class="gl" style="animation-delay:-1.48s" cx="178" cy="155" r="62" fill="url(#glow)"/><rect x="169" y="205" width="18" height="7" rx="3" fill="#5a4e42"/><rect x="173" y="171" width="10" height="36" rx="2" fill="url(#wax)"/><path d="M173 171 q2 10 4 3 q2 -6 4 4 q2 3 2 -7Z" fill="#fff6dc" opacity=".8"/><g class="fl" style="animation-delay:-1.16s;transform-origin:178px 171px"><path d="M178 143 C187 155 186 169 178 171 C170 169 169 155 178 143Z" fill="url(#flame)"/><path d="M178 153 C182 160 182 167 178 169 C174 167 174 160 178 153Z" fill="#fff3b0"/></g></svg><svg class="rocks" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="rk0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b6258"/><stop offset="1" stop-color="#2a2520"/></linearGradient><linearGradient id="rk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5249"/><stop offset="1" stop-color="#211d19"/></linearGradient><linearGradient id="rk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#756b5f"/><stop offset="1" stop-color="#2f2a24"/></linearGradient></defs><rect y="268" width="1600" height="40" fill="#0e0c0a"/><polygon points="195,212 175,250 127,269 75,275 24,227 4,198 74,150 126,137 186,156" fill="url(#rk0)" stroke="#0c0a08" stroke-width="3" stroke-linejoin="round"/><polygon points="163,196 150,215 121,225 88,228 57,204 44,190" fill="#ffffff" opacity=".07"/><path d="M175,250 L110,215 L4,198" stroke="#000" stroke-width="2" opacity=".35" fill="none"/><polygon points="325,234 320,261 263,281 217,282 188,257 198,231 211,196 270,193 319,208" fill="url(#rk1)" stroke="#0c0a08" stroke-width="3" stroke-linejoin="round"/><polygon points="301,224 297,237 262,247 234,247 215,235 221,222" fill="#ffffff" opacity=".07"/><path d="M320,261 L260,238 L198,231" stroke="#000" stroke-width="2" opacity=".35" fill="none"/><polygon points="133,246 102,276 70,292 15,286 -11,271 -2,242 37,217 69,216 119,223" fill="url(#rk2)" stroke="#0c0a08" stroke-width="3" stroke-linejoin="round"/><polygon points="105,237 86,252 66,260 32,257 16,250 21,235" fill="#ffffff" opacity=".07"/><path d="M102,276 L60,250 L-2,242" stroke="#000" stroke-width="2" opacity=".35" fill="none"/><polygon points="460,259 446,279 407,292 371,291 349,264 360,247 376,226 422,223 435,235" fill="url(#rk1)" stroke="#0c0a08" stroke-width="3" stroke-linejoin="round"/><polygon points="437,250 428,260 405,267 382,266 368,252 375,244" fill="#ffffff" opacity=".07"/><path d="M446,279 L400,258 L360,247" stroke="#000" stroke-width="2" opacity=".35" fill="none"/><polygon points="1588,226 1574,260 1529,277 1445,270 1406,251 1420,194 1442,161 1540,147 1585,189" fill="url(#rk0)" stroke="#0c0a08" stroke-width="3" stroke-linejoin="round"/><polygon points="1555,206 1546,223 1518,231 1466,228 1442,219 1450,190" fill="#ffffff" opacity=".07"/><path d="M1574,260 L1500,222 L1420,194" stroke="#000" stroke-width="2" opacity=".35" fill="none"/><polygon points="1424,242 1411,289 1371,286 1322,285 1274,262 1289,234 1311,203 1369,186 1414,214" fill="url(#rk2)" stroke="#0c0a08" stroke-width="3" stroke-linejoin="round"/><polygon points="1396,230 1388,253 1363,252 1332,252 1303,240 1312,226" fill="#ffffff" opacity=".07"/><path d="M1411,289 L1350,244 L1289,234" stroke="#000" stroke-width="2" opacity=".35" fill="none"/><polygon points="1624,257 1621,277 1564,299 1525,284 1513,267 1514,243 1526,229 1562,219 1591,231" fill="url(#rk1)" stroke="#0c0a08" stroke-width="3" stroke-linejoin="round"/><polygon points="1600,246 1598,256 1563,267 1539,260 1531,251 1532,239" fill="#ffffff" opacity=".07"/><path d="M1621,277 L1560,255 L1514,243" stroke="#000" stroke-width="2" opacity=".35" fill="none"/><polygon points="1250,258 1241,277 1211,294 1194,288 1168,274 1156,255 1195,233 1217,237 1240,240" fill="url(#rk0)" stroke="#0c0a08" stroke-width="3" stroke-linejoin="round"/><polygon points="1235,252 1229,262 1211,270 1200,267 1184,260 1177,251" fill="#ffffff" opacity=".07"/><path d="M1241,277 L1210,262 L1156,255" stroke="#000" stroke-width="2" opacity=".35" fill="none"/><polygon points="809,263 790,278 760,294 743,292 722,281 717,249 743,243 765,242 797,250" fill="url(#rk2)" stroke="#0c0a08" stroke-width="3" stroke-linejoin="round"/><polygon points="791,257 779,265 760,273 750,272 736,266 733,251" fill="#ffffff" opacity=".07"/><path d="M790,278 L760,266 L717,249" stroke="#000" stroke-width="2" opacity=".35" fill="none"/><polygon points="914,272 915,285 879,297 855,291 848,275 847,262 860,255 883,249 916,254" fill="url(#rk1)" stroke="#0c0a08" stroke-width="3" stroke-linejoin="round"/><polygon points="901,265 902,271 879,277 864,275 860,267 860,260" fill="#ffffff" opacity=".07"/><path d="M915,285 L880,270 L847,262" stroke="#000" stroke-width="2" opacity=".35" fill="none"/><polygon points="639,267 624,287 607,286 588,285 569,278 567,256 582,249 608,251 631,254" fill="url(#rk0)" stroke="#0c0a08" stroke-width="3" stroke-linejoin="round"/><polygon points="624,262 615,272 604,272 593,271 581,268 580,257" fill="#ffffff" opacity=".07"/><path d="M624,287 L600,268 L567,256" stroke="#000" stroke-width="2" opacity=".35" fill="none"/></svg><div class="dgvig"></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="app"><header class="top" id="top"></header><main id="view"></main></div>
 <div id="modal-root"></div>
@@ -314,7 +379,7 @@ const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return 
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
 const lsDel = k => { try { localStorage.removeItem(k); } catch (e) { /* bloqueado */ } };
 function safeParse(s) { try { return JSON.parse(s) || {}; } catch (e) { return {}; } }
-let cfg = Object.assign({ theme: "mazmorra", size: 1, autoRoll: false, gemini: "", puter: false, music: true, vol: 0.6, kawaii: false }, safeParse(lsGet(CFG_KEY)));
+let cfg = Object.assign({ theme: "mazmorra", size: 1, autoRoll: false, gemini: "", puter: false, music: true, vol: 0.8, bg: "dungeon", kawaii: false }, safeParse(lsGet(CFG_KEY)));
 const saveCfg = () => lsSet(CFG_KEY, JSON.stringify(cfg));
 
 const campaigns = new Map();      // id -> campaña viva
@@ -367,6 +432,7 @@ async function flush() {
   cur.updatedAt = Date.now();
   campaigns.set(cur.id, cur);
   await dbPut(cur);
+  if (cur.online && typeof pushSoon === "function") pushSoon();
 }
 let warned = false;
 function toastOnce(msg) { if (!warned) { warned = true; setTimeout(() => toast(msg), 0); } }
@@ -395,16 +461,40 @@ function speak(text, lang, btn) {
 }
 
 /* ===================== Sonido ===================== */
-let audioCtx = null;
-function tone(freq, start, dur, type, vol) {
+let audioCtx = null, sfxBus = null, noiseBuf = null;
+// Bus de efectos: compresor + ganancia, para que suenen potentes sin distorsionar.
+function bus() {
+  if (!sfxBus || sfxBus.ctx !== audioCtx) {
+    const comp = audioCtx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.2;
+    const g = audioCtx.createGain(); g.gain.value = 2.2;
+    comp.connect(g).connect(audioCtx.destination); sfxBus = { ctx: audioCtx, in: comp };
+  }
+  return sfxBus.in;
+}
+function tone(freq, start, dur, type, vol, to) {
   const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), t = audioCtx.currentTime + start;
   osc.type = type; osc.frequency.setValueAtTime(freq, t);
+  if (to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur);
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.015, dur / 3));
   gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(gain).connect(audioCtx.destination);
+  osc.connect(gain).connect(bus());
   osc.start(t); osc.stop(t + dur + 0.05);
 }
+// ruido filtrado (golpes, silbidos, chasquidos)
+function burst(start, dur, vol, f0, f1, q, type) {
+  if (!noiseBuf || noiseBuf.ctx !== audioCtx) {
+    const b = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate), ch = b.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    noiseBuf = { ctx: audioCtx, b };
+  }
+  const src = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain(), t = audioCtx.currentTime + start;
+  src.buffer = noiseBuf.b; src.loop = true; f.type = type || "bandpass"; f.Q.value = q || 1;
+  f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.01, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(bus()); src.start(t, Math.random()); src.stop(t + dur + 0.05);
+}
+const bell = (f, t, vol, dur) => { tone(f, t, dur, "sine", vol); tone(f * 2.76, t, dur * 0.5, "sine", vol * 0.35); tone(f * 5.4, t, dur * 0.25, "sine", vol * 0.15); };
 function sfx(kind) {
   if (cfg.mute) return;
   try {
@@ -412,14 +502,20 @@ function sfx(kind) {
     if (!Ctx) return;
     audioCtx = audioCtx || new Ctx();
     if (audioCtx.state === "suspended") audioCtx.resume();
-    if (kind === "roll") [0, 0.06, 0.12, 0.18].forEach((t, i) => tone(300 + i * 90 + rnd(80), t, 0.06, "square", 0.05));
-    else if (kind === "hit") { tone(180, 0, 0.12, "sawtooth", 0.1); tone(110, 0.05, 0.16, "triangle", 0.1); }
-    else if (kind === "miss") tone(420, 0, 0.12, "sine", 0.06);
-    else if (kind === "good") { tone(660, 0, 0.14, "sine", 0.12); tone(880, 0.1, 0.22, "sine", 0.12); }
-    else if (kind === "bad") { tone(220, 0, 0.2, "triangle", 0.12); tone(165, 0.14, 0.28, "triangle", 0.12); }
-    else if (kind === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.3, "sine", 0.13));
-    else if (kind === "clash") { tone(900, 0, 0.1, "square", 0.09); tone(1400, 0.04, 0.12, "square", 0.07); tone(180, 0, 0.25, "sawtooth", 0.09); }
-    else if (kind === "thunder") thunderAt(audioCtx.destination, 0.7);
+    if (kind === "roll") {                       // traqueteo de dados rodando
+      for (let i = 0; i < 9; i++) { const t = i * 0.055 + Math.random() * 0.02; burst(t, 0.05, 0.5 - i * 0.03, 1800 + rnd(2500), 900, 3, "bandpass"); tone(220 + rnd(260), t, 0.05, "triangle", 0.18); }
+      tone(120, 0.5, 0.12, "sine", 0.4, 70);
+    } else if (kind === "hit") {                  // golpe seco con crujido
+      tone(190, 0, 0.22, "sine", 0.9, 45); burst(0, 0.14, 0.9, 1400, 300, 0.8, "lowpass"); tone(95, 0.02, 0.2, "sawtooth", 0.25, 50);
+    } else if (kind === "miss") { burst(0, 0.28, 0.45, 600, 2600, 1.5, "bandpass"); tone(500, 0, 0.2, "sine", 0.1, 300); }
+    else if (kind === "good") { bell(660, 0, 0.35, 0.5); bell(990, 0.11, 0.35, 0.7); bell(1320, 0.22, 0.25, 0.8); }
+    else if (kind === "bad") { tone(196, 0, 0.5, "sawtooth", 0.28, 120); tone(207, 0, 0.5, "sawtooth", 0.24, 125); tone(98, 0.05, 0.6, "sine", 0.6, 55); burst(0, 0.3, 0.3, 400, 120, 1, "lowpass"); }
+    else if (kind === "win") { [[523, 0], [659, 0.13], [784, 0.26], [1047, 0.42]].forEach(([f, t]) => { tone(f, t, 0.45, "sawtooth", 0.17); tone(f * 2, t, 0.4, "triangle", 0.12); bell(f * 2, t, 0.14, 0.9); }); tone(262, 0, 0.9, "sine", 0.5); }
+    else if (kind === "clash") {                  // choque de espadas
+      burst(0, 0.12, 0.9, 3500, 1800, 1.2, "highpass"); [1650, 2480, 3730, 5100].forEach((f, i) => tone(f, 0, 0.55 - i * 0.08, "sine", 0.3 - i * 0.04)); tone(150, 0, 0.3, "sawtooth", 0.35, 60);
+    }
+    else if (kind === "thunder") thunderAt(null, 1.3);
+    else if (kind === "click") burst(0, 0.03, 0.25, 2500, 0, 2, "bandpass");
   } catch (e) { /* sin audio */ }
 }
 
@@ -500,21 +596,35 @@ function loadPuter() {
   });
   return puterLoading;
 }
+// Puter abre su propia ventana cuando se acaban los créditos; para no molestar en cada turno, al primer fallo lo pausamos.
+const puterPaused = () => (cfg.puterPause || 0) > Date.now();
+function pausePuter(hours, why) {
+  cfg.puterPause = Date.now() + hours * 3600000; saveCfg();
+  setTimeout(() => toast("Puter " + why + ": lo pauso " + (hours >= 24 ? "un día" : hours + " h") + " para no interrumpirte. Puedes desenlazarlo en Ajustes."), 0);
+}
 async function callPuter(prompt) {
+  if (puterPaused()) throw new ApiError("Puter en pausa", 402);
   await loadPuter();
-  if (!window.puter.auth.isSignedIn()) throw new ApiError("Sesión de Puter cerrada", 401);
-  const res = await window.puter.ai.chat(SYSTEM + "\n\n" + prompt, { model: "gemini-3.5-flash-lite" });
+  if (!window.puter.auth.isSignedIn()) { cfg.puter = false; saveCfg(); throw new ApiError("Sesión de Puter cerrada", 401); }
+  let res;
+  try { res = await window.puter.ai.chat(SYSTEM + "\n\n" + prompt, { model: "gemini-3.5-flash-lite" }); }
+  catch (e) { pausePuter(6, "falló o no tiene créditos"); throw new ApiError("Puter: " + (e?.error?.message || e?.message || "error"), 402); }
+  if (res && (res.success === false || res.error)) { pausePuter(6, "no tiene créditos"); throw new ApiError("Puter sin créditos", 402); }
   const content = res?.message?.content ?? res;
   return Array.isArray(content) ? content.map(p => p.text || "").join("") : String(content);
+}
+async function unlinkPuter() {
+  try { if (window.puter && window.puter.auth && window.puter.auth.isSignedIn()) await window.puter.auth.signOut(); } catch (e) { /* da igual */ }
+  cfg.puter = false; cfg.puterPause = 0; saveCfg();
 }
 async function connectPuter() {
   if (!window.puter) await loadPuter();
   await window.puter.auth.signIn();
-  cfg.puter = true; saveCfg();
+  cfg.puter = true; cfg.puterPause = 0; saveCfg();
 }
 function providers() {
   const list = [];
-  if (cfg.puter) list.push({ name: "Puter", call: p => callPuter(p) });
+  if (cfg.puter && !puterPaused()) list.push({ name: "Puter", call: p => callPuter(p) });
   if (cfg.gemini) list.push({ name: "Gemini", call: (p, s) => callGemini(cfg.gemini, p, s) });
   FREE_SERVICES.forEach(s => list.push({ name: s.name, call: (p, sig) => callService(s, p, sig) }));
   return list;
@@ -663,7 +773,7 @@ function sndUpdate() {
   const c = sndCtx(); if (!c) return;
   if (c.state === "suspended") c.resume().catch(() => { /* hace falta un clic del usuario */ });
   const vol = clamp(cfg.vol, 0, 1);
-  Snd.music.gain.setTargetAtTime(0.5 * vol, c.currentTime, 0.3); Snd.amb.gain.setTargetAtTime(0.8 * vol, c.currentTime, 0.3);
+  Snd.music.gain.setTargetAtTime(0.95 * vol, c.currentTime, 0.3); Snd.amb.gain.setTargetAtTime(1.15 * vol, c.currentTime, 0.3);
   if (!Snd.timer) Snd.timer = setInterval(sndTick, 100);
   const key = want.mood + want.theme;
   if (Snd.key !== key) { Snd.key = key; Snd.mood = want.mood; Snd.root = ROOTS[want.theme] || 110; Snd.major = ["bosque", "mar", "pergamino"].includes(want.theme); Snd.step = 0; Snd.nextT = c.currentTime + 0.1; }
@@ -1094,23 +1204,29 @@ const SKILL_LIST = Object.values(SKILL_NAMES).join(", ");
 
 const alive = c => c.party.filter(p => !p.dead);
 const charById = (c, id) => c.party.find(p => p.id === id);
+// "en escena": vivos y que no están descansando en el campamento
+const field = c => c.party.filter(p => !p.dead && !p.camp);
+// en modo online cada móvil solo controla su propio personaje
+const isMine = (c, ch) => !c.online || !!ch && ch.owner === c.online.me.id;
+const myChar = c => c.online ? c.party.find(p => p.owner === c.online.me.id && !p.dead) || null : null;
 function activeChar(c) {
+  if (c.online) { const m = myChar(c); if (m) return m; }
   const a = charById(c, c.activeId);
-  if (a && !a.dead) return a;
-  return alive(c)[0] || c.party[0] || null;
+  if (a && !a.dead && !a.camp) return a;
+  return field(c)[0] || alive(c)[0] || c.party[0] || null;
 }
 function nextActive(c) {
-  const live = alive(c).filter(p => !p.downed);
+  const live = field(c).filter(p => !p.downed);
   if (!live.length) return;
   const i = live.findIndex(p => p.id === c.activeId);
   c.activeId = live[(i + 1) % live.length].id;
 }
-function partyLevel(c) { const l = alive(c); return l.length ? Math.max(1, Math.round(l.reduce((a, p) => a + p.level, 0) / l.length)) : (c.settings.startLevel || 1); }
+function partyLevel(c) { let l = field(c); if (!l.length) l = alive(c); return l.length ? Math.max(1, Math.round(l.reduce((a, p) => a + p.level, 0) / l.length)) : (c.settings.startLevel || 1); }
 
 function newCampaign(premise, settings) {
   return { id: uid(), v: 1, name: trunc(premise, 40), premise, createdAt: Date.now(), updatedAt: Date.now(), settings, theme: cfg.theme, bible: null, party: [], activeId: null,
     log: [], facts: [], summary: "", summaryUpTo: 0, turn: 0, quests: [], npcs: [], location: "", places: [], edges: [], gold: 0, pending: null, options: [], combat: null,
-    session: 1, sessions: [], recap: "", started: false, weather: "despejado" };
+    session: 1, sessions: [], recap: "", started: false, weather: "despejado", mode: "local", members: [] };
 }
 
 /* ---------- Biblia del mundo ---------- */
@@ -1144,12 +1260,14 @@ function validateBible(j) {
 
 /* ---------- Memoria por capas ---------- */
 function partyBlock(c) {
-  const rows = c.party.map(p => {
+  const rows = field(c).map(p => {
     const st = p.dead ? "MUERTO" : p.downed ? "inconsciente" : "PV " + p.hp + "/" + p.hpMax;
     const inv = p.inv.filter(i => i.tipo !== "armadura" || i.eq).slice(0, 8).map(i => i.nombre + (i.qty > 1 ? " x" + i.qty : "")).join(", ");
     return "- " + p.name + " (" + p.race + " " + CLASSES[p.cls].n + " nv" + p.level + ", " + st + ", CA " + acOf(p) + (p.conds.length ? ", " + p.conds.join("/") : "") + "). " + (p.personality ? "Carácter: " + trunc(p.personality, 90) + ". " : "") + "Lleva: " + inv;
   });
-  return "GRUPO:\n" + rows.join("\n") + "\nLugar actual: " + (c.location || "sin determinar") + (c.settings.clima !== false ? ". Clima: " + WEATHER[c.weather || "despejado"].n : "") + ". Oro del grupo: " + c.gold + ". Misiones activas: " + (c.quests.filter(q => q.estado === "activa").map(q => q.titulo).join("; ") || "ninguna") + ".";
+  const camp = c.party.filter(p => p.camp && !p.dead);
+  const campTxt = camp.length ? "\nEN EL CAMPAMENTO (NO están en la escena; no actúan, no hablan ni aparecen salvo que el grupo vuelva con ellos): " + camp.map(p => p.name).join(", ") + "." : "";
+  return "GRUPO PRESENTE EN LA ESCENA:\n" + rows.join("\n") + campTxt + "\nLugar actual: " + (c.location || "sin determinar") + (c.settings.clima !== false ? ". Clima: " + WEATHER[c.weather || "despejado"].n : "") + ". Oro del grupo: " + c.gold + ". Misiones activas: " + (c.quests.filter(q => q.estado === "activa").map(q => q.titulo).join("; ") || "ninguna") + ".";
 }
 function relevantFacts(c, query, n = 8) {
   if (!c.facts.length) return [];
@@ -1166,7 +1284,7 @@ function recentLog(c, n = 6) {
   return c.log.filter(l => ["dm", "pl", "roll", "cmb"].includes(l.k)).slice(-n).map(l => (l.k === "dm" ? "NARRADOR: " : l.k === "pl" ? "JUGADOR " + (l.who || "") + ": " : "RESULTADO: ") + trunc(l.text, 700)).join("\n");
 }
 function rulesBlock(c) {
-  const s = c.settings, solo = alive(c).length === 1;
+  const s = c.settings, solo = field(c).length === 1;
   return "REGLAS DEL NARRADOR:\n" +
     "- Escribe en español, " + (solo ? "hablando al jugador en segunda persona" : "hablando al grupo en segunda persona del plural") + ", entre 70 y 150 palabras. Tono: " + TONES[s.tone] + ". " + FREQS[s.combatFreq] + "\n" +
     "- NUNCA decidas el resultado de una acción incierta: usa \"pide_tirada\" y detén la narración justo antes del desenlace. No decidas lo que hacen, dicen o sienten los personajes jugadores.\n" +
@@ -1237,7 +1355,8 @@ function addFact(c, text, pin) {
 }
 function findChar(c, name) {
   const n = norm(name); if (!n) return null;
-  return c.party.find(p => !p.dead && (norm(p.name) === n || norm(p.name).includes(n) || n.includes(norm(p.name)))) || null;
+  const m = p => norm(p.name) === n || norm(p.name).includes(n) || n.includes(norm(p.name));
+  return c.party.find(p => !p.dead && !p.camp && m(p)) || c.party.find(p => !p.dead && m(p)) || null;
 }
 function setLocation(c, name) {
   if (!name || norm(name) === norm(c.location)) return;
@@ -1264,7 +1383,7 @@ function spawnList(c, cb) {
     out.push({ base: scaleEnemy(base, lvl), n: req.cantidad });
   }
   // presupuesto de amenaza según el grupo y la dificultad
-  const live = alive(c).filter(p => !p.downed).length || 1;
+  const live = field(c).filter(p => !p.downed).length || 1;
   const budget = live * (1 + lvl * 0.6) * diff.threat * 1.15;
   const list = []; let spent = 0;
   for (const g of out) for (let i = 0; i < g.n; i++) {
@@ -1324,8 +1443,10 @@ let busy = false, lastEvent = null, undoSnap = null, waitText = "";
 async function dmTurn(ev, retry) {
   const c = cur;
   if (!c || busy) return;
+  if (remoteWorking(c)) return toast(remoteWorking(c) + " está actuando; espera un momento.");
   busy = true; lastEvent = ev; waitText = ""; renderAll();
-  if (!retry) undoSnap = JSON.stringify(c);
+  if (!retry && !c.online) undoSnap = JSON.stringify(c);
+  if (c.online) { c.working = { id: c.online.me.id, by: c.online.me.name, at: Date.now() }; await flush(); pushNow(); }
   try {
     const t = await askAI(buildTurnPrompt(c, ev), validateTurn, { onWait: s => { waitText = "Servicios gratuitos ocupados, reintentando en " + s + " s…"; renderBusy(); } });
     if (cur !== c) return;
@@ -1335,11 +1456,11 @@ async function dmTurn(ev, retry) {
     if (c.pendingCombat) { const cb = c.pendingCombat; c.pendingCombat = null; sfx("bad"); startCombat(cb); }
     else if (c.pending && cfg.autoRoll) { busy = false; await flush(); renderAll(); doPendingRoll(true); return; }
     else sfx("good");
-    if (ev.rotate) nextActive(c);
+    if (ev.rotate && !c.online) nextActive(c);
     maybeSummarize(c);
   } catch (e) {
     if (cur === c) { c.error = e.message || "Error de la IA"; }
-  } finally { busy = false; if (cur === c) { save(); renderAll(); scrollLog(); } }
+  } finally { busy = false; if (cur === c) { if (c.working && c.online && c.working.id === c.online.me.id) c.working = null; save(); renderAll(); scrollLog(); } }
 }
 function retryTurn() { if (cur) { cur.error = ""; if (lastEvent) dmTurn(lastEvent, true); } }
 function undoTurn() {
@@ -1386,6 +1507,7 @@ function commitRoll(ch, p, r) {
 function doPendingRoll(auto) {
   const c = cur, p = c?.pending; if (!c || !p || busy) return;
   const ch = charById(c, p.who) || activeChar(c);
+  if (!isMine(c, ch)) return toast("Esa tirada la hace " + (ch ? ch.name : "otro jugador") + " desde su móvil.");
   if (auto) { sfx("roll"); commitRoll(ch, p, d20()); return; }
   openRollOverlay(ch, p);
 }
@@ -1393,14 +1515,16 @@ function submitAction(text) {
   const c = cur, ch = activeChar(c);
   text = String(text || "").trim();
   if (!c || !ch || !text || busy) return;
+  if (ch.camp) return toast(ch.name + " está en el campamento. Pulsa «Volver al grupo» para unirte a la escena.");
+  if (c.online && c.pending && c.pending.who !== ch.id) return toast("Hay una tirada pendiente de otro jugador.");
   addLog(c, "pl", text, { who: ch.name });
   dmTurn({ kind: "action", who: ch.id, text, rotate: true, prompt: ch.name + " (jugador activo) hace o dice: «" + text + "». Narra la reacción del mundo; si el resultado es incierto, pide una tirada." });
 }
 function startAdventure() {
   const c = cur;
   if (!c.party.length) return toast("Crea al menos un personaje.");
-  c.activeId = c.party[0].id;
-  const names = c.party.map(p => p.name + " (" + p.race + " " + CLASSES[p.cls].n + ")").join(", ");
+  if (!c.online || !myChar(c)) c.activeId = (field(c)[0] || c.party[0]).id;
+  const names = field(c).map(p => p.name + " (" + p.race + " " + CLASSES[p.cls].n + ")").join(", ");
   addLog(c, "sys", "Comienza la campaña «" + c.bible.titulo + "».");
   dmTurn({ kind: "start", prompt: "Comienza la aventura. Describe la escena inicial (" + (c.bible.escena_inicial || "elige un buen comienzo") + ") presentando el gancho. Los protagonistas son: " + names + ". Termina dando margen para actuar; no pidas tirada ni combate todavía salvo que la escena lo exija." });
 }
@@ -1408,7 +1532,7 @@ function startAdventure() {
 /* ---------- Descansos ---------- */
 function shortRest(c) {
   const lines = [];
-  alive(c).forEach(p => {
+  field(c).forEach(p => {
     if (p.downed) { p.downed = false; p.hp = 1; p.ds = { ok: 0, fail: 0 }; }
     let healed = 0, spent = 0;
     while (p.hdLeft > 0 && p.hp < p.hpMax && spent < 3) { const r = Math.max(1, d(CLASSES[p.cls].hd) + mod(p.ab.con)); p.hp = Math.min(p.hpMax, p.hp + r); healed += r; p.hdLeft--; spent++; }
@@ -1419,7 +1543,7 @@ function shortRest(c) {
   addFact(c, "El grupo hizo un descanso corto en " + (c.location || "el camino") + ".");
 }
 function longRest(c) {
-  alive(c).forEach(p => {
+  field(c).forEach(p => {
     const rest = diffOf(c).rest;
     p.hp = rest < 1 ? Math.min(p.hpMax, Math.max(p.hp, Math.ceil(p.hpMax * 0.5))) : p.hpMax;
     p.downed = false; p.ds = { ok: 0, fail: 0 }; p.used = {}; p.conds = []; p.inspired = 0;
@@ -1464,6 +1588,38 @@ async function endSession() {
   busy = false; await flush(); closeCampaign();
   toast("Sesión guardada. Retómala cuando quieras.");
 }
+
+/* ---------- Campamento: personajes ausentes ---------- */
+function sendToCamp(c, ch) {
+  if (!c || !ch || ch.dead || ch.camp) return;
+  if (c.combat) return toast("No puedes ir al campamento en pleno combate.");
+  if (field(c).length <= 1 && !c.online) return toast("Debe quedar alguien en la escena.");
+  ch.camp = true; ch.leftT = Date.now(); ch.leftTurn = c.turn; ch.waiting = false;
+  addLog(c, "sys", "⛺ " + ch.name + " se queda descansando en el campamento" + (c.location ? " (" + c.location + ")" : "") + ".");
+  addFact(c, ch.name + " se quedó descansando en el campamento cerca de " + (c.location || "el último lugar") + " mientras el resto seguía la aventura.");
+  if (c.activeId === ch.id) { const f = field(c)[0]; if (f) c.activeId = f.id; }
+  save(); renderAll();
+}
+function missedSince(c, ch) {
+  return c.log.filter(l => l.k === "dm" && l.t > (ch.leftT || 0));
+}
+function showCatchUp(c, ch, missed) {
+  const body = missed.length ? missed.slice(-12).map(l => '<p class="catch">' + esc(l.text) + "</p>").join("") : "<p>No ha pasado nada importante desde que te fuiste.</p>";
+  const sys = c.log.filter(l => l.k === "sys" && l.t > (ch.leftT || 0) && !/campamento/i.test(l.text)).slice(-8).map(l => "<li>" + esc(l.text) + "</li>").join("");
+  modal('<h2>📜 Mientras estabas en el campamento…</h2><div class="catchbox">' + body + "</div>" + (sys ? "<h3>Sucesos</h3><ul>" + sys + "</ul>" : "") +
+    '<div class="acts"><button class="btn pri" data-act="mclose">Entendido</button></div>', true);
+}
+function joinParty(c, ch) {
+  if (!c || !ch || !ch.camp || c.combat) return c && c.combat ? toast("Espera a que termine el combate.") : null;
+  const missed = missedSince(c, ch);
+  ch.camp = false; ch.waiting = false;
+  addLog(c, "sys", "🚶 " + ch.name + " se reúne con el grupo en " + (c.location || "la escena") + ".");
+  addFact(c, ch.name + " se reunió de nuevo con el grupo en " + (c.location || "el camino") + ".");
+  const gap = missed.map(l => trunc(l.text, 160)).slice(-4).join(" ");
+  save(); renderAll();
+  showCatchUp(c, ch, missed);
+  dmTurn({ kind: "rejoin", who: ch.id, prompt: ch.name + " vuelve a reunirse con el grupo tras haber estado en el campamento" + (gap ? " (lo que ocurrió mientras tanto: " + gap + ")" : "") + ". Narra brevemente su llegada o reencuentro de forma coherente con la escena y el resto del grupo, sin decidir lo que hace o dice después." });
+}
 /* ===================== Combate táctico por turnos (lo arbitra el código, la IA solo narra) ===================== */
 const SPEED = 6;
 let cmbUi = { mode: null }, ticking = false;
@@ -1475,7 +1631,10 @@ const livingTok = (c, t) => t.side === "e" ? t.hp > 0 : !!(tokChar(c, t) && !tok
 const standing = (c, t) => t.side === "e" ? t.hp > 0 : !!(tokChar(c, t) && !tokChar(c, t).dead && !tokChar(c, t).downed);
 const tokAt = (c, x, y) => c.combat.toks.find(t => t.x === x && t.y === y && livingTok(c, t));
 const curTok = c => c.combat && c.combat.toks.find(t => t.id === c.combat.order[c.combat.turn]);
-const playerTurn = c => { const t = c.combat && curTok(c); return !!(t && t.side === "p" && standing(c, t) && !c.combat.over && c.combat.ready !== false); };
+const playerTurn = c => { const t = c.combat && curTok(c); return !!(t && t.side === "p" && standing(c, t) && !c.combat.over && c.combat.ready !== false && isMine(c, tokChar(c, t))); };
+// Online: un solo móvil ejecuta los turnos enemigos ("runner"); en el turno de un jugador, el runner es su dueño.
+const takeRunner = c => { if (c.online && c.combat) c.combat.runner = c.online.me.id; };
+const canRun = c => !c.online || !c.combat.runner || c.combat.runner === c.online.me.id;
 
 /* ---------- Clima en combate ---------- */
 const wxKey = c => (c.combat && !c.combat.indoor && c.settings.clima !== false) ? (c.combat.wx || "despejado") : "despejado";
@@ -1572,8 +1731,8 @@ function startCombat(cb) {
   const free = (x0, x1) => shuffle(Array.from({ length: h }, (_, y) => Array.from({ length: x1 - x0 + 1 }, (_, i) => ({ x: x0 + i, y }))).flat().filter(p => tiles[p.y][p.x] === T_FLOOR || tiles[p.y][p.x] === T_DIFF));
   const pc = free(0, 1), ec = free(w - 2, w - 1);
   const enemies = spawnList(c, cb);
-  if (pc.length < alive(c).length || ec.length < enemies.length) { const all = free(0, w - 1); pc.splice(0, pc.length, ...all.filter(p => p.x < w / 2)); ec.splice(0, ec.length, ...all.filter(p => p.x >= w / 2)); }
-  alive(c).forEach(p => { const pos = pc.shift(); if (pos) toks.push({ id: p.id, side: "p", x: pos.x, y: pos.y, dodge: false, furia: false }); p.downed = false; });
+  if (pc.length < field(c).length || ec.length < enemies.length) { const all = free(0, w - 1); pc.splice(0, pc.length, ...all.filter(p => p.x < w / 2)); ec.splice(0, ec.length, ...all.filter(p => p.x >= w / 2)); }
+  field(c).forEach(p => { const pos = pc.shift(); if (pos) toks.push({ id: p.id, side: "p", x: pos.x, y: pos.y, dodge: false, furia: false }); p.downed = false; });
   const counts = {}; enemies.forEach(e => { counts[e.nombre] = (counts[e.nombre] || 0) + 1; });
   const seen = {};
   enemies.forEach(e => {
@@ -1584,7 +1743,7 @@ function startCombat(cb) {
   });
   const init = toks.map(t => ({ id: t.id, v: d(20) + (t.side === "p" ? mod(tokChar(c, t).ab.des) : Math.floor(t.e.nivel / 3)), p: t.side === "p" ? 1 : 0 }))
     .sort((a, b) => b.v - a.v || b.p - a.p);
-  c.combat = { id: uid(), ready: false, forma, wx: c.settings.clima === false ? "despejado" : (c.weather || "despejado"), indoor: !!(TERR_INFO[terr.k] || {}).i, w, h, tiles, terr: terr.k, terrain: terr, intro: cb.intro || "", round: 1, order: init.map(i => i.id), turn: -1, toks, st: null, marks: {}, over: false, xp: toks.filter(t => t.side === "e").reduce((a, t) => a + xpOf(t.e), 0), names: [...new Set(toks.filter(t => t.side === "e").map(t => t.e.nombre))] };
+  c.combat = { id: uid(), ready: false, forma, wx: c.settings.clima === false ? "despejado" : (c.weather || "despejado"), indoor: !!(TERR_INFO[terr.k] || {}).i, w, h, tiles, terr: terr.k, terrain: terr, intro: cb.intro || "", round: 1, order: init.map(i => i.id), turn: -1, runner: c.online ? c.online.me.id : null, toks, st: null, marks: {}, over: false, xp: toks.filter(t => t.side === "e").reduce((a, t) => a + xpOf(t.e), 0), names: [...new Set(toks.filter(t => t.side === "e").map(t => t.e.nombre))] };
   cmbUi = { mode: null };
   addLog(c, "sys", "⚔️ ¡Combate! " + (cb.intro || "") + " (" + c.combat.names.join(", ") + ")");
   cbLog(c, "Iniciativa: " + init.map(i => tokLabel(c, toks.find(t => t.id === i.id)) + " " + i.v).join(" · "), "info");
@@ -1704,6 +1863,8 @@ function spendAction(c, a) {
 function useUse(ch, a) { if (a.max != null) ch.used[a.id] = (ch.used[a.id] || 0) + 1; }
 async function afterPlayer(c) {
   if (checkEnd(c)) return;
+  const t = curTok(c);
+  if (t && t.side === "p" && !standing(c, t)) { nextAfter(c); return; }   // cayó inconsciente en su propio turno (terreno peligroso…): el turno pasa
   renderAll(); save();
 }
 function cmbClickCell(x, y) {
@@ -1815,6 +1976,7 @@ function cmbEndTurn() {
 }
 function nextAfter(c) {
   if (checkEnd(c)) return;
+  takeRunner(c);
   advanceTurn(c); save(); renderAll(); combatTick();
 }
 function cmbFlee() {
@@ -1846,7 +2008,7 @@ async function enemyAct(c, tok) {
     const ch = tokChar(c, tgt), dis = tgt.dodge || tok.burlado || (e.rango > 1 && hostileAdjacent(c, tok));
     resolveAttack(c, tok, tgt, (wm => ({ name: "ataque", bonus: e.atq + wm.bonus, ac: acOf(ch), dado: e.dado, dis: dis || wm.dis }))(wxAtk(c, tok, tgt, e.rango > 1)));
     if (tok.burlado) { tok.burlado = false; }
-    renderAll(); await sleep(520);
+    renderAll(); await sleep(520); if (!c.combat || c.combat.over) return;
     if (checkEndSilent(c)) break;
   }
 }
@@ -1859,20 +2021,22 @@ function checkEnd(c) {
 }
 async function combatTick() {
   const c = cur;
-  if (!c || !c.combat || ticking || c.combat.over || c.combat.ready === false) return;
+  if (!c || !c.combat || ticking || c.combat.over || c.combat.ready === false || !canRun(c)) return;
   ticking = true;
   try {
     while (c.combat && !c.combat.over) {
+      if (!canRun(c)) break;
       if (checkEnd(c)) break;
       const t = curTok(c);
       if (t.side === "p") {
         const ch = tokChar(c, t);
-        if (standing(c, t)) break;                           // espera al jugador
+        if (standing(c, t)) { if (c.online && ch.owner) c.combat.runner = ch.owner; break; }   // espera al jugador
         renderAll(); await sleep(700);                       // inconsciente: ya hizo su salvación al empezar
         if (checkEnd(c)) break;
         advanceTurn(c); save(); continue;
       }
       renderAll(); await sleep(450);
+      if (!c.combat || c.combat.over || !canRun(c)) break;
       await enemyAct(c, t);
       if (checkEnd(c)) break;
       advanceTurn(c); save(); renderAll();
@@ -1888,8 +2052,8 @@ async function endCombat(c, how) {
   let xp = 0, lines = [];
   if (how === "win") {
     xp = cmb.xp;
-    const members = c.party.filter(p => !p.dead), share = Math.max(1, Math.round(xp / Math.max(1, members.length)));
-    members.forEach(p => { lines.push(...gainXp(p, share)); });
+    const members = c.party.filter(p => !p.dead), weight = members.reduce((a, p) => a + (p.camp ? 0.5 : 1), 0) || 1, share = Math.max(1, Math.round(xp / weight));
+    members.forEach(p => { lines.push(...gainXp(p, p.camp ? Math.max(1, Math.round(share / 2)) : share)); });
     sfx("win");
   }
   c.party.forEach(p => { p.conds = []; if (!p.dead && p.downed) { p.downed = false; p.hp = Math.max(1, p.hp); } p.stable = false; p.ds = { ok: 0, fail: 0 }; });
@@ -1910,6 +2074,19 @@ async function endCombat(c, how) {
   addFact(c, summary);
   await dmTurn({ kind: "combat_end", rotate: false, prompt: prompts[how] });
 }
+
+/* ---------- Online: saltar el turno de alguien que no está ---------- */
+function cmbSkip() {
+  const c = cur; if (!c || !c.combat || ticking || c.combat.ready === false) return;
+  const t = curTok(c); if (!t || t.side !== "p") return;
+  const ch = tokChar(c, t); if (!ch || isMine(c, ch)) return;
+  cbLog(c, ch.name + " no responde: se salta su turno.", "info");
+  nextAfter(c);
+}
+function cmbTakeControl() {
+  const c = cur; if (!c || !c.combat) return;
+  takeRunner(c); save(); renderAll(); combatTick();
+}
 /* ===================== Interfaz ===================== */
 let tab = "play", showAll = false, diceHist = [], cdraft = null, sheetId = null, appReady = false;
 const DEFAULT_SETTINGS = { difficulty: "normal", tone: "epico", combatFreq: "medio", startLevel: 1, mapSize: "medio", permadeath: false, notes: "", clima: true };
@@ -1922,8 +2099,9 @@ const hpPct = (a, b) => Math.max(0, Math.min(100, Math.round(a / Math.max(1, b) 
 const bar = (a, b, cls) => '<div class="bar ' + (cls || "") + (hpPct(a, b) < 30 && !cls ? " low" : "") + '"><i style="width:' + hpPct(a, b) + '%"></i></div>';
 function fixCampaign(c) {
   c.settings = Object.assign({}, DEFAULT_SETTINGS, c.settings || {});
-  ["log", "facts", "party", "quests", "npcs", "places", "edges", "sessions"].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; });
+  ["log", "facts", "party", "quests", "npcs", "places", "edges", "sessions", "members"].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; });
   if (typeof c.gold !== "number") c.gold = 0;
+  if (c.mode !== "online") c.mode = "local";
   if (!isWx(c.weather)) c.weather = "despejado";
   c.error = "";
   return c;
@@ -1931,6 +2109,7 @@ function fixCampaign(c) {
 function applyTheme() {
   document.documentElement.dataset.theme = (cur && cur.theme) || cfg.theme;
   document.documentElement.dataset.kawaii = cfg.kawaii ? "on" : "off";
+  document.documentElement.dataset.bg = cfg.bg === "plain" ? "plain" : "dungeon";
   document.documentElement.style.setProperty("--fs", cfg.size || 1);
 }
 
@@ -1950,7 +2129,7 @@ function loadingOverlay(msg) {
 
 /* ---------- Cabecera y vistas ---------- */
 function headerHTML() {
-  return '<button class="brand" data-act="home" aria-label="Inicio">🎲 ORÁCULO</button><div class="title">' + (cur ? esc(cur.name) + " · sesión " + cur.session : "Tu Dungeon Master con IA") + "</div>" +
+  return '<button class="brand" data-act="home" aria-label="Inicio">🎲 ORÁCULO</button><div class="title">' + (cur ? esc(cur.name) + " · sesión " + cur.session : "Tu Dungeon Master con IA") + "</div>" + syncChip() +
     '<button class="btn icon ghost" data-act="music" title="Música y ambiente">' + (cfg.music ? "🎵" : "🔈") + "</button>" +
     '<button class="btn icon ghost' + (cfg.kawaii ? " on" : "") + '" data-act="kawaii" title="Modo kawaii">🌸</button>' +
     '<button class="btn icon ghost" data-act="mute" title="Efectos de sonido">' + (cfg.mute ? "🔇" : "🔊") + "</button>" +
@@ -1981,9 +2160,9 @@ function scrollLog() { requestAnimationFrame(() => { const l = $("#log"); if (l)
 function homeHTML() {
   const list = [...campaigns.values()].sort((a, b) => b.updatedAt - a.updatedAt);
   return '<section class="hero"><div class="d20">🎲</div><h1>ORÁCULO</h1><p>Rol estilo D&amp;D <b>sin Dungeon Master</b>. Una IA gratuita narra tu historia, el juego tira los dados de verdad y la campaña se recuerda para siempre.</p>' +
-    '<div class="row" style="justify-content:center"><button class="btn pri" data-act="newcamp">✨ Nueva campaña</button><button class="btn" data-act="import">📥 Importar</button></div></section>' +
+    '<div class="row" style="justify-content:center"><button class="btn pri" data-act="newcamp">✨ Nueva campaña</button><button class="btn" data-act="import">📥 Importar</button><button class="btn" data-act="join">🔗 Unirse con código</button></div></section>' +
     (list.length ? '<h2 class="serif" style="margin:.5rem 0">Tus campañas</h2><div class="grid-c">' + list.map(c =>
-      '<article class="card camp-card" data-act="open" data-id="' + c.id + '"><h3>' + esc(c.name) + '</h3><div class="muted small">' + esc(trunc(c.premise, 120)) + '</div><div class="avatars">' + (c.party.map(p => "<span>" + esc(p.emoji) + "</span>").join("") || '<span class="muted small">Sin personajes</span>') +
+      '<article class="card camp-card" data-act="open" data-id="' + c.id + '"><h3>' + (c.online ? "🌐 " : "") + esc(c.name) + '</h3><div class="muted small">' + esc(trunc(c.premise, 120)) + '</div><div class="avatars">' + (c.party.map(p => "<span>" + esc(p.emoji) + "</span>").join("") || '<span class="muted small">Sin personajes</span>') +
       '</div><div class="muted tiny">Sesión ' + c.session + " · turno " + c.turn + " · " + DIFFS[c.settings.difficulty].n + " · " + new Date(c.updatedAt).toLocaleDateString() + '</div><div class="row"><button class="btn sm" data-act="export" data-id="' + c.id + '">📤 Exportar</button><button class="btn sm danger" data-act="del" data-id="' + c.id + '">🗑️</button></div></article>').join("") + "</div>" : "") +
     '<div class="feat"><div><b>🧠 Memoria real</b>Estado exacto, resumen automático y hechos clave recuperados por relevancia: la campaña dura todas las sesiones que quieras.</div><div><b>🎲 Dados honestos</b>Las tiradas, el daño y los PV los decide el código. La IA nunca hace trampas.</div><div><b>🌍 Mundo coherente</b>Del prompt inicial nace un bestiario y un mundo: si es Mario, salen goombas.</div><div><b>⚔️ Combate táctico</b>Mapas en cuadrícula, iniciativa, clases, dificultad y tantos jugadores como quieras.</div></div>' +
     '<p class="muted small" style="text-align:center">Compatible con las reglas de 5e (versión simplificada). Todo se guarda en tu navegador; exporta tus campañas para tener copia.</p>';
@@ -2020,18 +2199,22 @@ function playHTML() {
       (c.party.length ? "" : '<p>Crea al menos un personaje en el panel de la derecha.</p>') +
       '<div class="row" style="justify-content:center"><button class="btn" data-act="addchar">➕ Crear personaje</button><button class="btn pri" data-act="start" ' + (c.party.length && !busy ? "" : "disabled") + '>🎬 Empezar aventura</button></div></div>';
   } else h += '<div class="log" id="log">' + logHTML(c) + "</div>";
+  const rw = remoteWorking(c);
+  if (rw && !busy) h += '<div class="thinking"><span class="dots"><span></span><span></span><span></span></span><span>' + esc(rw) + ' está actuando… (se actualizará solo)</span></div>';
+  if (ch && ch.camp && !c.combat) h += '<div class="card campban">⛺ <b>' + esc(ch.name) + '</b> descansa en el campamento. Puedes leer lo que ocurre, pero no actuar hasta que vuelva. <button class="btn pri sm" data-act="rejoin" data-id="' + ch.id + '">🚶 Volver al grupo</button></div>';
+  if (c.online && !myChar(c)) h += '<div class="card campban">👤 Todavía no tienes personaje en esta sala. <button class="btn pri sm" data-act="addchar">➕ Crear mi personaje</button>' + (c.party.some(p => !p.dead && !p.owner) ? ' <button class="btn sm" data-act="claimlist">Elegir uno existente</button>' : "") + "</div>";
   if (busy) h += '<div class="thinking"><span class="dots"><span></span><span></span><span></span></span><span>El narrador está pensando…</span><span class="small" id="wait">' + esc(waitText) + "</span></div>";
   if (c.gameOver) h += '<div class="err"><b>💀 Todo el grupo ha muerto.</b> Puedes deshacer el último turno, exportar la campaña o crear nuevos personajes en otra.</div>';
   if (c.error) h += '<div class="err"><b>No se pudo continuar:</b> ' + esc(c.error) + '<div class="row" style="margin-top:.5rem"><button class="btn pri sm" data-act="retry">🔁 Reintentar</button>' + (undoSnap ? '<button class="btn sm" data-act="undo">↩ Deshacer</button>' : "") + "</div></div>";
   const p = c.pending;
   if (p && !busy && !c.error) {
-    const who = charById(c, p.who) || ch;
-    h += '<div class="pending"><span style="font-size:1.6rem">🎲</span><div class="grow"><b>' + esc(who.name) + ": " + esc(p.label) + " (CD " + p.cd + ")</b><div class=\"muted small\">" + esc(p.motivo || "") + " · bonificador " + sgn(checkBonus(who, p)) + '</div></div><button class="btn pri" data-act="roll">Tirar d20</button><button class="btn sm ghost" data-act="skiproll" title="Hacer otra cosa">✖</button></div>';
+    const who = charById(c, p.who) || ch, mineRoll = isMine(c, who);
+    h += '<div class="pending"><span style="font-size:1.6rem">🎲</span><div class="grow"><b>' + esc(who.name) + ": " + esc(p.label) + " (CD " + p.cd + ")</b><div class=\"muted small\">" + esc(p.motivo || "") + " · bonificador " + sgn(checkBonus(who, p)) + '</div></div>' + (mineRoll ? '<button class="btn pri" data-act="roll">Tirar d20</button>' : '<span class="muted small">Esperando a ' + esc(who.name) + '…</span>') + '<button class="btn sm ghost" data-act="skiproll" title="' + (mineRoll ? "Hacer otra cosa" : "Saltar esta tirada") + '">✖</button></div>';
   }
   if (c.options.length && !busy && !p && !c.error && !c.gameOver) h += '<div class="chips">' + c.options.map((o, i) => '<button class="chip" data-act="opt" data-id="' + i + '">' + esc(o) + "</button>").join("") + "</div>";
   if (c.started || c.log.some(l => l.k === "dm")) {
-    const off = busy || !!p || !!c.error || c.gameOver || !ch;
-    h += '<div class="composer">' + (alive(c).length > 1 ? '<select id="who" data-act-change="who">' + alive(c).map(a => '<option value="' + a.id + '"' + (ch && a.id === ch.id ? " selected" : "") + ">" + esc(a.emoji + " " + a.name) + "</option>").join("") + "</select>" : "") +
+    const off = busy || !!p || !!c.error || c.gameOver || !ch || !!ch.camp || !!rw;
+    h += '<div class="composer">' + (!c.online && field(c).length > 1 ? '<select id="who" data-act-change="who">' + field(c).map(a => '<option value="' + a.id + '"' + (ch && a.id === ch.id ? " selected" : "") + ">" + esc(a.emoji + " " + a.name) + "</option>").join("") + "</select>" : "") +
       '<textarea id="act" rows="2" placeholder="' + (p ? "Haz la tirada primero…" : "¿Qué hace " + (ch ? esc(ch.name) : "tu personaje") + "? Escribe cualquier cosa…") + '" ' + (off ? "disabled" : "") + '></textarea><button class="btn pri" data-act="send" ' + (off ? "disabled" : "") + ">Enviar</button></div>";
   }
   return h;
@@ -2088,7 +2271,8 @@ function combatHTML(c) {
     ch.inv.filter(i => i.efecto?.tipo === "curar").forEach(i => { h += '<button class="btn sm ' + (m && m.item === i.id ? "on" : "") + '" data-act="citem" data-id="' + i.id + '" ' + (!st.act ? "disabled" : "") + ">🧪 " + esc(i.nombre) + " ×" + i.qty + "</button>"; });
     h += '<button class="btn sm" data-act="cdodge" ' + (!st.act ? "disabled" : "") + '>🛡️ Esquivar</button><button class="btn sm pri" data-act="cend">➤ Fin de turno</button><button class="btn sm ghost danger" data-act="cflee">🏃 Retirada</button>';
     h += '<div class="info">' + (m ? (m.item ? "Elige a un aliado adyacente." : esc(m.ab.desc) + " Elige el objetivo en el tablero.") : "Casillas azules: moverte. Haz clic en un enemigo marcado en rojo para atacar con tu arma.") + "</div>";
-  } else h += '<div class="info"><b>' + esc(tokLabel(c, tok)) + "</b> actúa…</div>";
+  } else if (c.online && tok.side === "p" && tokChar(c, tok) && standing(c, tok)) h += '<div class="info"><b>Turno de ' + esc(tokLabel(c, tok)) + '</b> (juega desde su móvil) <button class="btn sm" data-act="cskip">⏭️ Saltar su turno</button></div>';
+  else h += '<div class="info"><b>' + esc(tokLabel(c, tok)) + "</b> actúa…" + (c.online && !canRun(c) && cmb.ready !== false ? ' <span class="muted small">(lo gestiona otro móvil)</span> <button class="btn sm" data-act="ctake">🎮 Tomar el control</button>' : "") + "</div>";
   h += '</div><div class="clog" id="log">' + c.log.filter(l => l.k === "cb").slice(-40).map(l => '<div class="' + esc(l.cls) + '">' + esc(l.text) + "</div>").join("") + "</div>";
   if (c.error) h += '<div class="err">' + esc(c.error) + "</div>";
   return h;
@@ -2124,10 +2308,14 @@ function partyHTML() {
   const c = cur, act = activeChar(c);
   return '<div class="card"><h3>Grupo · 💰 ' + c.gold + '</h3>' + (c.party.map(p => {
     const st = p.dead ? '<span class="tag bad">muerto</span>' : p.downed ? '<span class="tag bad">💤 ' + (p.stable ? "estable" : "✓" + p.ds.ok + " ✗" + p.ds.fail) + "</span>" : "";
+    const own = c.online && p.owner ? (c.members.find(m => m.id === p.owner) || {}).name : "";
+    const tags = (p.camp ? '<span class="tag">⛺ ' + (p.waiting ? "esperando jugador" : "campamento") + "</span>" : "") + (c.online ? (own ? '<span class="tag">👤 ' + esc(own) + (p.owner === c.online.me.id ? " (tú)" : "") + "</span>" : !p.dead ? '<span class="tag">sin dueño</span>' : "") : "");
+    const canCamp = !p.dead && !c.combat && (!c.online || p.owner === c.online.me.id) && (c.online || p.camp || field(c).length > 1);
+    const campBtn = canCamp ? '<button class="btn sm icon" data-act="' + (p.camp ? "rejoin" : "camp") + '" data-id="' + p.id + '" title="' + (p.camp ? "Volver al grupo" : "Dejar en el campamento") + '">' + (p.camp ? "🚶" : "⛺") + "</button>" : (c.online && !p.owner && !p.dead ? '<button class="btn sm icon" data-act="claim" data-id="' + p.id + '" title="Tomar este personaje">🙋</button>' : "");
     const nextXp = XP_LEVELS[p.level] || XP_LEVELS[XP_LEVELS.length - 1];
-    return '<div class="pc ' + (act && p.id === act.id ? "act" : "") + (p.dead ? " dead" : "") + '" data-act="setactive" data-id="' + p.id + '"><div class="em">' + esc(p.emoji) + '</div><div class="grow" style="min-width:0"><div class="nm">' + esc(p.name) + " " + st + '</div><div class="muted tiny">' + esc(p.race) + " " + CLASSES[p.cls].n + " · nv " + p.level + " · CA " + acOf(p) + " · PV " + p.hp + "/" + p.hpMax + "</div>" + bar(p.hp, p.hpMax) +
-      bar(p.xp - (XP_LEVELS[p.level - 1] || 0), nextXp - (XP_LEVELS[p.level - 1] || 0), "xp") + (p.conds.length ? '<div>' + p.conds.map(x => '<span class="tag good">' + esc(x) + "</span>").join("") + "</div>" : "") + '</div><button class="btn sm icon" data-act="sheet" data-id="' + p.id + '" title="Ficha">📋</button></div>';
-  }).join("") || '<p class="muted small">Aún no hay personajes.</p>') + '<button class="btn sm" data-act="addchar" style="width:100%;justify-content:center">➕ Añadir personaje</button></div>';
+    return '<div class="pc ' + (act && p.id === act.id ? "act" : "") + (p.dead ? " dead" : "") + (p.camp ? " camped" : "") + '" data-act="setactive" data-id="' + p.id + '"><div class="em">' + esc(p.emoji) + '</div><div class="grow" style="min-width:0"><div class="nm">' + esc(p.name) + " " + st + tags + '</div><div class="muted tiny">' + esc(p.race) + " " + CLASSES[p.cls].n + " · nv " + p.level + " · CA " + acOf(p) + " · PV " + p.hp + "/" + p.hpMax + "</div>" + bar(p.hp, p.hpMax) +
+      bar(p.xp - (XP_LEVELS[p.level - 1] || 0), nextXp - (XP_LEVELS[p.level - 1] || 0), "xp") + (p.conds.length ? '<div>' + p.conds.map(x => '<span class="tag good">' + esc(x) + "</span>").join("") + "</div>" : "") + '</div><div class="pcbtns"><button class="btn sm icon" data-act="sheet" data-id="' + p.id + '" title="Ficha">📋</button>' + campBtn + '</div></div>';
+  }).join("") || '<p class="muted small">Aún no hay personajes.</p>') + '' + (canAddChar(c) ? '<button class="btn sm" data-act="addchar" style="width:100%;justify-content:center">➕ ' + (c.online ? "Crear mi personaje" : "Añadir personaje") + "</button>" : "") + "</div>";
 }
 function restHTML() {
   const off = busy || !!cur.combat || !cur.started;
@@ -2200,6 +2388,7 @@ async function createCharFromForm() {
   const c = cur, name = $("#cr-name").value.trim() || pick(NAMES), cls = $("#cr-cls").value, race = $("#cr-race").value.trim() || "Humano", rk = raceKeyOf(race);
   const ch = buildCharacter({ name, race: rk ? RACES[rk].n : race, raceKey: rk, raceBonus: cdraft.raceBonus, cls, level: c.settings.startLevel, abil: cdraft.abil, skills: cdraft.skills, emoji: $("#cr-emoji").value.trim() || CLASSES[cls].emoji,
     personality: $("#cr-pers").value, appearance: $("#cr-app").value, backstory: $("#cr-back").value, extraItems: cdraft.extra && isText(cdraft.extra.nombre) ? [cdraft.extra] : [] });
+  if (c.online) { if (!canAddChar(c)) return toast("Ya tienes un personaje en esta sala."); ch.owner = c.online.me.id; }
   c.party.push(ch); if (!c.activeId) c.activeId = ch.id;
   addLog(c, "sys", "➕ " + ch.name + " se une al grupo (" + ch.race + " " + CLASSES[ch.cls].n + ").");
   if (c.started) addFact(c, ch.name + " (" + ch.race + " " + CLASSES[ch.cls].n + ") se unió al grupo.");
@@ -2347,17 +2536,21 @@ function readSettings(base) {
 }
 function newCampModal() {
   modal('<h2>Nueva campaña</h2><label class="f">¿De qué va tu historia? Cuanto más detalle, mejor<textarea id="np-premise" rows="3" placeholder="Ej: Una aventura en el Reino Champiñón: Bowser ha secuestrado a la princesa y el grupo debe cruzar tierras llenas de goombas y koopas…"></textarea></label>' +
-    '<div class="row" style="margin:.5rem 0">' + EXAMPLES.map((e, i) => '<button class="chip" data-act="example" data-id="' + i + '">' + esc(trunc(e, 38)) + "</button>").join("") + '</div><div class="form">' + settingsFields(DEFAULT_SETTINGS, true) + '</div><div class="acts"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="np-ok">🌍 Crear mundo</button></div>', true);
+    '<div class="row" style="margin:.5rem 0">' + EXAMPLES.map((e, i) => '<button class="chip" data-act="example" data-id="' + i + '">' + esc(trunc(e, 38)) + "</button>").join("") + '</div><div class="form">' + settingsFields(DEFAULT_SETTINGS, true) + '</div><div class="sec">¿Cómo vais a jugar?</div><div class="modes"><label class="mode"><input type="radio" name="np-mode" value="local" checked><span><b>📱 Local</b><br><small class="muted">Todos en esta pantalla, pasándoos el móvil.</small></span></label><label class="mode"><input type="radio" name="np-mode" value="online"><span><b>🌐 Online</b><br><small class="muted">Cada jugador en su móvil con su personaje, y puede jugar solo o en grupo.</small></span></label></div><div class="acts"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="np-ok">🌍 Crear mundo</button></div>', true);
 }
 async function createCampaign() {
   const premise = $("#np-premise").value.trim();
   if (premise.length < 4) return toast("Cuéntame de qué va la historia.");
+  const wantOnline = (document.querySelector('input[name="np-mode"]:checked') || {}).value === "online";
+  if (wantOnline && !cfg.sb) return serverModal("newcamp");
   const s = readSettings(DEFAULT_SETTINGS), c = newCampaign(premise, s), ld = loadingOverlay("Creando tu mundo…");
   try {
     const b = await askAI(biblePrompt(premise, s), validateBible, { onWait: ld.wait });
     c.bible = b; c.theme = b.tema; c.name = b.titulo; c.weather = b.clima || "despejado";
     campaigns.set(c.id, c); cur = c; tab = "play"; undoSnap = null; lastEvent = null; busy = false;
+    if (wantOnline && me().name) await makeOnline(c);
     await dbPut(c); closeModal(); ld.done(); renderAll();
+    if (wantOnline) { if (c.online) inviteModal(); else convertModal(); }
   } catch (e) { ld.done(); toast("No se pudo crear el mundo: " + e.message); }
 }
 function globalSettings() {
@@ -2365,15 +2558,16 @@ function globalSettings() {
     '<label class="f">Tamaño del texto<select data-cfg="size">' + [[0.9, "Pequeño"], [1, "Normal"], [1.15, "Grande"], [1.3, "Muy grande"]].map(([v, t]) => '<option value="' + v + '"' + (+cfg.size === v ? " selected" : "") + ">" + t + "</option>").join("") + '</select></label>' +
     '<label class="f full" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" data-cfg="autoRoll" ' + (cfg.autoRoll ? "checked" : "") + ' style="width:auto"> Tirar automáticamente los dados que pide el narrador</label>' +
     '<label class="f full" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" data-cfg="music" ' + (cfg.music ? "checked" : "") + ' style="width:auto"> 🎵 Música y sonido ambiente (lluvia, viento, truenos…)</label>' +
+    '<label class="f">Fondo<select data-cfg="bg"><option value="dungeon"' + (cfg.bg !== "plain" ? " selected" : "") + '>🕯️ Mazmorra con velas y rocas</option><option value="plain"' + (cfg.bg === "plain" ? " selected" : "") + '>Liso</option></select></label>' +
     '<label class="f full">Volumen de la música y el ambiente<input type="range" data-cfg="vol" min="0" max="1" step="0.05" value="' + clamp(cfg.vol, 0, 1) + '"></label>' +
     '<label class="f full" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" data-cfg="kawaii" ' + (cfg.kawaii ? "checked" : "") + ' style="width:auto"> 🌸 Modo kawaii (colores pastel, música dulce y narración tierna)</label>' +
     '<div class="full sec">IA (opcional, mejora la calidad)</div><label class="f full">Clave de Google Gemini (gratuita en aistudio.google.com)<input type="password" data-cfg="gemini" value="' + esc(cfg.gemini) + '" placeholder="AIza…" autocomplete="off"></label>' +
-    '<div class="full row"><button class="btn" data-act="puter">' + (cfg.puter ? "✅ Puter conectado" : "Conectar Puter (gratis)") + '</button><span class="muted small">Sin claves también funciona: se usan servicios gratuitos con relevo automático.</span></div>' +
-    '<div class="full sec">Datos</div><div class="full row"><button class="btn" data-act="exportall">📤 Exportar todo</button><button class="btn" data-act="import">📥 Importar</button></div></div><div class="acts"><button class="btn pri" data-act="mclose">Listo</button></div>');
+    '<div class="full row"><button class="btn" data-act="puter">' + (cfg.puter ? (puterPaused() ? "⏸️ Puter en pausa · reactivar" : "✅ Puter conectado") : "Conectar Puter (gratis)") + '</button>' + (cfg.puter ? '<button class="btn danger" data-act="unputer">🔌 Desenlazar Puter</button>' : "") + '<span class="muted small">Sin claves también funciona: se usan servicios gratuitos con relevo automático.</span></div>' +
+    '<div class="full sec">Jugar online</div><label class="f full">Tu nombre de jugador<input type="text" data-pname="1" value="' + esc(me().name) + '" placeholder="Abril"></label><div class="full row"><button class="btn" data-act="server">🌐 Servidor online' + (cfg.sb ? " ✅" : "") + '</button><button class="btn" data-act="join">🔗 Unirse con código</button></div><div class="full sec">Datos</div><div class="full row"><button class="btn" data-act="exportall">📤 Exportar todo</button><button class="btn" data-act="import">📥 Importar</button></div></div><div class="acts"><button class="btn pri" data-act="mclose">Listo</button></div>');
 }
 function campSettings() {
   const c = cur;
-  modal('<h2>Ajustes de la campaña</h2><div class="form"><label class="f full">Nombre<input type="text" id="s-name" value="' + esc(c.name) + '"></label>' + settingsFields(c.settings, false, c.weather) + '</div><div class="acts"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="cs-ok">Guardar</button></div>');
+  modal('<h2>Ajustes de la campaña</h2><div class="form"><label class="f full">Nombre<input type="text" id="s-name" value="' + esc(c.name) + '"></label>' + settingsFields(c.settings, false, c.weather) + '</div>' + onlineBox(c) + '<div class="acts"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="cs-ok">Guardar</button></div>');
 }
 function download(name, data) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
@@ -2398,9 +2592,340 @@ async function openCampaign(id) {
   renderAll(); scrollLog();
   if (c.recap && !c.recapShown) { c.recapShown = true; save(); modal('<h2>📜 Anteriormente…</h2><p class="serif" style="font-size:1.1rem;line-height:1.7">' + esc(c.recap) + '</p><div class="acts"><button class="btn pri" data-act="mclose">Continuar la aventura</button></div>'); }
   if (c.combat) setTimeout(combatTick, 300);
+  if (c.online) startPolling(); else stopPolling();
 }
-async function closeCampaign() { stopSpeech(); await flush(); cur = null; busy = false; renderAll(); }
+async function closeCampaign() { stopSpeech(); stopPolling(); await flush(); if (cur && cur.online) { try { await syncCycle(cur); } catch (e) {} } cur = null; busy = false; renderAll(); }
 
+/* ===================== Modo online: salas compartidas (Supabase) ===================== */
+// La campaña completa vive en una fila de Supabase. Cada móvil guarda su copia, sondea cambios y, si dos móviles
+// editan a la vez, los cambios se FUSIONAN (3 vías) en vez de pisarse. Solo hace falta crear 2 funciones SQL.
+const ROOM_ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const LOCAL_KEYS = ["online", "error", "updatedAt", "pendingCombat"];          // lo que NO se comparte
+const SB_SQL = `-- ORÁCULO · sala compartida. Pégalo en Supabase → SQL Editor → Run (una sola vez).
+create table if not exists oraculo_rooms (
+  code text primary key check (code ~ '^[A-Z0-9]{10}$'),
+  version bigint not null default 1,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table oraculo_rooms enable row level security;   -- sin políticas: nadie toca la tabla directamente
+
+create or replace function oraculo_get(p_code text, p_since bigint default -1)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r oraculo_rooms;
+begin
+  select * into r from oraculo_rooms where code = p_code;
+  if not found then return null; end if;
+  if r.version = p_since then return jsonb_build_object('version', r.version, 'same', true); end if;
+  return jsonb_build_object('version', r.version, 'data', r.data);
+end $$;
+
+create or replace function oraculo_put(p_code text, p_base bigint, p_data jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r oraculo_rooms;
+begin
+  if octet_length(p_data::text) > 4000000 then raise exception 'sala demasiado grande'; end if;
+  if p_base = 0 then
+    insert into oraculo_rooms(code, version, data) values (p_code, 1, p_data) on conflict do nothing;
+    if found then return jsonb_build_object('ok', true, 'version', 1); end if;
+    select * into r from oraculo_rooms where code = p_code;
+    return jsonb_build_object('ok', false, 'version', r.version, 'data', r.data);
+  end if;
+  update oraculo_rooms set data = p_data, version = version + 1, updated_at = now()
+    where code = p_code and version = p_base returning * into r;
+  if found then return jsonb_build_object('ok', true, 'version', r.version); end if;
+  select * into r from oraculo_rooms where code = p_code;
+  if not found then return null; end if;
+  return jsonb_build_object('ok', false, 'version', r.version, 'data', r.data);
+end $$;
+
+revoke all on function oraculo_get(text, bigint) from public;
+revoke all on function oraculo_put(text, bigint, jsonb) from public;
+grant execute on function oraculo_get(text, bigint) to anon, authenticated;
+grant execute on function oraculo_put(text, bigint, jsonb) to anon, authenticated;`;
+
+function newRoomCode() {
+  const a = new Uint8Array(10); crypto.getRandomValues(a);
+  return Array.from(a, v => ROOM_ALPHA[v % ROOM_ALPHA.length]).join("");
+}
+const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const fmtCode = c => c.length === 10 ? c.slice(0, 5) + "-" + c.slice(5) : c;
+function me() {
+  if (!cfg.player) { cfg.player = { id: uid() + uid(), name: "" }; saveCfg(); }
+  return cfg.player;
+}
+function inviteLink(c) {
+  const o = c.online, base = location.href.split("#")[0];
+  return base + "#join=" + o.code + "&u=" + encodeURIComponent(o.url) + "&k=" + encodeURIComponent(o.key);
+}
+
+/* ---------- Red ---------- */
+async function rpc(sb, fn, args) {
+  const h = { "Content-Type": "application/json", apikey: sb.key };
+  if (/^eyJ/.test(sb.key)) h.Authorization = "Bearer " + sb.key;
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
+  let r;
+  try { r = await fetch(String(sb.url).replace(/\/+$/, "") + "/rest/v1/rpc/" + fn, { method: "POST", headers: h, body: JSON.stringify(args), signal: ctl.signal }); }
+  catch (e) { throw new Error(e.name === "AbortError" ? "El servidor tarda demasiado en responder." : "Sin conexión con el servidor."); }
+  finally { clearTimeout(to); }
+  if (r.status === 404) throw new Error("Faltan las funciones SQL en Supabase (menú ⚙️ → Servidor online → copiar SQL).");
+  if (r.status === 401 || r.status === 403) throw new Error("Supabase rechazó la clave. Revisa la URL y la clave «anon».");
+  if (!r.ok) throw new Error("Error del servidor (" + r.status + ").");
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+
+/* ---------- Documento compartido y fusión ---------- */
+function canon(v) {
+  if (v === undefined) return "u";
+  if (v === null || typeof v !== "object") return JSON.stringify(v);
+  if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+  return "{" + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}";
+}
+function syncDoc(c) {
+  const o = {};
+  for (const k of Object.keys(c)) if (!LOCAL_KEYS.includes(k) && c[k] !== undefined) o[k] = c[k];
+  return JSON.parse(JSON.stringify(o));
+}
+const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+const eqv = (a, b) => canon(a) === canon(b);
+function arrKey(...arrs) {
+  const all = arrs.flat();
+  if (!all.length) return null;
+  for (const k of ["id", "t", "nombre", "titulo", "n"]) if (all.every(x => isObj(x) && typeof x[k] === "string")) return k;
+  return null;
+}
+function mergeArr(b, l, r, key) {
+  const idx = a => new Map(a.map(x => [x[key], x]));
+  const bm = idx(b), lm = idx(l), rm = idx(r), out = [], seen = new Set();
+  const take = k => {
+    if (seen.has(k)) return; seen.add(k);
+    const inB = bm.has(k), inL = lm.has(k), inR = rm.has(k);
+    if (inL && inR) out.push(merge3(bm.get(k), lm.get(k), rm.get(k)));
+    else if (inL) { if (!(inB && eqv(bm.get(k), lm.get(k)))) out.push(lm.get(k)); }       // borrado en remoto si no lo tocamos
+    else if (inR) { if (!(inB && eqv(bm.get(k), rm.get(k)))) out.push(rm.get(k)); }       // borrado en local si no lo tocaron
+  };
+  r.forEach(x => take(x[key])); l.forEach(x => take(x[key]));
+  if (key === "id" && out.every(x => typeof x.t === "number")) out.sort((a, b) => a.t - b.t);   // el registro, por orden cronológico
+  return out;
+}
+// base = último estado sincronizado, local = lo mío, remote = lo del servidor
+function merge3(b, l, r) {
+  if (eqv(l, r)) return l;
+  if (eqv(l, b)) return r;
+  if (eqv(r, b)) return l;
+  if (isObj(l) && isObj(r)) {
+    const bb = isObj(b) ? b : {}, out = {};
+    for (const k of new Set([...Object.keys(l), ...Object.keys(r)])) {
+      const inL = k in l, inR = k in r;
+      if (inL && inR) out[k] = merge3(bb[k], l[k], r[k]);
+      else if (inL) { if (!(k in bb && eqv(bb[k], l[k]))) out[k] = l[k]; }
+      else if (!(k in bb && eqv(bb[k], r[k]))) out[k] = r[k];
+    }
+    return out;
+  }
+  if (Array.isArray(l) && Array.isArray(r)) {
+    const key = arrKey(l, r, Array.isArray(b) ? b : []);
+    if (key) return mergeArr(Array.isArray(b) ? b : [], l, r, key);
+  }
+  if (typeof l === "number" && typeof r === "number" && typeof b === "number" && /* contadores que solo suben */ l >= b && r >= b) return Math.max(l, r);
+  return l;                                          // conflicto sobre el mismo dato: gana lo local
+}
+function applyDoc(c, doc) {
+  const keep = {}; LOCAL_KEYS.forEach(k => { if (k in c) keep[k] = c[k]; });
+  for (const k of Object.keys(c)) delete c[k];
+  Object.assign(c, JSON.parse(JSON.stringify(doc)), keep);
+}
+
+/* ---------- Ciclo de sincronización ---------- */
+let syncBusy = false, syncAgain = false, syncTimer = 0, pollTimer = 0, syncStat = { ok: true, msg: "" };
+function remoteWorking(c) {
+  const w = c && c.online && c.working;
+  return w && w.id !== c.online.me.id && Date.now() - w.at < 150000 ? w.by || "Otro jugador" : "";
+}
+function pushSoon() { clearTimeout(syncTimer); syncTimer = setTimeout(pushNow, 400); }
+function pushNow() { clearTimeout(syncTimer); const c = cur; if (c && c.online) syncCycle(c); }
+async function syncCycle(c) {
+  const o = c.online; if (!o) return;
+  if (syncBusy) { syncAgain = true; return; }
+  syncBusy = true;
+  let changed = false;
+  try {
+    for (let i = 0; i < 6; i++) {
+      const local = syncDoc(c), ls = canon(local);
+      if (ls === o.base) {
+        if (busy || ticking) break;                                  // no toco el estado mientras trabajo
+        const r = await rpc(o, "oraculo_get", { p_code: o.code, p_since: o.version });
+        if (r === null) throw new Error("La sala ya no existe en el servidor.");
+        if (r.same) break;
+        // ojo: mientras esperaba al servidor el jugador pudo actuar, así que fusiono en vez de sobrescribir
+        applyDoc(c, merge3(o.base ? JSON.parse(o.base) : {}, syncDoc(c), r.data)); o.version = r.version; o.base = canon(r.data); changed = true;
+        continue;
+      }
+      const res = await rpc(o, "oraculo_put", { p_code: o.code, p_base: o.version, p_data: local });
+      if (res === null) throw new Error("La sala ya no existe en el servidor.");
+      if (res.ok) { o.version = res.version; o.base = ls; break; }
+      // alguien escribió antes: fusiono y vuelvo a intentarlo
+      const merged = merge3(o.base ? JSON.parse(o.base) : {}, syncDoc(c), res.data);
+      applyDoc(c, merged); o.version = res.version; o.base = canon(res.data); changed = true;
+    }
+    syncStat = { ok: true, msg: "", at: Date.now() };
+  } catch (e) { syncStat = { ok: false, msg: e.message || "Error de sincronización" }; }
+  finally {
+    syncBusy = false;
+    try { await dbPut(c); } catch (e) { /* ya se reintentará */ }
+    if (cur === c) { if (changed) onRemoteChange(c); else updateSyncChip(); }
+    if (syncAgain) { syncAgain = false; if (cur === c) setTimeout(() => syncCycle(c), 50); }
+  }
+}
+let introModalOpen = false;
+function onRemoteChange(c) {
+  // si el combate ya empezó en otro móvil, cierra la pantalla de inicio de este
+  if (c.combat && c.combat.ready !== false && $("#swordbtn")) closeModal();
+  renderAll();
+  if (c.combat && c.combat.ready !== false) setTimeout(combatTick, 60);
+}
+function updateSyncChip() { const el = $("#syncchip"); if (el) el.outerHTML = syncChip(); }
+function syncChip() {
+  const c = cur; if (!c || !c.online) return "";
+  const w = remoteWorking(c);
+  return '<span id="syncchip" class="chip sync ' + (syncStat.ok ? "ok" : "ko") + '" title="' + esc(syncStat.ok ? "Sala " + fmtCode(c.online.code) : syncStat.msg) + '">' + (syncStat.ok ? (w ? "⏳ " + esc(w) : "🌐 " + c.members.length) : "⚠️ sin conexión") + "</span>";
+}
+function startPolling() {
+  stopPolling();
+  pollTimer = setInterval(() => { if (cur && cur.online && !document.hidden) syncCycle(cur); }, 2500);
+  if (cur && cur.online) syncCycle(cur);
+}
+function stopPolling() { clearInterval(pollTimer); pollTimer = 0; }
+
+/* ---------- Crear, unirse, convertir ---------- */
+async function makeOnline(c, name) {
+  const sb = cfg.sb; if (!sb || !sb.url || !sb.key) throw new Error("Configura primero el servidor online.");
+  const p = me(); if (name) { p.name = name; saveCfg(); }
+  const code = newRoomCode();
+  c.mode = "online"; c.members = [{ id: p.id, name: p.name || "Jugador" }];
+  const doc = syncDoc(c);
+  const res = await rpc({ url: sb.url, key: sb.key }, "oraculo_put", { p_code: code, p_base: 0, p_data: doc });
+  if (!res || !res.ok) { c.mode = "local"; c.members = []; throw new Error("No se pudo crear la sala. Inténtalo otra vez."); }
+  c.online = { code, url: sb.url, key: sb.key, me: { id: p.id, name: p.name || "Jugador" }, version: res.version, base: canon(doc) };
+  startPolling();
+}
+async function joinRoom(codeRaw, sb, name) {
+  const code = normCode(codeRaw);
+  if (code.length !== 10) throw new Error("El código tiene 10 letras o números.");
+  if (!sb || !sb.url || !sb.key) throw new Error("Falta la dirección del servidor.");
+  const p = me(); if (name) { p.name = name; saveCfg(); }
+  if (!p.name) throw new Error("Escribe tu nombre de jugador.");
+  const r = await rpc(sb, "oraculo_get", { p_code: code, p_since: -1 });
+  if (!r || !r.data) throw new Error("No existe ninguna sala con ese código.");
+  const doc = r.data, base = canon(doc);
+  const old = campaigns.get(doc.id);
+  if (old && old.online && old.online.code === code) { await openCampaign(old.id); return old; }
+  cfg.sb = { url: sb.url, key: sb.key }; saveCfg();
+  doc.mode = "online"; doc.members = Array.isArray(doc.members) ? doc.members : [];
+  if (!doc.members.some(m => m.id === p.id)) doc.members.push({ id: p.id, name: p.name });
+  doc.online = { code, url: sb.url, key: sb.key, me: { id: p.id, name: p.name }, version: r.version, base };
+  campaigns.set(doc.id, doc); await dbPut(doc);
+  await openCampaign(doc.id);
+  pushSoon();
+  return doc;
+}
+function leaveOnline(c) {
+  // copia local independiente: se queda con la partida tal y como está, sin sincronizar
+  stopPolling();
+  delete c.online; c.mode = "local"; c.members = []; c.working = null;
+  c.party.forEach(p => { delete p.owner; p.waiting = false; });
+}
+function claimChar(c, id) {
+  const ch = charById(c, id); if (!ch || ch.owner) return;
+  ch.owner = c.online.me.id; ch.waiting = false;
+  addLog(c, "sys", "👤 " + c.online.me.name + " toma el control de " + ch.name + ".");
+  save(); renderAll();
+}
+// Un jugador online solo puede tener un personaje vivo
+const canAddChar = c => !c.online || !c.party.some(p => p.owner === c.online.me.id && !p.dead);
+
+/* ---------- Pantallas ---------- */
+const fld = (id, label, val, ph, type) => '<label class="f full">' + label + '<input type="' + (type || "text") + '" id="' + id + '" value="' + esc(val || "") + '" placeholder="' + esc(ph || "") + '" autocomplete="off" autocapitalize="off" spellcheck="false"></label>';
+function serverModal(after) {
+  const sb = cfg.sb || {};
+  modal('<h2>🌐 Servidor online</h2><p class="small muted">Para jugar desde varios móviles hace falta un sitio común donde guardar la partida. Usamos <b>Supabase</b> (gratis). Lo configura <b>solo quien organiza</b>: los demás entran con un enlace de invitación.</p>' +
+    '<ol class="small" style="padding-left:1.1rem;line-height:1.6"><li>Crea un proyecto en supabase.com.</li><li>Abre <b>SQL Editor</b>, pega el SQL y pulsa <b>Run</b>.</li><li>En <b>Project Settings → API</b> copia la <b>Project URL</b> y la clave <b>anon public</b>.</li></ol>' +
+    '<div class="row"><button class="btn sm" data-act="copysql">📋 Copiar el SQL</button></div>' +
+    '<div class="form">' + fld("sb-url", "Project URL", sb.url, "https://xxxx.supabase.co") + fld("sb-key", "Clave anon public", sb.key, "eyJ… / sb_publishable_…") + "</div>" +
+    '<p class="tiny muted">La clave «anon» es pública por diseño. Aun así, quien tenga el <b>código de sala</b> puede leer y modificar esa partida, así que compártelo solo con tu grupo.</p><div id="sb-msg" class="small"></div>' +
+    '<div class="acts"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="sbsave" data-id="' + (after || "") + '">Probar y guardar</button></div>', true);
+}
+async function saveServer(after) {
+  const url = $("#sb-url").value.trim().replace(/\/+$/, ""), key = $("#sb-key").value.trim(), msg = $("#sb-msg");
+  if (!/^https:\/\/.+/.test(url) || key.length < 20) { msg.innerHTML = '<span class="bad">Escribe la URL (https://…) y la clave anon.</span>'; return; }
+  msg.textContent = "Probando conexión…";
+  try {
+    const r = await rpc({ url, key }, "oraculo_get", { p_code: "AAAAAAAAAA", p_since: -1 });   // sala inexistente: debe responder null, no error
+    if (r !== null && typeof r !== "object") throw new Error("Respuesta inesperada del servidor.");
+    cfg.sb = { url, key }; saveCfg(); closeModal(); toast("Servidor conectado ✔");
+    if (after === "newcamp") newCampModal(); else if (after === "convert") convertModal(); else if (after === "join") joinModal();
+  } catch (e) { msg.innerHTML = '<span class="bad">' + esc(e.message) + "</span>"; }
+}
+function nameFld() { return fld("pl-name", "Tu nombre de jugador", me().name, "Abril"); }
+function joinModal(code, url, key) {
+  const sb = cfg.sb || {};
+  modal('<h2>🔗 Unirse a una partida online</h2><div class="form">' + nameFld() + fld("j-code", "Código de sala", code ? fmtCode(normCode(code)) : "", "XXXXX-XXXXX") +
+    (url && key ? '<input type="hidden" id="j-url" value="' + esc(url) + '"><input type="hidden" id="j-key" value="' + esc(key) + '"><p class="tiny muted">Servidor incluido en la invitación.</p>' : fld("j-url", "Project URL", sb.url, "https://xxxx.supabase.co") + fld("j-key", "Clave anon public", sb.key, "eyJ…")) +
+    '</div><div id="j-msg" class="small"></div><div class="acts"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="dojoin">Unirme</button></div>');
+}
+async function doJoin() {
+  const msg = $("#j-msg"), btn = $('[data-act="dojoin"]'); btn.disabled = true; msg.textContent = "Conectando…";
+  try {
+    const c = await joinRoom($("#j-code").value, { url: $("#j-url").value.trim().replace(/\/+$/, ""), key: $("#j-key").value.trim() }, $("#pl-name").value.trim());
+    closeModal(); if (c && !myChar(c)) claimModal(c);
+  } catch (e) { msg.innerHTML = '<span class="bad">' + esc(e.message) + "</span>"; btn.disabled = false; }
+}
+function claimModal(c) {
+  const free = c.party.filter(p => !p.dead && !p.owner);
+  modal('<h2>👤 ¿Quién eres en esta historia?</h2><p class="small muted">En online cada jugador controla <b>un solo personaje</b> desde su móvil.</p>' +
+    (free.length ? '<div class="sec">Personajes sin dueño</div>' + free.map(p => '<div class="pc" data-act="claim" data-id="' + p.id + '"><div class="em">' + esc(p.emoji) + '</div><div class="grow"><div class="nm">' + esc(p.name) + '</div><div class="muted tiny">' + esc(p.race) + " " + CLASSES[p.cls].n + " · nv " + p.level + (p.camp ? " · ⛺ en el campamento" : "") + "</div></div></div>").join("") : "") +
+    '<div class="acts"><button class="btn pri" data-act="addchar">➕ Crear mi personaje</button><button class="btn" data-act="mclose">Ahora no</button></div>');
+}
+function inviteModal() {
+  const c = cur; if (!c || !c.online) return;
+  const link = inviteLink(c), file = location.protocol === "file:";
+  modal('<h2>📨 Invitar jugadores</h2><div class="codebox">' + esc(fmtCode(c.online.code)) + "</div>" +
+    '<p class="small muted">Tus amigos abren <b>Unirse con código</b> e introducen este código y la dirección del servidor, o simplemente abren el enlace:</p>' +
+    '<input type="text" readonly id="inv-link" value="' + esc(link) + '" onfocus="this.select()">' +
+    (file ? '<p class="small bad">⚠️ Estás usando ORÁCULO como archivo local: el enlace solo funcionará si subes el HTML a internet (GitHub Pages, Netlify…). Mientras tanto pueden abrir su copia y usar «Unirse con código».</p>' : "") +
+    '<div class="row" style="margin-top:.6rem"><button class="btn" data-act="copylink">📋 Copiar enlace</button><button class="btn" data-act="copycode">📋 Copiar código</button>' + (navigator.share ? '<button class="btn" data-act="sharelink">📤 Compartir</button>' : "") + "</div>" +
+    '<div class="sec">En la sala (' + c.members.length + ")</div>" + c.members.map(m => '<div class="small">👤 ' + esc(m.name) + (m.id === c.online.me.id ? " (tú)" : "") + " — " + esc(c.party.filter(p => p.owner === m.id).map(p => p.emoji + " " + p.name).join(", ") || "sin personaje") + "</div>").join("") +
+    '<p class="tiny muted" style="margin-top:.6rem">Quien tenga el código puede leer y modificar la partida: compártelo solo con tu grupo.</p><div class="acts"><button class="btn pri" data-act="mclose">Cerrar</button></div>', true);
+}
+function convertModal() {
+  const c = cur; if (!c) return;
+  if (!cfg.sb) return serverModal("convert");
+  const mine = c.party.filter(p => !p.dead);
+  modal('<h2>🌐 Pasar a online</h2><p class="small muted">La partida se guardará en el servidor y cada jugador podrá entrar desde su móvil. Elige <b>tu</b> personaje; los demás quedarán esperando en el campamento hasta que su jugador los reclame.</p>' + nameFld() +
+    (mine.length ? '<div class="sec">Tu personaje</div>' + mine.map((p, i) => '<label class="pc"><input type="radio" name="mychar" value="' + p.id + '"' + (i === 0 ? " checked" : "") + '><div class="em">' + esc(p.emoji) + '</div><div class="grow"><div class="nm">' + esc(p.name) + "</div></div></label>").join("") + '<label class="small"><input type="radio" name="mychar" value=""> Ninguno todavía (crearé uno)</label>' : "") +
+    '<div id="cv-msg" class="small"></div><div class="acts"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="doconvert">Crear sala</button></div>');
+}
+async function doConvert() {
+  const c = cur, name = $("#pl-name").value.trim(), msg = $("#cv-msg"), sel = document.querySelector('input[name="mychar"]:checked'), mineId = sel ? sel.value : "";
+  if (!name) { msg.innerHTML = '<span class="bad">Escribe tu nombre.</span>'; return; }
+  msg.textContent = "Creando sala…";
+  try {
+    c.party.forEach(p => { if (p.dead) return; if (p.id === mineId) p.owner = me().id; else { p.owner = null; p.camp = true; p.waiting = true; p.leftT = Date.now(); p.leftTurn = c.turn; } });
+    await makeOnline(c, name);
+    if (mineId && c.activeId !== mineId) c.activeId = mineId;
+    await flush(); closeModal(); renderAll(); inviteModal();
+  } catch (e) { msg.innerHTML = '<span class="bad">' + esc(e.message) + "</span>"; }
+}
+function onlineBox(c) {
+  if (!c.online) return '<div class="card" style="margin-top:.6rem"><h3>🌐 Jugar desde varios móviles</h3><p class="small muted">Ahora la partida está en <b>modo local</b> (todos en esta pantalla). Puedes pasarla a online para que cada uno juegue desde su móvil.</p><button class="btn" data-act="convert">Pasar a online</button></div>';
+  return '<div class="card" style="margin-top:.6rem"><h3>🌐 Partida online</h3><p class="small">Sala <b>' + esc(fmtCode(c.online.code)) + "</b> · " + c.members.length + ' jugador(es). Tu nombre: <b>' + esc(c.online.me.name) + '</b></p><div class="row"><button class="btn" data-act="invite">📨 Invitar</button><button class="btn danger" data-act="leaveonline">Dejar la sala</button></div></div>';
+}
+function parseJoinHash() {
+  const h = location.hash.replace(/^#/, ""); if (!/(^|&)join=/.test(h)) return null;
+  const p = new URLSearchParams(h);
+  return { code: p.get("join") || "", url: p.get("u") || "", key: p.get("k") || "" };
+}
 /* ===================== Eventos ===================== */
 function rollFree(sides) {
   const n = clamp(Math.round(+$("#dn").value || 1), 1, 20), m = clamp(Math.round(+$("#dm").value || 0), -20, 30), mode = $("#dmode").value;
@@ -2426,6 +2951,7 @@ function reuseCharacter(i) {
   const others = [...campaigns.values()].flatMap(cc => cc.id === cur.id ? [] : cc.party.filter(p => !p.dead).map(p => ({ cc, p }))), o = others[i]; if (!o) return;
   const ch = JSON.parse(JSON.stringify(o.p)); ch.id = uid(); ch.hp = ch.hpMax; ch.downed = false; ch.stable = false; ch.conds = []; ch.used = {}; ch.ds = { ok: 0, fail: 0 }; ch.hdLeft = ch.hdMax; ch.inspired = 0;
   ch.inv.forEach(it => { it.id = uid(); });
+  if (cur.online) { if (!canAddChar(cur)) return toast("Ya tienes un personaje en esta sala."); ch.owner = cur.online.me.id; }
   cur.party.push(ch); if (!cur.activeId) cur.activeId = ch.id;
   addLog(cur, "sys", "➕ " + ch.name + " se une al grupo (viene de «" + o.cc.name + "», nivel " + ch.level + ").");
   closeModal(); save(); renderAll();
@@ -2460,6 +2986,7 @@ const ACTS = {
   exportall: () => download("oraculo-copia", { format: "oraculo-all", v: 1, campaigns: [...campaigns.values()] }),
   import: () => importFile(),
   del: async el => { const c = campaigns.get(el.dataset.id); if (c && confirm("¿Borrar «" + c.name + "» para siempre? Exporta antes si quieres conservarla.")) { campaigns.delete(c.id); await dbDel(c.id); renderAll(); } },
+  unputer: async () => { await unlinkPuter(); toast("Puter desenlazado."); globalSettings(); },
   puter: async () => { try { await connectPuter(); toast("Puter conectado."); globalSettings(); } catch (e) { toast("No se pudo conectar Puter."); } },
   tab: el => { tab = el.dataset.id; renderAll(); },
   showall: () => { showAll = true; renderAll(); },
@@ -2473,9 +3000,27 @@ const ACTS = {
   rest: el => doRest(el.dataset.id),
   endsession: () => { if (confirm("¿Terminar la sesión? Se guardará un resumen para retomarla luego.")) endSession(); },
   speak: (el) => { if (el.dataset.on) return stopSpeech(); const e = cur.log.find(l => l.id === el.dataset.id); if (e) speak(e.text, "es-ES", el); },
-  setactive: el => { if (!cur.combat) { const p = charById(cur, el.dataset.id); if (p && !p.dead) { cur.activeId = p.id; renderAll(); } } },
+  setactive: el => { if (!cur.combat && !cur.online) { const p = charById(cur, el.dataset.id); if (p && !p.dead) { cur.activeId = p.id; renderAll(); } } },
   sheet: (el, e) => { e.stopPropagation(); openSheet(el.dataset.id); },
-  addchar: () => openCharModal(),
+  addchar: () => { if (cur && !canAddChar(cur)) return toast("Ya tienes un personaje en esta sala."); openCharModal(); },
+  join: () => { closeModal(); joinModal(); },
+  server: () => serverModal(),
+  copysql: () => copyText(SB_SQL, "SQL copiado. Pégalo en Supabase → SQL Editor → Run."),
+  sbsave: el => saveServer(el.dataset.id),
+  dojoin: () => doJoin(),
+  claim: el => { if (cur && cur.online) { claimChar(cur, el.dataset.id); closeModal(); } },
+  claimlist: () => claimModal(cur),
+  invite: () => inviteModal(),
+  copylink: () => copyText(inviteLink(cur), "Enlace copiado."),
+  copycode: () => copyText(fmtCode(cur.online.code), "Código copiado."),
+  sharelink: () => navigator.share({ title: "ORÁCULO", text: "Únete a mi partida de ORÁCULO. Código: " + fmtCode(cur.online.code), url: inviteLink(cur) }).catch(() => {}),
+  convert: () => { closeModal(); convertModal(); },
+  doconvert: () => doConvert(),
+  leaveonline: () => { if (confirm("¿Dejar la sala? Te quedas con una copia local de la partida tal y como está, y deja de sincronizarse.")) { leaveOnline(cur); closeModal(); save(); renderAll(); toast("Ahora es una partida local."); } },
+  camp: el => { const ch = charById(cur, el.dataset.id); if (ch) sendToCamp(cur, ch); },
+  rejoin: el => { const ch = charById(cur, el.dataset.id); if (ch) joinParty(cur, ch); },
+  cskip: () => cmbSkip(),
+  ctake: () => cmbTakeControl(),
   "cr-ai": () => aiCharacter(), "cr-rand": () => randomCharacter(),
   "cr-std": () => { cdraft.method = "array"; cdraft.abil = standardArray(CLASSES[$("#cr-cls").value].order); refreshAbil(); },
   "cr-roll": () => { cdraft.method = "roll"; cdraft.abil = rollAbil(CLASSES[$("#cr-cls").value].order); refreshAbil(); sfx("roll"); },
@@ -2503,6 +3048,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => {
   const t = e.target;
+  if (t.dataset && t.dataset.pname) { me().name = t.value.trim().slice(0, 24); saveCfg(); if (cur && cur.online) { cur.online.me.name = me().name; const m = cur.members.find(x => x.id === me().id); if (m) { m.name = me().name; save(); } } return; }
   if (t.id === "who") { cur.activeId = t.value; save(); renderAll(); return; }
   if (t.id === "cr-cls" && cdraft) { cdraft.cls = t.value; cdraft.abil = cdraft.method === "roll" ? rollAbil(CLASSES[t.value].order) : standardArray(CLASSES[t.value].order); $("#cr-emoji").value = CLASSES[t.value].emoji; $("#cr-cdesc").textContent = CLASSES[t.value].desc; refreshAbil(); return; }
   if (t.id === "cr-race" && cdraft) { cdraft.raceBonus = {}; refreshAbil(); return; }
@@ -2528,14 +3074,18 @@ document.addEventListener("keydown", e => {
 document.addEventListener("input", e => { if (e.target.dataset && e.target.dataset.cfg === "vol") { cfg.vol = +e.target.value; saveCfg(); try { sndUpdate(); } catch (x) { /* sin audio */ } } });
 document.addEventListener("pointerdown", () => { if (cfg.music) { try { sndUpdate(); } catch (x) { /* sin audio */ } } }, { passive: true });
 document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && cur && cur.online) pushNow();
   if (document.hidden) { flush(); if (Snd.ctx) Snd.ctx.suspend().catch(() => { /* nada */ }); } else if (cfg.music) { try { sndUpdate(); } catch (x) { /* sin audio */ } }
 });
 window.addEventListener("pagehide", () => { flush(); });
+async function copyText(t, msg) { try { await navigator.clipboard.writeText(t); toast(msg); } catch (e) { const i = $("#inv-link"); if (i) { i.select(); } toast("No se pudo copiar automáticamente: selecciónalo y cópialo."); } }
 window.addEventListener("beforeunload", e => { if (busy) { e.preventDefault(); e.returnValue = ""; } });
 
 (async function init() {
   try { (await dbAll()).forEach(c => { if (c && c.id && c.bible) campaigns.set(c.id, fixCampaign(c)); }); } catch (e) { /* sin datos previos */ }
   applyTheme(); renderAll(); appReady = true;
+  const jh = parseJoinHash();
+  if (jh) { history.replaceState(null, "", location.pathname + location.search); joinModal(jh.code, jh.url, jh.key); }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* no disponible */ }
 })();
 </script>
