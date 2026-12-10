@@ -183,10 +183,69 @@ textarea{resize:vertical;min-height:70px}
 .loading{position:fixed;inset:0;background:rgba(0,0,0,.75);display:grid;place-items:center;z-index:90;text-align:center;padding:2rem}
 .loading .d20{font-size:4rem;animation:spin 1.6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.ov.solid{background:rgba(6,5,4,.94)}
+.rollbox{text-align:center;padding:.4rem .2rem}
+.rollbox h2{margin:.1rem 0 .3rem;font-size:1.7rem}
+.rollmeta{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap;margin:.7rem 0 1rem}
+.rollmeta .tag{font-size:.82rem;padding:.15rem .6rem}
+.d20btn{position:relative;width:170px;height:170px;border:0;background:none;padding:0;margin:.2rem auto;display:block;cursor:pointer;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5));transition:transform .15s}
+.d20btn:hover:not(:disabled){transform:scale(1.06)}
+.d20btn:disabled{cursor:default}
+.d20btn:not(:disabled){animation:idle 2.4s ease-in-out infinite}
+@keyframes idle{50%{transform:translateY(-6px) rotate(4deg)}}
+.d20svg{width:100%;height:100%;overflow:visible}
+.d20svg polygon{stroke:var(--onacc);stroke-width:2;stroke-linejoin:round}
+.d20svg .f1{fill:var(--accent2)}.d20svg .f2{fill:var(--accent)}.d20svg .f3{fill:color-mix(in srgb,var(--accent) 70%,var(--accent2))}.d20svg .f4{fill:color-mix(in srgb,var(--accent2) 80%,#000)}
+.d20btn .num{position:absolute;left:0;right:0;top:50%;transform:translateY(-44%);font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:2.6rem;color:var(--onacc);text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.d20btn.spin{animation:diceSpin 1.5s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes diceSpin{0%{transform:rotate(0) scale(.8)}35%{transform:rotate(300deg) scale(1.2) translateY(-18px)}70%{transform:rotate(560deg) scale(1.1)}100%{transform:rotate(720deg) scale(1)}}
+.d20btn.land{animation:land .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes land{0%{transform:scale(.85)}100%{transform:scale(1)}}
+.d20btn.land .num{font-size:3.4rem}
+.d20btn.okd{filter:drop-shadow(0 0 22px var(--good))}.d20btn.kod{filter:drop-shadow(0 0 22px var(--bad))}
+.d20btn.nat20{filter:drop-shadow(0 0 30px #ffd34d) saturate(1.3)}.d20btn.nat1{filter:drop-shadow(0 0 30px var(--bad)) grayscale(.5)}
+.rollsum{font-family:ui-monospace,Menlo,monospace;margin-top:.6rem;font-size:1.05rem}
+.rollverdict{font-size:1.5rem;font-weight:800;letter-spacing:.12em;margin:.2rem 0}
+.rollverdict.ok{color:var(--good)}.rollverdict.ko{color:var(--bad)}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:15}
+.wxbar{display:flex;gap:.6rem;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:.45rem .8rem;margin-bottom:.7rem;font-size:.88rem;line-height:1.35}
+.wxbar .wxe{font-size:1.5rem}
+.prevn{margin-bottom:.6rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.4rem .8rem}
+.prevn summary{cursor:pointer;color:var(--accent);font-size:.9rem}
+.cintro{text-align:center;padding:.3rem}
+.cintro h2{font-size:2.1rem;letter-spacing:.3em;margin:.1rem 0 .6rem;color:var(--bad);text-shadow:0 0 24px color-mix(in srgb,var(--bad) 50%,transparent)}
+.cnarr{text-align:left;max-height:34vh;overflow:auto;margin:.4rem 0}
+.cfoes{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap;margin:.7rem 0}
+.chip.foe{border-color:var(--bad);cursor:default}
+.cmeta{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap;margin:.4rem 0}
+.cfx{margin:.5rem auto;max-width:470px;color:var(--muted)}
+.swordbtn{width:150px;height:150px;border-radius:50%;border:3px solid var(--bad);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--bad) 40%,var(--panel2)),var(--panel));display:grid;place-items:center;margin:1rem auto .4rem;cursor:pointer;font-size:4.2rem;box-shadow:0 0 30px color-mix(in srgb,var(--bad) 40%,transparent);animation:idle 2s ease-in-out infinite}
+.swordbtn:hover:not(:disabled){transform:scale(1.07)}
+.swordbtn.clash{animation:clash .75s ease}
+@keyframes clash{0%{transform:scale(1) rotate(0)}20%{transform:scale(1.25) rotate(-14deg)}40%{transform:scale(.9) rotate(12deg)}60%{transform:scale(1.2) rotate(-8deg);filter:brightness(1.8)}100%{transform:scale(1) rotate(0)}}
+/* ---- Modo kawaii ---- */
+:root[data-kawaii=on]{--bg:#fff1f7;--panel:#fffafc;--panel2:#ffe4f0;--ink:#5a3550;--muted:#a47a98;--accent:#ff6fae;--accent2:#b58cff;--line:#ffc4dc;--good:#2fbf97;--bad:#ff5c85;--onacc:#4a0f33;--shadow:0 8px 24px rgba(255,120,170,.22)}
+:root[data-kawaii=on] body{font-family:"Nunito","Quicksand",ui-rounded,"Hiragino Maru Gothic ProN","Segoe UI",system-ui,sans-serif}
+:root[data-kawaii=on] body::before{background:radial-gradient(900px 500px at 85% -10%,rgba(255,170,215,.45),transparent 60%),radial-gradient(800px 500px at -10% 110%,rgba(181,140,255,.35),transparent 60%),radial-gradient(500px 300px at 50% 50%,rgba(170,235,255,.25),transparent 70%)}
+:root[data-kawaii=on] .card,:root[data-kawaii=on] .md,:root[data-kawaii=on] .pc,:root[data-kawaii=on] .wxbar,:root[data-kawaii=on] .pending,:root[data-kawaii=on] .prevn{border-radius:22px}
+:root[data-kawaii=on] .btn,:root[data-kawaii=on] .chip,:root[data-kawaii=on] .tab,:root[data-kawaii=on] input,:root[data-kawaii=on] select,:root[data-kawaii=on] textarea{border-radius:999px}
+:root[data-kawaii=on] textarea{border-radius:18px}
+:root[data-kawaii=on] .btn.pri{background:linear-gradient(135deg,#ff8cc4,#b58cff)}
+:root[data-kawaii=on] .dm{border:2px solid var(--line);border-radius:24px;box-shadow:0 4px 14px rgba(255,120,170,.15)}
+:root[data-kawaii=on] .dm p:first-child::first-letter{color:var(--accent2)}
+:root[data-kawaii=on] .pl{border-radius:22px 22px 6px 22px}
+:root[data-kawaii=on] .brand::after{content:" ✨"}
+:root[data-kawaii=on] .hero h1{text-shadow:0 0 30px rgba(255,111,174,.55)}
+:root[data-kawaii=on] .board{gap:2px;padding:2px;background:var(--line);border-radius:18px;filter:saturate(.85) brightness(1.55)}
+:root[data-kawaii=on] .cell{border-radius:7px}
+:root[data-kawaii=on] .ov{background:rgba(120,60,100,.38)}
+:root[data-kawaii=on] .ov.solid{background:rgba(255,238,246,.96)}
+:root[data-kawaii=on] .top{background:color-mix(in srgb,var(--panel) 90%,transparent)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div id="app"><header class="top" id="top"></header><main id="view"></main></div>
 <div id="modal-root"></div>
 <div id="toast" aria-live="polite"></div>
@@ -255,7 +314,7 @@ const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return 
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
 const lsDel = k => { try { localStorage.removeItem(k); } catch (e) { /* bloqueado */ } };
 function safeParse(s) { try { return JSON.parse(s) || {}; } catch (e) { return {}; } }
-let cfg = Object.assign({ theme: "mazmorra", size: 1, autoRoll: false, gemini: "", puter: false }, safeParse(lsGet(CFG_KEY)));
+let cfg = Object.assign({ theme: "mazmorra", size: 1, autoRoll: false, gemini: "", puter: false, music: true, vol: 0.6, kawaii: false }, safeParse(lsGet(CFG_KEY)));
 const saveCfg = () => lsSet(CFG_KEY, JSON.stringify(cfg));
 
 const campaigns = new Map();      // id -> campaña viva
@@ -359,6 +418,8 @@ function sfx(kind) {
     else if (kind === "good") { tone(660, 0, 0.14, "sine", 0.12); tone(880, 0.1, 0.22, "sine", 0.12); }
     else if (kind === "bad") { tone(220, 0, 0.2, "triangle", 0.12); tone(165, 0.14, 0.28, "triangle", 0.12); }
     else if (kind === "win") [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.3, "sine", 0.13));
+    else if (kind === "clash") { tone(900, 0, 0.1, "square", 0.09); tone(1400, 0.04, 0.12, "square", 0.07); tone(180, 0, 0.25, "sawtooth", 0.09); }
+    else if (kind === "thunder") thunderAt(audioCtx.destination, 0.7);
   } catch (e) { /* sin audio */ }
 }
 
@@ -507,6 +568,154 @@ function askAI(prompt, validate, opts = {}) {
     step();
   });
 }
+
+/* ===================== Música y ambiente (se genera en el navegador, sin archivos) ===================== */
+const Snd = { ctx: null, music: null, amb: null, noise: null, timer: null, key: "", wx: undefined, step: 0, nextT: 0, root: 110, major: false, mood: "calm", mel: 5, nodes: [], tim: [] };
+const semi = (root, n) => root * Math.pow(2, n / 12);
+const PENT_MIN = [0, 3, 5, 7, 10], PENT_MAJ = [0, 2, 4, 7, 9], MINOR = [0, 2, 3, 5, 7, 8, 10];
+const ROOTS = { mazmorra: 110, bosque: 146.83, mar: 123.47, ciber: 98, sangre: 103.83, pergamino: 130.81 };
+function sndCtx() {
+  if (Snd.ctx) return Snd.ctx;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  audioCtx = audioCtx || new Ctx();
+  Snd.ctx = audioCtx;
+  Snd.music = audioCtx.createGain(); Snd.amb = audioCtx.createGain();
+  Snd.music.connect(audioCtx.destination); Snd.amb.connect(audioCtx.destination);
+  const len = audioCtx.sampleRate * 2, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  Snd.noise = buf;
+  return audioCtx;
+}
+function mnote(f, t, dur, type, vol, dest) {
+  const c = Snd.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(dest || Snd.music); o.start(t); o.stop(t + dur + 0.05);
+}
+function mpad(f, t, dur, vol) {
+  const c = Snd.ctx;
+  [f, f * 1.004].forEach(fr => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = "triangle"; o.frequency.setValueAtTime(fr, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(Snd.music); o.start(t); o.stop(t + dur + 0.05);
+  });
+}
+function mnoise(t, dur, vol, hp) {
+  const c = Snd.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = Snd.noise; f.type = "highpass"; f.frequency.value = hp;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(Snd.music); s.start(t); s.stop(t + dur + 0.05);
+}
+function mkick(t, vol) {
+  const c = Snd.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+  o.connect(g).connect(Snd.music); o.start(t); o.stop(t + 0.2);
+}
+const walk = () => { Snd.mel = clamp(Snd.mel + [-2, -1, 0, 1, 2][rnd(5)], 0, 9); return PENT_MAJ[Snd.mel % 5] + 12 * Math.floor(Snd.mel / 5); };
+const MOODS = {
+  calm: { dt: 0.75, step(i, t) {
+    const sc = Snd.major ? PENT_MAJ : PENT_MIN, r = Snd.root;
+    if (i % 16 === 0) [0, sc[2], sc[3]].forEach(n => mpad(semi(r, n), t, 13, 0.04));
+    if (rnd(100) < 38) { const f = semi(r * 2, sc[rnd(5)] + (rnd(3) ? 0 : 12)); mnote(f, t, 1.8, "sine", 0.05); mnote(f, t + 0.375, 1.4, "sine", 0.02); }
+  } },
+  combat: { dt: 0.23, step(i, t) {
+    const r = Snd.root, pat = [0, 0, 7, 0, 5, 0, 7, 10];
+    if (i % 2 === 0) mnote(semi(r, pat[(i / 2) % 8]), t, 0.2, "sawtooth", 0.045);
+    if (i % 4 === 0) mkick(t, 0.2);
+    if (i % 2 === 1) mnoise(t, 0.04, 0.05, 6000);
+    if (i % 16 === 8) mnote(semi(r * 2, MINOR[rnd(7)]), t, 0.35, "square", 0.022);
+    if (i % 32 === 0) mpad(r, t, 7.5, 0.05);
+  } },
+  kawaii: { dt: 0.3, step(i, t) {
+    const r = 523.25, n = walk();
+    if (i % 2 === 0 || rnd(100) < 40) { mnote(semi(r, n), t, 0.45, "sine", 0.06); mnote(semi(r, n + 12), t, 0.3, "triangle", 0.018); }
+    if (i % 4 === 0) mnote(semi(130.81, [0, 7, 9, 5][(i / 4) % 4]), t, 0.5, "triangle", 0.06);
+    if (rnd(100) < 8) { mnote(semi(r * 2, PENT_MAJ[rnd(5)]), t, 0.25, "sine", 0.035); mnote(semi(r * 2, PENT_MAJ[rnd(5)]), t + 0.15, 0.25, "sine", 0.025); }
+  } },
+  kawaiiCombat: { dt: 0.2, step(i, t) {
+    const r = 523.25, n = walk();
+    if (rnd(100) < 62) { mnote(semi(r, n), t, 0.18, "square", 0.02); mnote(semi(r, n), t, 0.22, "sine", 0.05); }
+    if (i % 2 === 0) mnote(semi(130.81, [0, 0, 7, 5][(i / 2) % 4]), t, 0.16, "triangle", 0.07);
+    if (i % 2 === 1) mnoise(t, 0.03, 0.025, 8000);
+    if (i % 8 === 0) mkick(t, 0.12);
+  } }
+};
+function sndTick() {
+  const c = Snd.ctx, m = MOODS[Snd.mood];
+  if (!c || !m || c.state !== "running") return;
+  if (Snd.nextT < c.currentTime) Snd.nextT = c.currentTime + 0.05;
+  while (Snd.nextT < c.currentTime + 0.4) { m.step(Snd.step, Snd.nextT); Snd.step++; Snd.nextT += m.dt; }
+}
+function sndWanted() {
+  if (!cfg.music) return null;
+  const inCombat = !!(typeof cur !== "undefined" && cur && cur.combat && cur.combat.ready !== false);
+  const theme = (typeof cur !== "undefined" && cur && cur.theme) || cfg.theme;
+  let wx = null;
+  if (typeof cur !== "undefined" && cur && cur.settings.clima !== false && !(cur.combat && cur.combat.indoor)) wx = cur.weather || "despejado";
+  return { mood: cfg.kawaii ? (inCombat ? "kawaiiCombat" : "kawaii") : (inCombat ? "combat" : "calm"), theme, wx };
+}
+function sndUpdate() {
+  const want = sndWanted();
+  if (!want) return sndStop();
+  const c = sndCtx(); if (!c) return;
+  if (c.state === "suspended") c.resume().catch(() => { /* hace falta un clic del usuario */ });
+  const vol = clamp(cfg.vol, 0, 1);
+  Snd.music.gain.setTargetAtTime(0.5 * vol, c.currentTime, 0.3); Snd.amb.gain.setTargetAtTime(0.8 * vol, c.currentTime, 0.3);
+  if (!Snd.timer) Snd.timer = setInterval(sndTick, 100);
+  const key = want.mood + want.theme;
+  if (Snd.key !== key) { Snd.key = key; Snd.mood = want.mood; Snd.root = ROOTS[want.theme] || 110; Snd.major = ["bosque", "mar", "pergamino"].includes(want.theme); Snd.step = 0; Snd.nextT = c.currentTime + 0.1; }
+  if (Snd.wx !== want.wx) { Snd.wx = want.wx; setAmbience(want.wx); }
+}
+function sndStop() {
+  if (Snd.timer) { clearInterval(Snd.timer); Snd.timer = null; }
+  Snd.key = ""; Snd.wx = undefined;
+  stopAmb();
+}
+function stopAmb() {
+  Snd.nodes.forEach(n => { try { if (n.stop) n.stop(); n.disconnect(); } catch (e) { /* ya parado */ } });
+  Snd.nodes = []; Snd.tim.forEach(clearInterval); Snd.tim = [];
+}
+function setAmbience(k) {
+  stopAmb();
+  const c = Snd.ctx; if (!c || !k) return;
+  const keep = n => { Snd.nodes.push(n); return n; };
+  const flt = (type, f, q) => { const x = keep(c.createBiquadFilter()); x.type = type; x.frequency.value = f; if (q) x.Q.value = q; return x; };
+  const gn = v => { const x = keep(c.createGain()); x.gain.value = v; x.connect(Snd.amb); return x; };
+  const noise = () => { const s = keep(c.createBufferSource()); s.buffer = Snd.noise; s.loop = true; s.start(); return s; };
+  const lfo = (param, hz, depth) => { const o = keep(c.createOscillator()), g2 = keep(c.createGain()); o.frequency.value = hz; g2.gain.value = depth; o.connect(g2).connect(param); o.start(); };
+  if (k === "lluvia" || k === "tormenta") {
+    noise().connect(flt("highpass", 900)).connect(flt("lowpass", 9000)).connect(gn(k === "tormenta" ? 0.5 : 0.32));
+    if (k === "tormenta") Snd.tim.push(setInterval(() => { if (rnd(100) < 55) thunderAt(Snd.amb, 0.8); }, 6500));
+  } else if (k === "viento" || k === "nieve") {
+    const g = gn(k === "nieve" ? 0.13 : 0.3);
+    noise().connect(flt("lowpass", k === "nieve" ? 380 : 750)).connect(g); lfo(g.gain, 0.13, k === "nieve" ? 0.05 : 0.14);
+  } else if (k === "niebla") {
+    [58, 87.3].forEach((f, i) => { const o = keep(c.createOscillator()); o.type = "sine"; o.frequency.value = f; o.connect(gn(0.05 - i * 0.015)); o.start(); });
+    noise().connect(flt("lowpass", 300)).connect(gn(0.06));
+  } else if (k === "calor") {
+    const g = gn(0.03); noise().connect(flt("bandpass", 5200, 9)).connect(g); lfo(g.gain, 7, 0.02);
+  } else Snd.tim.push(setInterval(() => { if (rnd(100) < 60) chirp(); }, 2600));
+}
+function chirp() {
+  const c = Snd.ctx; if (!c) return;
+  const base = 2200 + rnd(1600), n = 1 + rnd(3);
+  for (let i = 0; i < n; i++) {
+    const t = c.currentTime + i * 0.13, o = c.createOscillator(), g = c.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(base, t); o.frequency.exponentialRampToValueAtTime(base * (1.15 + Math.random() * 0.3), t + 0.09);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.03, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+    o.connect(g).connect(Snd.amb); o.start(t); o.stop(t + 0.15);
+  }
+}
+function thunderAt(dest, vol) {
+  const c = sndCtx(); if (!c) return;
+  const t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = Snd.noise; f.type = "lowpass"; f.frequency.setValueAtTime(260, t); f.frequency.exponentialRampToValueAtTime(70, t + 2);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+  s.connect(f).connect(g).connect(dest || c.destination); s.start(t); s.stop(t + 2.7);
+}
 /* ===================== Reglas (compatibles con 5e, simplificadas) ===================== */
 const ABIL = { fue: "Fuerza", des: "Destreza", con: "Constitución", int: "Inteligencia", sab: "Sabiduría", car: "Carisma" };
 const AB_KEYS = Object.keys(ABIL);
@@ -610,9 +819,9 @@ const CLASSES = {
       { id: "brutal", n: "Golpe brutal", t: "wattack", extra: "1d8", min: 3, uses: l => 2 + (l >= 7 ? 1 : 0), desc: "Ataque con arma con +1d8 de daño." }] },
   mago: { n: "Mago", emoji: "🧙", hd: 6, main: ["int", "con"], saves: ["int", "sab"], order: ["int", "con", "des", "sab", "car", "fue"], skills: ["arcanos", "historia", "investigacion", "perspicacia", "medicina", "religion"],
     desc: "Erudito de lo arcano. Frágil, pero devastador a distancia.", kit: ["tunica", "baston", "daga", "grimorio", "pocion", "raciones"],
-    acts: [{ id: "rayo", n: "Rayo de fuego", t: "spell", ab: "int", dado: l => lvlDice(l, "1d10", "2d10", "3d10"), rango: 12, desc: "Ataque de conjuro a distancia. Sin límite de usos." },
+    acts: [{ id: "rayo", n: "Rayo de fuego", fire: true, t: "spell", ab: "int", dado: l => lvlDice(l, "1d10", "2d10", "3d10"), rango: 12, desc: "Ataque de conjuro a distancia. Sin límite de usos." },
       { id: "misil", n: "Proyectil mágico", t: "auto", darts: l => 3 + (l >= 5 ? 1 : 0), dado: "1d4+1", rango: 12, uses: l => 2 + Math.ceil(l / 2), desc: "Dardos de fuerza que nunca fallan." },
-      { id: "bola", n: "Bola de fuego", t: "save", ab: "int", save: "des", dado: l => l >= 9 ? "8d6" : "6d6", rango: 12, radius: 2, half: true, min: 5, uses: l => l >= 9 ? 3 : 2, desc: "Explosión en área (daña también a aliados)." }] },
+      { id: "bola", n: "Bola de fuego", fire: true, t: "save", ab: "int", save: "des", dado: l => l >= 9 ? "8d6" : "6d6", rango: 12, radius: 2, half: true, min: 5, uses: l => l >= 9 ? 3 : 2, desc: "Explosión en área (daña también a aliados)." }] },
   picaro: { n: "Pícaro", emoji: "🗡️", hd: 8, main: ["des", "int"], saves: ["des", "int"], order: ["des", "con", "int", "car", "sab", "fue"], skills: ["sigilo", "juego_de_manos", "acrobacias", "percepcion", "enganio", "investigacion"], expert: ["sigilo", "juego_de_manos"],
     desc: "Ágil y letal. Ataque furtivo si hay un aliado junto al objetivo.", kit: ["cuero", "estoque", "arco_corto", "daga", "ganzuas", "pocion", "cuerda"],
     acts: [{ id: "astuta", n: "Carrera astuta", t: "dash", bonus: true, desc: "Correr como acción adicional." }] },
@@ -749,7 +958,7 @@ function matchTerrain(text) {
 }
 const T_FLOOR = 0, T_WALL = 1, T_DIFF = 2, T_WATER = 3, T_HAZ = 4;
 const walkable = t => t !== T_WALL && t !== T_WATER;
-function genMap(w, h, terr) {
+function genMapOld(w, h, terr) {
   for (let tries = 0; tries < 40; tries++) {
     const t = Array.from({ length: h }, () => Array(w).fill(T_FLOOR));
     const put = (count, type, x0, x1, clump) => {
@@ -775,6 +984,107 @@ function genMap(w, h, terr) {
   }
   return Array.from({ length: h }, () => Array(w).fill(T_FLOOR));
 }
+
+/* ---------- Terrenos extra y formas de escenario ---------- */
+TERRAINS.unshift(
+  { k: "barco", kw: ["barco", "navio", "cubierta", "galeon", "buque", "velero"], floor: "#5a4326", wall: "⚓", diff: "📦", water: "🌊", haz: "💣", w: .05, d: .1 },
+  { k: "taberna", kw: ["taberna", "posada", "cantina", "salon de"], floor: "#3b2f26", wall: "🧱", diff: "🪑", water: "🍺", haz: "🔥", w: .12, d: .1 },
+  { k: "cementerio", kw: ["cementerio", "lapida", "panteon", "camposanto"], floor: "#2a2d33", wall: "🪦", diff: "🦴", water: "💧", haz: "☠️", w: .1, d: .1 },
+  { k: "tejado", kw: ["tejado", "azotea", "cornisa"], floor: "#4a3a3a", wall: "🏠", diff: "🧱", water: "🕳️", haz: "🔥", w: .08, d: .08 },
+  { k: "jardin", kw: ["jardin", "parque", "flores", "invernadero"], floor: "#2f4a2f", wall: "🌳", diff: "🌸", water: "💧", haz: "🍄", w: .08, d: .16 });
+const TERR_INFO = {
+  bosque: { f: ["abierto", "rio", "lago", "islas", "pilares"] }, cueva: { i: 1, f: ["pasillos", "habitaciones", "lago", "abierto"] }, mazmorra: { i: 1, f: ["habitaciones", "pasillos", "pilares", "arena"] },
+  ciudad: { f: ["cruce", "pilares", "habitaciones", "rio"] }, castillo: { i: 1, f: ["habitaciones", "pilares", "arena", "pasillos"] }, desierto: { f: ["abierto", "pilares", "arena"] },
+  nieve: { f: ["abierto", "lago", "pilares", "islas"] }, pantano: { f: ["lago", "islas", "rio"] }, playa: { f: ["islas", "lago", "abierto", "puente"] }, volcan: { f: ["rio", "puente", "islas", "arena"] },
+  nave: { i: 1, f: ["pasillos", "habitaciones", "cruce", "arena"] }, cementerio: { f: ["pilares", "abierto", "cruce"] }, taberna: { i: 1, f: ["habitaciones", "pilares"] }, barco: { f: ["barco"] },
+  tejado: { f: ["puente", "pilares", "cruce"] }, jardin: { f: ["lago", "rio", "islas", "arena"] }, llanura: { f: ["abierto", "rio", "pilares"] }
+};
+const FORMA_NAMES = { abierto: "Terreno abierto", pasillos: "Pasillos", habitaciones: "Salas con puertas", rio: "Río con vados", arena: "Arena con pilares", puente: "Abismo con puentes", pilares: "Campo de columnas", lago: "Lago central", cruce: "Cruce de caminos", islas: "Islas", barco: "Cubierta de barco" };
+const FORMA_SYN = [["pasillo", "pasillos"], ["corredor", "pasillos"], ["habitacion", "habitaciones"], ["sala", "habitaciones"], ["puerta", "habitaciones"], ["rio", "rio"], ["arroyo", "rio"], ["arena", "arena"], ["coliseo", "arena"], ["anfiteatro", "arena"],
+  ["puente", "puente"], ["abismo", "puente"], ["precipicio", "puente"], ["barranco", "puente"], ["pilar", "pilares"], ["columna", "pilares"], ["ruina", "pilares"], ["lago", "lago"], ["laguna", "lago"], ["estanque", "lago"],
+  ["cruce", "cruce"], ["encrucijada", "cruce"], ["isla", "islas"], ["barco", "barco"], ["cubierta", "barco"], ["abierto", "abierto"], ["llano", "abierto"]];
+function formaFor(terr, hint) {
+  const h = norm(hint || ""), forced = FORMA_SYN.find(([k]) => new RegExp("(^| )" + k).test(h));
+  if (forced) return forced[1];
+  return pick((TERR_INFO[terr.k] || {}).f || ["abierto"]);
+}
+function scatter(t, w, h, count, type, x0, x1, clump) {
+  let placed = 0;
+  for (let a = 0; a < 500 && placed < count; a++) {
+    const x = x0 + rnd(Math.max(1, x1 - x0 + 1)), y = rnd(h), len = clump ? 1 + rnd(3) : 1, dx = rnd(2), dy = 1 - dx;
+    for (let i = 0; i < len && placed < count; i++) { const xx = x + dx * i, yy = y + dy * i; if (xx >= x0 && xx <= x1 && yy < h && t[yy][xx] === T_FLOOR) { t[yy][xx] = type; placed++; } }
+  }
+}
+function buildForma(t, w, h, f) {
+  const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < w && y < h) t[y][x] = v; }, mid = Math.floor(w / 2), cy = Math.floor(h / 2);
+  if (f === "pasillos") {
+    (h >= 10 ? [2, 5, 8] : [2, 5]).forEach(y => { const gaps = new Set([2 + rnd(w - 4), 2 + rnd(w - 4), 2 + rnd(w - 4)]); for (let x = 2; x <= w - 3; x++) if (!gaps.has(x)) set(x, y, T_WALL); });
+  } else if (f === "habitaciones") {
+    const doors = new Set([rnd(h), rnd(h)]);
+    for (let y = 0; y < h; y++) if (![...doors].some(d0 => y === d0 || y === d0 + 1)) set(mid, y, T_WALL);
+    const g1 = 3 + rnd(Math.max(1, mid - 4)), g2 = mid + 2 + rnd(Math.max(1, w - mid - 5));
+    for (let x = 2; x < mid; x++) if (x !== g1 && x !== g1 + 1) set(x, cy, T_WALL);
+    for (let x = mid + 1; x <= w - 3; x++) if (x !== g2 && x !== g2 + 1) set(x, cy + (rnd(2) ? 0 : -1), T_WALL);
+  } else if (f === "rio") {
+    let x0 = mid - 1; const fords = new Set([rnd(h), rnd(h)]);
+    for (let y = 0; y < h; y++) { x0 = clamp(x0 + rnd(3) - 1, mid - 2, mid + 1); if (fords.has(y) || fords.has(y - 1)) continue; for (let k = 0; k < 1 + rnd(2); k++) set(x0 + k, y, T_WATER); }
+  } else if (f === "arena") {
+    [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]].forEach(([ox, oy]) => set(mid + ox, cy + oy, T_WALL));
+    for (let y = cy - 1; y <= cy + 1; y++) for (let x = mid - 1; x <= mid + 1; x++) set(x, y, T_DIFF);
+  } else if (f === "puente") {
+    const half = w >= 14 ? 2 : 1, y1 = rnd(h), y2 = (y1 + 3 + rnd(Math.max(1, h - 5))) % h;
+    for (let y = 0; y < h; y++) for (let x = mid - half; x <= mid + half; x++) set(x, y, y === y1 || y === y2 ? T_FLOOR : T_WATER);
+  } else if (f === "pilares") {
+    for (let y = 1; y < h - 1; y += 3) for (let x = 3; x <= w - 4; x += 3) set(x, y + (x % 2 ? 0 : 1), T_WALL);
+  } else if (f === "lago") {
+    const cx = (w - 1) / 2, cyy = (h - 1) / 2, rx = w * 0.17, ry = h * 0.3;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (((x - cx) / rx) ** 2 + ((y - cyy) / ry) ** 2 <= 1) set(x, y, T_WATER);
+  } else if (f === "cruce") {
+    const blocks = [[3, mid - 2, 1, cy - 2], [mid + 1, w - 4, 1, cy - 2], [3, mid - 2, cy + 1, h - 2], [mid + 1, w - 4, cy + 1, h - 2]];
+    blocks.forEach(([xa, xb, ya, yb]) => { for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) set(x, y, T_WALL); });
+  } else if (f === "islas") {
+    scatter(t, w, h, Math.round(w * h * 0.3), T_WATER, 2, w - 3, true);
+    for (let k = 0; k < 2; k++) { let y = rnd(h); for (let x = 0; x < w; x++) { if (t[y][x] !== T_FLOOR) t[y][x] = T_FLOOR; const r = rnd(3); if (r === 0 && y > 0) y--; else if (r === 1 && y < h - 1) y++; if (t[y][x] !== T_FLOOR) t[y][x] = T_FLOOR; } }
+  } else if (f === "barco") {
+    for (let x = 0; x < w; x++) { set(x, 0, T_WATER); set(x, h - 1, T_WATER); }
+    set(w - 1, 1, T_WATER); set(w - 1, h - 2, T_WATER); set(w - 2, 1, T_WATER); set(w - 2, h - 2, T_WATER);
+    set(mid - 2, cy, T_WALL); set(mid + 3, cy, T_WALL); set(mid, 2, T_DIFF); set(mid + 1, h - 3, T_DIFF); set(mid - 3, h - 3, T_DIFF);
+  }
+}
+function mapOk(t, w, h) {
+  let free0 = 0, free1 = 0, start = null;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (walkable(t[y][x])) { if (!start) start = [x, y]; if (x < 2) free0++; if (x >= w - 2) free1++; }
+  if (!start || free0 < 8 || free1 < 8) return false;
+  const seen = new Set([start[1] * w + start[0]]), q = [start];
+  while (q.length) { const [x, y] = q.shift(); for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + ox, ny = y + oy; if (nx >= 0 && ny >= 0 && nx < w && ny < h && walkable(t[ny][nx]) && !seen.has(ny * w + nx)) { seen.add(ny * w + nx); q.push([nx, ny]); } } }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (walkable(t[y][x]) && !seen.has(y * w + x)) return false;
+  return true;
+}
+function genMap(w, h, terr, forma) {
+  if (!forma || forma === "abierto") return genMapOld(w, h, terr);
+  for (let tries = 0; tries < 40; tries++) {
+    const t = Array.from({ length: h }, () => Array(w).fill(T_FLOOR));
+    buildForma(t, w, h, forma);
+    scatter(t, w, h, Math.round(w * h * terr.d), T_DIFF, 1, w - 2, true);
+    scatter(t, w, h, Math.round(w * h * 0.025), T_HAZ, 2, w - 3, false);
+    if (mapOk(t, w, h)) return t;
+  }
+  return genMapOld(w, h, terr);
+}
+
+/* ---------- El clima ---------- */
+const WEATHER = {
+  despejado: { n: "Despejado", e: "🌤️", fx: "Sin efectos." },
+  soleado: { n: "Sol radiante", e: "☀️", fx: "El fuego hace un 25% más de daño." },
+  calor: { n: "Ola de calor", e: "🥵", fx: "El fuego hace un 50% más de daño. Cada 3 rondas, salvación de Constitución (CD 10) o 1d4 de daño." },
+  lluvia: { n: "Lluvia", e: "🌧️", fx: "Suelo mojado: si te mueves 3+ casillas puedes resbalar (Destreza, CD 10) y perder el resto del movimiento. Fuego −50%. Ataques a distancia −1." },
+  tormenta: { n: "Tormenta", e: "⛈️", fx: "Como la lluvia, y cada ronda hay un 35% de que caiga un rayo sobre alguien." },
+  niebla: { n: "Niebla", e: "🌫️", fx: "No se ve más allá de 4 casillas. A distancia, desventaja al atacar más allá de 2." },
+  nieve: { n: "Nevada", e: "❄️", fx: "Nieve espesa: −2 de movimiento. Fuego −25%." },
+  viento: { n: "Viento fuerte", e: "🌬️", fx: "Los ataques a distancia tienen −2." }
+};
+const WX_NEIGH = { despejado: ["soleado", "viento", "lluvia", "niebla"], soleado: ["despejado", "calor"], calor: ["soleado"], lluvia: ["despejado", "tormenta", "niebla"], tormenta: ["lluvia", "viento"], niebla: ["despejado", "lluvia"], nieve: ["despejado", "viento"], viento: ["despejado", "tormenta", "lluvia"] };
+const isWx = k => typeof k === "string" && Object.prototype.hasOwnProperty.call(WEATHER, k);
 /* ===================== Campaña, biblia del mundo y memoria ===================== */
 const TONES = { epico: "épico y heroico", oscuro: "oscuro, peligroso y tenso", comico: "cómico y desenfadado", misterio: "misterio e intriga", familiar: "apto para todos los públicos, aventurero y amable" };
 const FREQS = { bajo: "Los combates son poco frecuentes: prioriza exploración, diálogo e ingenio.", medio: "Alterna combate, exploración y diálogo.", alto: "Los combates son frecuentes: la acción manda." };
@@ -800,7 +1110,7 @@ function partyLevel(c) { const l = alive(c); return l.length ? Math.max(1, Math.
 function newCampaign(premise, settings) {
   return { id: uid(), v: 1, name: trunc(premise, 40), premise, createdAt: Date.now(), updatedAt: Date.now(), settings, theme: cfg.theme, bible: null, party: [], activeId: null,
     log: [], facts: [], summary: "", summaryUpTo: 0, turn: 0, quests: [], npcs: [], location: "", places: [], edges: [], gold: 0, pending: null, options: [], combat: null,
-    session: 1, sessions: [], recap: "", started: false };
+    session: 1, sessions: [], recap: "", started: false, weather: "despejado" };
 }
 
 /* ---------- Biblia del mundo ---------- */
@@ -817,7 +1127,7 @@ function biblePrompt(premise, s) {
     "Tono: " + TONES[s.tone] + ". Nivel inicial de los personajes: " + s.startLevel + ".\n" +
     "IMPORTANTE: respeta el universo de la premisa. Si menciona una obra, franquicia, época o género, el bestiario, lugares y PNJ deben ser reconocibles de ese universo (adaptados a un juego de rol). Los enemigos deben encajar con el mundo (si es una historia de Mario: goombas, koopas, etc.).\n" +
     "Devuelve JSON con esta forma exacta:\n" +
-    '{"titulo":"título corto de la campaña","tema":"mazmorra|bosque|mar|ciber|sangre|pergamino","ambientacion":"2-3 frases","reglas_de_mundo":"2-3 normas que siempre deben cumplirse (magia, tecnología, tono)","objetivo":"gran objetivo de la campaña",' +
+    '{"titulo":"título corto de la campaña","tema":"mazmorra|bosque|mar|ciber|sangre|pergamino","clima":"despejado|soleado|calor|lluvia|tormenta|niebla|nieve|viento (el clima inicial que mejor encaje)","ambientacion":"2-3 frases","reglas_de_mundo":"2-3 normas que siempre deben cumplirse (magia, tecnología, tono)","objetivo":"gran objetivo de la campaña",' +
     '"escena_inicial":"dónde y cómo empieza la aventura, 2 frases","bestiario":[{"nombre":"","emoji":"un emoji","tag":"esbirro|normal|jefe","nivel":1,"pv":10,"ca":11,"atq":3,"dado":"1d6+1","rango":1,"desc":"una frase"}],' +
     '"lugares":[{"nombre":"","desc":"una frase"}],"pnj":[{"nombre":"","desc":"una frase","actitud":"aliado|neutral|hostil"}],"facciones":[{"nombre":"","desc":"una frase"}]}\n' +
     "Incluye 8 enemigos del bestiario (esbirros, normales y 1-2 jefes; niveles de 1 a 6, rango en casillas: 1 cuerpo a cuerpo, 6-10 a distancia), 5 lugares, 4 PNJ y 2 facciones.";
@@ -827,7 +1137,7 @@ function validateBible(j) {
   const bes = (Array.isArray(j.bestiario) ? j.bestiario : []).map(e => cleanEnemy(e, 1)).filter(Boolean).slice(0, 14);
   need(bes.length >= 2, "El bestiario llegó incompleto.");
   const list = (a, n, keys) => (Array.isArray(a) ? a : []).filter(x => x && isText(x.nombre)).slice(0, n).map(x => Object.fromEntries(keys.map(k => [k, asText(x[k], k === "nombre" ? 50 : 160)])));
-  return { titulo: asText(j.titulo, 60), tema: THEMES[j.tema] ? j.tema : "mazmorra", ambientacion: asText(j.ambientacion, 500) || "Un mundo por descubrir.", reglas_de_mundo: asText(j.reglas_de_mundo, 400) || "Fantasía clásica.",
+  return { titulo: asText(j.titulo, 60), tema: THEMES[j.tema] ? j.tema : "mazmorra", clima: isWx(norm(j.clima)) ? norm(j.clima) : "despejado", ambientacion: asText(j.ambientacion, 500) || "Un mundo por descubrir.", reglas_de_mundo: asText(j.reglas_de_mundo, 400) || "Fantasía clásica.",
     objetivo: asText(j.objetivo, 300) || "Sobrevivir y descubrir la verdad.", escena_inicial: asText(j.escena_inicial, 400), bestiario: bes, lugares: list(j.lugares, 8, ["nombre", "desc"]),
     pnj: list(j.pnj, 8, ["nombre", "desc", "actitud"]), facciones: list(j.facciones, 5, ["nombre", "desc"]) };
 }
@@ -839,7 +1149,7 @@ function partyBlock(c) {
     const inv = p.inv.filter(i => i.tipo !== "armadura" || i.eq).slice(0, 8).map(i => i.nombre + (i.qty > 1 ? " x" + i.qty : "")).join(", ");
     return "- " + p.name + " (" + p.race + " " + CLASSES[p.cls].n + " nv" + p.level + ", " + st + ", CA " + acOf(p) + (p.conds.length ? ", " + p.conds.join("/") : "") + "). " + (p.personality ? "Carácter: " + trunc(p.personality, 90) + ". " : "") + "Lleva: " + inv;
   });
-  return "GRUPO:\n" + rows.join("\n") + "\nLugar actual: " + (c.location || "sin determinar") + ". Oro del grupo: " + c.gold + ". Misiones activas: " + (c.quests.filter(q => q.estado === "activa").map(q => q.titulo).join("; ") || "ninguna") + ".";
+  return "GRUPO:\n" + rows.join("\n") + "\nLugar actual: " + (c.location || "sin determinar") + (c.settings.clima !== false ? ". Clima: " + WEATHER[c.weather || "despejado"].n : "") + ". Oro del grupo: " + c.gold + ". Misiones activas: " + (c.quests.filter(q => q.estado === "activa").map(q => q.titulo).join("; ") || "ninguna") + ".";
 }
 function relevantFacts(c, query, n = 8) {
   if (!c.facts.length) return [];
@@ -866,10 +1176,12 @@ function rulesBlock(c) {
     "- habilidad de la tirada: una de [" + SKILL_LIST + "] o \"Salvación de destreza\" (etc.). cd: 8 trivial, 11 fácil, 14 media, 17 difícil, 20 muy difícil.\n" +
     "- \"opciones\": 3 acciones sugeridas cortas (los jugadores pueden hacer otra cosa). \"hechos\": 0-3 hechos permanentes, concretos y nuevos (muertes, promesas, descubrimientos, objetos clave).\n" +
     "- Recompensas solo cuando tengan sentido y sean modestas (oro y objetos, nada de PV)." +
+    (s.clima !== false ? "\n- El CLIMA actual es «" + WEATHER[c.weather || "despejado"].n + "»: refléjalo de forma natural en la escena (sonidos, luz, suelo, ropa). Solo si la historia lo justifica, cámbialo con \"clima\" (despejado, soleado, calor, lluvia, tormenta, niebla, nieve, viento); si no cambia, déjalo en null." : "") +
+    (cfg.kawaii ? "\n- Estilo kawaii: tono tierno, alegre y adorable (onomatopeyas suaves y algún emoji ocasional), sin perder la coherencia ni el peligro real de la aventura." : "") +
     (s.notes ? "\n- Instrucciones del jugador para la campaña: " + s.notes : "");
 }
-const TURN_SHAPE = 'Responde SOLO con JSON: {"narracion":"...","pide_tirada":null,"combate":null,"opciones":["","",""],"lugar":"nombre del lugar actual","hechos":[],"recompensas":null,"dano":null,"misiones":[],"pnj":[]}\n' +
-  'pide_tirada = {"jugador":"nombre","habilidad":"Sigilo","cd":13,"motivo":"frase corta"}. combate = {"intro":"frase","terreno":"tipo de escenario","enemigos":[{"nombre":"","cantidad":2,"emoji":"","tag":"esbirro|normal|jefe","nivel":1,"pv":8,"ca":10,"atq":2,"dado":"1d4","rango":1}]}. ' +
+const TURN_SHAPE = 'Responde SOLO con JSON: {"narracion":"...","pide_tirada":null,"combate":null,"opciones":["","",""],"lugar":"nombre del lugar actual","hechos":[],"recompensas":null,"dano":null,"misiones":[],"pnj":[],"clima":null}\n' +
+  'pide_tirada = {"jugador":"nombre","habilidad":"Sigilo","cd":13,"motivo":"frase corta"}. combate = {"intro":"frase","terreno":"tipo de escenario (bosque, cueva, ciudad, taberna, barco, cementerio, tejado, jardín, desierto, nieve…)","forma":"abierto|pasillos|habitaciones|rio|arena|puente|pilares|lago|cruce|islas|barco","enemigos":[{"nombre":"","cantidad":2,"emoji":"","tag":"esbirro|normal|jefe","nivel":1,"pv":8,"ca":10,"atq":2,"dado":"1d4","rango":1}]}. ' +
   'recompensas = {"oro":0,"objetos":[{"nombre":"","desc":"","tipo":"objeto|arma|consumible","efecto":null}]}. dano = {"jugador":"nombre","dado":"1d6","motivo":"trampa"} (solo daño ambiental leve). misiones = [{"titulo":"","estado":"activa|completada|fallida"}]. pnj = [{"nombre":"","desc":"","actitud":""}].';
 
 function buildTurnPrompt(c, ev) {
@@ -888,15 +1200,31 @@ function validateTurn(j) {
   out.hechos = (Array.isArray(j.hechos) ? j.hechos : []).filter(isText).map(h => asText(h, 180)).slice(0, 3);
   out.misiones = (Array.isArray(j.misiones) ? j.misiones : []).filter(m => m && isText(m.titulo)).map(m => ({ titulo: asText(m.titulo, 80), estado: ["completada", "fallida"].includes(m.estado) ? m.estado : "activa" })).slice(0, 3);
   out.pnj = (Array.isArray(j.pnj) ? j.pnj : []).filter(p => p && isText(p.nombre)).map(p => ({ nombre: asText(p.nombre, 40), desc: asText(p.desc, 140), actitud: asText(p.actitud, 20) })).slice(0, 3);
+  out.clima = isWx(norm(j.clima)) ? norm(j.clima) : "";
   const t = j.pide_tirada;
   if (t && typeof t === "object" && isText(t.habilidad)) out.tirada = { jugador: asText(t.jugador, 40), habilidad: asText(t.habilidad, 40), cd: clamp(Math.round(+t.cd || 13), 5, 24), motivo: asText(t.motivo, 120) };
   const cb = j.combate;
-  if (!out.tirada && cb && typeof cb === "object" && Array.isArray(cb.enemigos) && cb.enemigos.length) out.combate = { intro: asText(cb.intro, 240), terreno: asText(cb.terreno, 60), enemigos: cb.enemigos.filter(e => e && isText(e.nombre)).slice(0, 8).map(e => Object.assign({}, e, { cantidad: clamp(Math.round(+e.cantidad || 1), 1, 10) })) };
+  if (!out.tirada && cb && typeof cb === "object" && Array.isArray(cb.enemigos) && cb.enemigos.length) out.combate = { intro: asText(cb.intro, 240), terreno: asText(cb.terreno, 60), forma: asText(cb.forma, 30), enemigos: cb.enemigos.filter(e => e && isText(e.nombre)).slice(0, 8).map(e => Object.assign({}, e, { cantidad: clamp(Math.round(+e.cantidad || 1), 1, 10) })) };
   const r = j.recompensas;
   if (r && typeof r === "object") out.recompensas = { oro: clamp(Math.round(+r.oro || 0), 0, 500), objetos: (Array.isArray(r.objetos) ? r.objetos : []).slice(0, 3) };
   const dn = j.dano;
   if (dn && typeof dn === "object" && parseDice(dn.dado)) out.dano = { jugador: asText(dn.jugador, 40), dado: dn.dado, motivo: asText(dn.motivo, 80) };
   return out;
+}
+
+/* ---------- Clima: lo fija la IA o evoluciona solo, con coherencia de zona ---------- */
+function setWeather(c, k, quiet) {
+  if (!isWx(k) || c.weather === k) return;
+  c.weather = k;
+  if (!quiet) addLog(c, "sys", "🌦️ El clima cambia: " + WEATHER[k].e + " " + WEATHER[k].n + ".");
+}
+function driftWeather(c) {
+  if (c.settings.clima === false || rnd(100) >= 14) return;
+  const tk = matchTerrain(c.location + " " + c.premise).k;
+  let opts = (WX_NEIGH[c.weather] || ["despejado"]).filter(k => k !== "nieve" || tk === "nieve");
+  if (tk === "nieve") opts = opts.filter(k => k !== "soleado" && k !== "calor").concat(c.weather === "nieve" ? [] : ["nieve"]);
+  if ((tk === "desierto" || tk === "volcan") && c.weather === "despejado") opts = ["soleado", "calor"];
+  if (opts.length) setWeather(c, pick(opts));
 }
 
 /* ---------- Aplicar lo que propone la IA (siempre validado) ---------- */
@@ -956,6 +1284,7 @@ function applyTurn(c, t, who) {
   c.turn++;
   addLog(c, "dm", t.narracion);
   setLocation(c, t.lugar);
+  if (t.clima && c.settings.clima !== false) setWeather(c, t.clima);
   t.hechos.forEach(h => addFact(c, h));
   t.misiones.forEach(m => {
     const q = c.quests.find(x => norm(x.titulo) === norm(m.titulo));
@@ -1001,9 +1330,10 @@ async function dmTurn(ev, retry) {
     const t = await askAI(buildTurnPrompt(c, ev), validateTurn, { onWait: s => { waitText = "Servicios gratuitos ocupados, reintentando en " + s + " s…"; renderBusy(); } });
     if (cur !== c) return;
     applyTurn(c, t, ev.who ? charById(c, ev.who) : null);
+    if (!t.clima) driftWeather(c);
     lastEvent = null; c.started = true;
     if (c.pendingCombat) { const cb = c.pendingCombat; c.pendingCombat = null; sfx("bad"); startCombat(cb); }
-    else if (c.pending && cfg.autoRoll) { busy = false; await flush(); renderAll(); doPendingRoll(); return; }
+    else if (c.pending && cfg.autoRoll) { busy = false; await flush(); renderAll(); doPendingRoll(true); return; }
     else sfx("good");
     if (ev.rotate) nextActive(c);
     maybeSummarize(c);
@@ -1039,19 +1369,25 @@ async function maybeSummarize(c) {
 }
 
 /* ---------- Tiradas pendientes ---------- */
-function doPendingRoll() {
-  const c = cur, p = c?.pending; if (!c || !p || busy) return;
-  const ch = charById(c, p.who) || activeChar(c);
-  const bonus = checkBonus(ch, p), r = d20();
+// Resuelve la tirada con el dado ya lanzado por el código y avisa al narrador. Devuelve el desglose para mostrarlo.
+function commitRoll(ch, p, r) {
+  const c = cur, bonus = checkBonus(ch, p);
   let extra = 0, ins = "";
   if (ch.inspired) { extra = d(ch.inspired); ins = " +" + extra + " inspiración"; ch.inspired = 0; }
   const total = r.val + bonus + extra, ok = total >= p.cd;
   const detail = ch.name + " · " + p.label + ": d20 " + r.val + " " + sgn(bonus) + ins + " = " + total + " vs CD " + p.cd;
   addLog(c, "roll", detail + (r.val === 20 ? " — ¡20 natural!" : r.val === 1 ? " — ¡1 natural!" : "") + (ok ? " — ÉXITO" : " — FALLO"), { ok, nat: r.val, die: r.val });
-  sfx("roll");
   c.pending = null;
   dmTurn({ kind: "roll", who: ch.id, rotate: true, prompt: "Resultado de la tirada. " + ch.name + " intentó «" + (p.motivo || p.label) + "» (" + p.label + "): sacó " + total + " contra CD " + p.cd + " → " + (ok ? "ÉXITO" : "FALLO") +
-    (r.val === 20 ? " (20 natural: éxito espectacular)" : r.val === 1 ? " (1 natural: fallo catastrófico o cómico)" : "") + (total - p.cd >= 5 ? " por mucho margen" : p.cd - total >= 5 ? " por mucho margen" : "") + ". Narra las consecuencias y continúa la historia." });
+    (r.val === 20 ? " (20 natural: éxito espectacular)" : r.val === 1 ? " (1 natural: fallo catastrófico o cómico)" : "") + (Math.abs(total - p.cd) >= 5 ? " por mucho margen" : "") + ". Narra las consecuencias y continúa la historia." });
+  return { val: r.val, bonus, extra, total, ok, cd: p.cd };
+}
+// auto = true: tirada instantánea (opción "tirar automáticamente"); si no, se abre la pantallita del dado.
+function doPendingRoll(auto) {
+  const c = cur, p = c?.pending; if (!c || !p || busy) return;
+  const ch = charById(c, p.who) || activeChar(c);
+  if (auto) { sfx("roll"); commitRoll(ch, p, d20()); return; }
+  openRollOverlay(ch, p);
 }
 function submitAction(text) {
   const c = cur, ch = activeChar(c);
@@ -1139,7 +1475,45 @@ const livingTok = (c, t) => t.side === "e" ? t.hp > 0 : !!(tokChar(c, t) && !tok
 const standing = (c, t) => t.side === "e" ? t.hp > 0 : !!(tokChar(c, t) && !tokChar(c, t).dead && !tokChar(c, t).downed);
 const tokAt = (c, x, y) => c.combat.toks.find(t => t.x === x && t.y === y && livingTok(c, t));
 const curTok = c => c.combat && c.combat.toks.find(t => t.id === c.combat.order[c.combat.turn]);
-const playerTurn = c => { const t = c.combat && curTok(c); return !!(t && t.side === "p" && standing(c, t) && !c.combat.over); };
+const playerTurn = c => { const t = c.combat && curTok(c); return !!(t && t.side === "p" && standing(c, t) && !c.combat.over && c.combat.ready !== false); };
+
+/* ---------- Clima en combate ---------- */
+const wxKey = c => (c.combat && !c.combat.indoor && c.settings.clima !== false) ? (c.combat.wx || "despejado") : "despejado";
+function fireMult(c) { return ({ soleado: 1.25, calor: 1.5, lluvia: 0.5, tormenta: 0.5, nieve: 0.75 })[wxKey(c)] || 1; }
+function wxAtk(c, atk, tgt, ranged) {
+  const k = wxKey(c); let bonus = 0, dis = false;
+  if (ranged) { if (k === "lluvia" || k === "tormenta") bonus -= 1; if (k === "viento") bonus -= 2; if (k === "niebla" && cheb(atk, tgt) > 2) dis = true; }
+  return { bonus, dis };
+}
+// Con suelo mojado, tras 3+ casillas de carrera puedes resbalar y quedarte a medio camino.
+function slipTrim(c, tok, path) {
+  const k = wxKey(c);
+  if ((k !== "lluvia" && k !== "tormenta") || path.length < 3) return { path, slipped: false };
+  const ch = tokChar(c, tok), bonus = ch ? mod(ch.ab.des) : Math.floor(tok.e.nivel / 2), r = d20().val;
+  if (r + bonus >= 10) return { path, slipped: false };
+  const opts = []; for (let i = 0; i < path.length - 1; i++) if (!tokAt(c, path[i].x, path[i].y)) opts.push(i);
+  if (!opts.length) return { path, slipped: false };
+  cbLog(c, "💦 " + tokLabel(c, tok) + " resbala en el suelo mojado (" + r + sgn(bonus) + " vs 10) y se detiene a medio camino.", "bad");
+  return { path: path.slice(0, pick(opts) + 1), slipped: true };
+}
+function roundStartWx(c) {
+  const k = wxKey(c), cmb = c.combat;
+  if (k === "tormenta" && rnd(100) < 35) {
+    const cand = cmb.toks.filter(t => livingTok(c, t));
+    if (cand.length) {
+      const t = pick(cand), lvl = partyLevel(c), r = rollDice(capDice(Math.max(2, Math.ceil(lvl / 2) + 1) + "d6", 3 + lvl * 3));
+      const sv = d20().val + (t.side === "p" ? saveBonus(tokChar(c, t), "des") : Math.floor(t.e.nivel / 2)), half = sv >= 12, dmg = half ? Math.floor(r.total / 2) : r.total;
+      cbLog(c, "⚡ ¡Un rayo cae sobre " + tokLabel(c, t) + "! " + dmg + " de daño" + (half ? " (se aparta a tiempo)" : "") + ".", "bad");
+      sfx("thunder"); dealDamage(c, t, dmg);
+    }
+  }
+  if (k === "calor" && cmb.round % 3 === 0) {
+    cmb.toks.filter(t => t.side === "p" && standing(c, t)).forEach(t => {
+      const ch = tokChar(c, t);
+      if (d20().val + saveBonus(ch, "con") < 10) { const dm = d(4); dealDamage(c, t, dm); cbLog(c, "🥵 " + ch.name + " sufre el calor sofocante: " + dm + " de daño.", "bad"); }
+    });
+  }
+}
 
 /* ---------- Geometría ---------- */
 function losClear(tiles, a, b) {
@@ -1156,6 +1530,7 @@ function losClear(tiles, a, b) {
 function inRange(c, a, b, range) {
   const dist = cheb(a, b);
   if (dist > range) return false;
+  if (dist > 4 && wxKey(c) === "niebla") return false;
   return dist <= 1 || losClear(c.combat.tiles, a, b);
 }
 // Dijkstra por casillas (8 direcciones; terreno difícil cuesta 2). Los enemigos bloquean, los aliados se atraviesan.
@@ -1193,7 +1568,7 @@ function pathTo(c, map, x, y) {
 /* ---------- Inicio ---------- */
 function startCombat(cb) {
   const c = cur, terr = matchTerrain((cb.terreno || "") + " " + (c.location || "")), size = MAP_SIZES[c.settings.mapSize] || MAP_SIZES.medio, [w, h] = size;
-  const tiles = genMap(w, h, terr), toks = [], lvl = partyLevel(c), diff = diffOf(c);
+  const forma = formaFor(terr, cb.forma), tiles = genMap(w, h, terr, forma), toks = [], lvl = partyLevel(c), diff = diffOf(c);
   const free = (x0, x1) => shuffle(Array.from({ length: h }, (_, y) => Array.from({ length: x1 - x0 + 1 }, (_, i) => ({ x: x0 + i, y }))).flat().filter(p => tiles[p.y][p.x] === T_FLOOR || tiles[p.y][p.x] === T_DIFF));
   const pc = free(0, 1), ec = free(w - 2, w - 1);
   const enemies = spawnList(c, cb);
@@ -1209,18 +1584,18 @@ function startCombat(cb) {
   });
   const init = toks.map(t => ({ id: t.id, v: d(20) + (t.side === "p" ? mod(tokChar(c, t).ab.des) : Math.floor(t.e.nivel / 3)), p: t.side === "p" ? 1 : 0 }))
     .sort((a, b) => b.v - a.v || b.p - a.p);
-  c.combat = { w, h, tiles, terr: terr.k, terrain: terr, intro: cb.intro || "", round: 1, order: init.map(i => i.id), turn: -1, toks, st: null, marks: {}, over: false, xp: toks.filter(t => t.side === "e").reduce((a, t) => a + xpOf(t.e), 0), names: [...new Set(toks.filter(t => t.side === "e").map(t => t.e.nombre))] };
+  c.combat = { id: uid(), ready: false, forma, wx: c.settings.clima === false ? "despejado" : (c.weather || "despejado"), indoor: !!(TERR_INFO[terr.k] || {}).i, w, h, tiles, terr: terr.k, terrain: terr, intro: cb.intro || "", round: 1, order: init.map(i => i.id), turn: -1, toks, st: null, marks: {}, over: false, xp: toks.filter(t => t.side === "e").reduce((a, t) => a + xpOf(t.e), 0), names: [...new Set(toks.filter(t => t.side === "e").map(t => t.e.nombre))] };
   cmbUi = { mode: null };
   addLog(c, "sys", "⚔️ ¡Combate! " + (cb.intro || "") + " (" + c.combat.names.join(", ") + ")");
   cbLog(c, "Iniciativa: " + init.map(i => tokLabel(c, toks.find(t => t.id === i.id)) + " " + i.v).join(" · "), "info");
   advanceTurn(c, true);
-  setTimeout(combatTick, 400);
+  // El combate no arranca hasta que el jugador pulse en la pantalla de inicio (beginCombat).
 }
 function advanceTurn(c, first) {
   const cmb = c.combat;
   for (let i = 0; i < cmb.order.length + 1; i++) {
     cmb.turn++;
-    if (cmb.turn >= cmb.order.length) { cmb.turn = 0; cmb.round++; if (!first) cbLog(c, "— Ronda " + cmb.round + " —", "round"); }
+    if (cmb.turn >= cmb.order.length) { cmb.turn = 0; cmb.round++; if (!first) { cbLog(c, "— Ronda " + cmb.round + " —", "round"); roundStartWx(c); } }
     const t = curTok(c);
     if (t && livingTok(c, t)) break;
   }
@@ -1228,10 +1603,11 @@ function advanceTurn(c, first) {
   cmbUi = { mode: null };
   t.dodge = false;
   const ch = tokChar(c, t);
-  cmb.st = { mv: SPEED, act: true, bonus: true, extra: 0, sneak: false };
+  const snow = wxKey(c) === "nieve" ? 2 : 0;
+  cmb.st = { mv: Math.max(2, SPEED - snow), act: true, bonus: true, extra: 0, sneak: false };
   if (ch) {
     if (ch.downed && !ch.dead) deathSave(c, ch);
-  } else cmb.st.mv = t.e.vel;
+  } else cmb.st.mv = Math.max(2, t.e.vel - snow);
 }
 function deathSave(c, ch) {
   if (ch.stable) return;
@@ -1293,9 +1669,11 @@ function resolveAttack(c, atk, tgt, o) {
   const add = (spec, label) => { const x = rollDice(spec, crit); dmg += x.total; parts.push(x.total); };
   add(o.dado); dmg += o.dmgBonus || 0;
   (o.extra || []).forEach(e => add(e));
+  const mult = o.mult || 1;
+  if (mult !== 1) dmg = Math.round(dmg * mult);
   dmg = Math.max(1, dmg);
   const real = dealDamage(c, tgt, dmg, crit);
-  cbLog(c, txt + (crit ? " — ¡CRÍTICO! " : " — impacto. ") + real + " de daño.", crit ? "crit" : "hit");
+  cbLog(c, txt + (crit ? " — ¡CRÍTICO! " : " — impacto. ") + real + " de daño" + (mult !== 1 ? " (clima ×" + mult + ")" : "") + ".", crit ? "crit" : "hit");
   sfx("hit");
   return { hit: true, crit, dmg: real };
 }
@@ -1311,7 +1689,8 @@ function playerWeapon(c, tok, tgt, ability) {
   if (ch.cls === "picaro" && !st.sneak && s.finesse && (c.combat.toks.some(t => t.side === "p" && t.id !== tok.id && standing(c, t) && cheb(t, tgt) <= 1))) { extra.push(Math.ceil(ch.level / 2) + "d6"); st.sneak = true; }
   if (c.combat.marks[ch.id] === tgt.id) extra.push("1d6");
   if (ability) ch.used[ability.id] = (ch.used[ability.id] || 0) + 1;
-  const r = resolveAttack(c, tok, tgt, { name: w.nombre + (ability ? " · " + ability.n : ""), bonus: s.atk, ac: tgt.e.ca, dado: s.dado, dmgBonus: s.dmg + (tok.furia && !ranged ? 2 : 0), extra, dis: (ranged && hostileAdjacent(c, tok)) || tgt.dodge || false });
+  const wm = wxAtk(c, tok, tgt, ranged);
+  resolveAttack(c, tok, tgt, { name: w.nombre + (ability ? " · " + ability.n : ""), bonus: s.atk + wm.bonus, ac: tgt.e.ca, dado: s.dado, dmgBonus: s.dmg + (tok.furia && !ranged ? 2 : 0), extra, dis: (ranged && hostileAdjacent(c, tok)) || tgt.dodge || wm.dis || false });
   return true;
 }
 
@@ -1357,8 +1736,8 @@ function cmbClickCell(x, y) {
     if (!spendAction(c, a)) return;
     useUse(ch, a);
     if (a.t === "spell") {
-      const dis = hostileAdjacent(c, tok) || tgt.dodge;
-      resolveAttack(c, tok, tgt, { name: a.n, bonus: mod(ch.ab[a.ab]) + profB(ch.level), ac: tgt.e.ca, dado: a.dado, dis });
+      const wm = wxAtk(c, tok, tgt, true), dis = hostileAdjacent(c, tok) || tgt.dodge || wm.dis;
+      resolveAttack(c, tok, tgt, { name: a.n, bonus: mod(ch.ab[a.ab]) + profB(ch.level) + wm.bonus, ac: tgt.e.ca, dado: a.dado, dis, mult: a.fire ? fireMult(c) : 1 });
     } else if (a.t === "auto") {
       let total = 0; for (let i = 0; i < a.darts; i++) total += rollDice(a.dado).total;
       const real = dealDamage(c, tgt, total); cbLog(c, ch.name + " lanza " + a.n + " (" + a.darts + " dardos) contra " + tgt.name + ": " + real + " de daño.", "hit"); sfx("hit");
@@ -1372,8 +1751,9 @@ function cmbClickCell(x, y) {
     if (a.max != null && a.left <= 0) return toast("Sin usos.");
     if (!spendAction(c, a)) return;
     useUse(ch, a);
-    const dc = 8 + profB(ch.level) + mod(ch.ab[a.ab]), dmg = rollDice(a.dado);
-    cbLog(c, ch.name + " lanza " + a.n + " (CD " + dc + "): " + dmg.total + " de daño base.", "info");
+    const dc = 8 + profB(ch.level) + mod(ch.ab[a.ab]), dmg = rollDice(a.dado), fm = a.fire ? fireMult(c) : 1;
+    if (fm !== 1) dmg.total = Math.max(1, Math.round(dmg.total * fm));
+    cbLog(c, ch.name + " lanza " + a.n + " (CD " + dc + "): " + dmg.total + " de daño base" + (fm !== 1 ? " (clima ×" + fm + ")" : "") + ".", "info");
     c.combat.toks.filter(t => livingTok(c, t) && (a.radius === 0 ? t === tgt : cheb(t, cell) <= a.radius)).forEach(t => {
       if (t.side === "p" && t.id === ch.id && a.radius === 0) return;
       const bonus = t.side === "e" ? Math.floor(t.e.nivel / 2) + (t.e.tag === "jefe" ? 2 : 0) : saveBonus(tokChar(c, t), a.save), r = d20().val, ok = r + bonus >= dc;
@@ -1419,13 +1799,13 @@ function cmbAttackMode() { cmbUi = { mode: null }; renderAll(); }
 async function cmbMove(c, tok, x, y) {
   const st = c.combat.st, r = stopCells(c, tok, st.mv), cell = r.cells.find(v => v.x === x && v.y === y);
   if (!cell) return;
-  const path = pathTo(c, r.map, x, y);
+  const slip = slipTrim(c, tok, pathTo(c, r.map, x, y)), path = slip.path;
   ticking = true;
   for (const step of path) {
     tok.x = step.x; tok.y = step.y; renderAll(); await sleep(90);
     if (c.combat.tiles[step.y][step.x] === T_HAZ) { const r2 = rollDice("1d4"); dealDamage(c, tok, r2.total); cbLog(c, tokLabel(c, tok) + " pisa un terreno peligroso: " + r2.total + " de daño.", "bad"); if (!standing(c, tok)) break; }
   }
-  st.mv = Math.max(0, st.mv - cell.cost);
+  st.mv = slip.slipped ? 0 : Math.max(0, st.mv - cell.cost);
   ticking = false;
   afterPlayer(c);
 }
@@ -1451,20 +1831,20 @@ async function enemyAct(c, tok) {
   const pick = () => c.combat.toks.filter(t => t.side === "p" && standing(c, t)).sort((a, b) => cheb(tok, a) - cheb(tok, b) || tokChar(c, a).hp - tokChar(c, b).hp)[0];
   let tgt = pick();
   if (!inRange(c, tok, tgt, e.rango)) {
-    const reach = stopCells(c, tok, e.vel), dist = dijkstra(c, { x: tgt.x, y: tgt.y, side: "p" }, 99, true);
+    const reach = stopCells(c, tok, st.mv), dist = dijkstra(c, { x: tgt.x, y: tgt.y, side: "p" }, 99, true);
     const good = reach.cells.filter(v => inRange(c, v, tgt, e.rango));
     let dest = null;
     if (good.length) dest = e.rango > 1 ? good.sort((a, b) => cheb(b, tgt) - cheb(a, tgt) || a.cost - b.cost)[0] : good.sort((a, b) => a.cost - b.cost)[0];
     else { const key = v => (dist.get(v.y * c.combat.w + v.x) || { cost: 99 }).cost; dest = reach.cells.sort((a, b) => key(a) - key(b) || a.cost - b.cost)[0]; if (dest && key(dest) >= (dist.get(tok.y * c.combat.w + tok.x) || { cost: 99 }).cost) dest = null; }
     if (dest) {
-      for (const step of pathTo(c, reach.map, dest.x, dest.y)) { tok.x = step.x; tok.y = step.y; renderAll(); await sleep(90); if (c.combat.tiles[step.y][step.x] === T_HAZ) dealDamage(c, tok, d(4)); if (tok.hp <= 0) return; }
+      for (const step of slipTrim(c, tok, pathTo(c, reach.map, dest.x, dest.y)).path) { tok.x = step.x; tok.y = step.y; renderAll(); await sleep(90); if (c.combat.tiles[step.y][step.x] === T_HAZ) dealDamage(c, tok, d(4)); if (tok.hp <= 0) return; }
     }
   }
   const attacks = e.tag === "jefe" && e.nivel >= 3 ? 2 : 1;
   for (let i = 0; i < attacks; i++) {
     if (!standing(c, tgt) || !inRange(c, tok, tgt, e.rango)) { const alt = c.combat.toks.filter(t => t.side === "p" && standing(c, t) && inRange(c, tok, t, e.rango)).sort((a, b) => tokChar(c, a).hp - tokChar(c, b).hp)[0]; if (!alt) break; tgt = alt; }
     const ch = tokChar(c, tgt), dis = tgt.dodge || tok.burlado || (e.rango > 1 && hostileAdjacent(c, tok));
-    resolveAttack(c, tok, tgt, { name: e.desc ? "ataque" : "ataque", bonus: e.atq, ac: acOf(ch), dado: e.dado, dis });
+    resolveAttack(c, tok, tgt, (wm => ({ name: "ataque", bonus: e.atq + wm.bonus, ac: acOf(ch), dado: e.dado, dis: dis || wm.dis }))(wxAtk(c, tok, tgt, e.rango > 1)));
     if (tok.burlado) { tok.burlado = false; }
     renderAll(); await sleep(520);
     if (checkEndSilent(c)) break;
@@ -1479,7 +1859,7 @@ function checkEnd(c) {
 }
 async function combatTick() {
   const c = cur;
-  if (!c || !c.combat || ticking || c.combat.over) return;
+  if (!c || !c.combat || ticking || c.combat.over || c.combat.ready === false) return;
   ticking = true;
   try {
     while (c.combat && !c.combat.over) {
@@ -1532,7 +1912,7 @@ async function endCombat(c, how) {
 }
 /* ===================== Interfaz ===================== */
 let tab = "play", showAll = false, diceHist = [], cdraft = null, sheetId = null, appReady = false;
-const DEFAULT_SETTINGS = { difficulty: "normal", tone: "epico", combatFreq: "medio", startLevel: 1, mapSize: "medio", permadeath: false, notes: "" };
+const DEFAULT_SETTINGS = { difficulty: "normal", tone: "epico", combatFreq: "medio", startLevel: 1, mapSize: "medio", permadeath: false, notes: "", clima: true };
 const NAMES = ["Aldric", "Brenna", "Cael", "Dara", "Eryn", "Fenn", "Gorm", "Hana", "Ivo", "Jora", "Kael", "Lira", "Mord", "Nyx", "Orin", "Pia", "Quill", "Rhea", "Soren", "Tamsin", "Ulf", "Vex", "Wren", "Yara", "Zed"];
 const TRAITS = ["curioso hasta la imprudencia", "leal, pero testarudo", "sarcástico y desconfiado", "amable con todos, incluso con los villanos", "obsesionado con el oro", "valiente por orgullo", "supersticioso", "soñador y distraído", "disciplinado y frío", "bromista incorregible"];
 const EXAMPLES = ["Una aventura en el Reino Champiñón con Mario: goombas, koopas y una princesa que rescatar", "Piratas en un mar de islas flotantes, con un kraken y un tesoro maldito", "Una mazmorra clásica bajo una aldea que desaparece cada luna nueva", "Cyberpunk: atraco corporativo en una megaciudad de neón", "Misterio gótico en una mansión victoriana llena de secretos"];
@@ -1544,11 +1924,13 @@ function fixCampaign(c) {
   c.settings = Object.assign({}, DEFAULT_SETTINGS, c.settings || {});
   ["log", "facts", "party", "quests", "npcs", "places", "edges", "sessions"].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; });
   if (typeof c.gold !== "number") c.gold = 0;
+  if (!isWx(c.weather)) c.weather = "despejado";
   c.error = "";
   return c;
 }
 function applyTheme() {
   document.documentElement.dataset.theme = (cur && cur.theme) || cfg.theme;
+  document.documentElement.dataset.kawaii = cfg.kawaii ? "on" : "off";
   document.documentElement.style.setProperty("--fs", cfg.size || 1);
 }
 
@@ -1569,7 +1951,9 @@ function loadingOverlay(msg) {
 /* ---------- Cabecera y vistas ---------- */
 function headerHTML() {
   return '<button class="brand" data-act="home" aria-label="Inicio">🎲 ORÁCULO</button><div class="title">' + (cur ? esc(cur.name) + " · sesión " + cur.session : "Tu Dungeon Master con IA") + "</div>" +
-    '<button class="btn icon ghost" data-act="mute" title="Sonido">' + (cfg.mute ? "🔇" : "🔊") + "</button>" +
+    '<button class="btn icon ghost" data-act="music" title="Música y ambiente">' + (cfg.music ? "🎵" : "🔈") + "</button>" +
+    '<button class="btn icon ghost' + (cfg.kawaii ? " on" : "") + '" data-act="kawaii" title="Modo kawaii">🌸</button>' +
+    '<button class="btn icon ghost" data-act="mute" title="Efectos de sonido">' + (cfg.mute ? "🔇" : "🔊") + "</button>" +
     (cur ? '<button class="btn icon ghost" data-act="csettings" title="Ajustes de la campaña">🛠️</button>' : "") +
     '<button class="btn icon ghost" data-act="settings" title="Ajustes">⚙️</button>';
 }
@@ -1588,6 +1972,8 @@ function renderAll() {
   if (lg) lg.scrollTop = ui.bottom ? lg.scrollHeight : ui.top;
   if (ta) { ta.value = draftText; if (ui.focus) { ta.focus(); if (ui.sel) ta.setSelectionRange(ui.sel[0], ui.sel[1]); } }
   window.scrollTo(0, ui.win);
+  try { sndUpdate(); } catch (e) { console.warn("audio:", e); }
+  fxUpdate(); maybeCombatIntro();
 }
 function renderBusy() { const w = $("#wait"); if (w) w.textContent = waitText; }
 function scrollLog() { requestAnimationFrame(() => { const l = $("#log"); if (l) l.scrollTop = l.scrollHeight; }); }
@@ -1628,7 +2014,7 @@ function playHTML() {
   const c = cur;
   if (c.combat) return combatHTML(c);
   const ch = activeChar(c);
-  let h = "";
+  let h = wxChip(c);
   if (!c.started && !c.log.some(l => l.k === "dm")) {
     h += '<div class="card intro"><div class="d20">🌍</div><h2>' + esc(c.bible.titulo) + '</h2><p class="muted">' + esc(c.bible.ambientacion) + '</p><p class="small"><b>Objetivo:</b> ' + esc(c.bible.objetivo) + "</p>" +
       (c.party.length ? "" : '<p>Crea al menos un personaje en el panel de la derecha.</p>') +
@@ -1677,7 +2063,7 @@ function highlights(c, tok) {
 function combatHTML(c) {
   const cmb = c.combat, tok = curTok(c), mine = playerTurn(c), terr = cmb.terrain || TERRAINS.find(t => t.k === cmb.terr) || TERRAINS[0], st = cmb.st;
   const hl = highlights(c, tok), W = cmb.w, deco = { 1: terr.wall, 2: terr.diff, 3: terr.water, 4: terr.haz };
-  let h = '<div class="init" aria-label="Orden de iniciativa">' + cmb.order.map(id => {
+  let h = wxChip(c) + prevNarrHTML(c) + '<div class="init" aria-label="Orden de iniciativa">' + cmb.order.map(id => {
     const t = cmb.toks.find(x => x.id === id), ok = livingTok(c, t), ch = tokChar(c, t);
     return '<div class="' + (t.side === "e" ? "foe" : "fr") + (t.id === tok.id ? " cur" : "") + (!ok || (ch && ch.downed) ? " out" : "") + '" title="' + esc(tokLabel(c, t)) + '">' + esc(t.side === "p" ? ch.emoji : t.emoji) + "<small>" + esc(tokLabel(c, t)) + "</small></div>";
   }).join("") + '</div><div class="boardwrap"><div class="board" style="--w:' + W + ";--floor:" + terr.floor + '">';
@@ -1820,16 +2206,144 @@ async function createCharFromForm() {
   closeModal(); save(); renderAll();
 }
 
+/* ---------- Clima: aviso, narración previa y efectos visuales ---------- */
+function wxChip(c) {
+  if (c.settings.clima === false) return "";
+  if (c.combat && c.combat.indoor) return '<div class="wxbar"><span class="wxe">🏚️</span><span><b>Interior</b> <span class="muted">— aquí el clima no afecta al combate.</span></span></div>';
+  const k = c.combat ? c.combat.wx : c.weather, w = WEATHER[k] || WEATHER.despejado;
+  return '<div class="wxbar" title="' + esc(w.fx) + '"><span class="wxe">' + w.e + "</span><span><b>" + esc(w.n) + "</b>" + (k !== "despejado" ? ' <span class="muted">— ' + (c.combat ? "" : "efectos en combate: ") + esc(w.fx) + "</span>" : "") + "</span></div>";
+}
+function prevNarrHTML(c) {
+  const dms = c.log.filter(l => l.k === "dm").slice(-2);
+  if (!dms.length) return "";
+  return '<details class="prevn"><summary>📜 Releer la narración previa</summary>' + dms.map(l => '<div class="dm" style="margin-top:.5rem">' + l.text.split(/\n+/).filter(Boolean).map(p => "<p>" + esc(p) + "</p>").join("") + "</div>").join("") + "</details>";
+}
+let introShownId = null;
+function maybeCombatIntro() {
+  const c = cur;
+  if (!c || !c.combat || c.combat.ready !== false || introShownId === c.combat.id) return;
+  if (rollCtx && !rollCtx.done && $("#d20btn")) { setTimeout(renderAll, 900); return; }   // deja terminar el dado
+  introShownId = c.combat.id;
+  const cmb = c.combat, terr = cmb.terrain || TERRAINS[0], foes = {}, w = WEATHER[cmb.wx] || WEATHER.despejado, dm = c.log.filter(l => l.k === "dm").slice(-1)[0];
+  cmb.toks.filter(t => t.side === "e").forEach(t => { const f = (foes[t.e.nombre] = foes[t.e.nombre] || { n: 0, e: t.emoji, lv: t.e.nivel, tag: t.e.tag }); f.n++; });
+  const showWx = c.settings.clima !== false;
+  const ov = modal('<div class="cintro"><div class="muted small">¡El peligro está aquí!</div><h2>⚔️ COMBATE</h2>' +
+    (dm ? '<div class="cnarr dm">' + dm.text.split(/\n+/).filter(Boolean).map(p => "<p>" + esc(p) + "</p>").join("") + "</div>" : "") +
+    (cmb.intro ? '<div class="muted" style="margin:.5rem 0">' + esc(cmb.intro) + "</div>" : "") +
+    '<div class="cfoes">' + Object.entries(foes).map(([n, f]) => '<span class="chip foe">' + esc(f.e) + " " + esc(n) + (f.n > 1 ? " ×" + f.n : "") + ' <small class="muted">nv ' + f.lv + (f.tag === "jefe" ? " · JEFE" : "") + "</small></span>").join("") + "</div>" +
+    '<div class="cmeta"><span class="tag">📍 ' + esc(FORMA_NAMES[cmb.forma] || "Terreno abierto") + " · " + esc(terr.k[0].toUpperCase() + terr.k.slice(1)) + "</span>" + (showWx ? '<span class="tag">' + (cmb.indoor ? "🏚️ Interior" : w.e + " " + esc(w.n)) + "</span>" : "") + "</div>" +
+    (showWx && !cmb.indoor && cmb.wx !== "despejado" ? '<div class="small cfx">' + w.e + " " + esc(w.fx) + "</div>" : "") +
+    '<button class="swordbtn" id="swordbtn" data-act="cbegin" aria-label="Empezar el combate"><span>⚔️</span></button><div class="muted small" id="chint">Pulsa las espadas para empezar el combate</div></div>', true);
+  ov.classList.add("solid", "lock");
+}
+function beginCombat() {
+  const c = cur; if (!c || !c.combat || c.combat.ready !== false) return;
+  const b = $("#swordbtn"); if (b) { b.classList.add("clash"); b.disabled = true; }
+  const h = $("#chint"); if (h) h.textContent = "¡A luchar!";
+  sfx("clash");
+  setTimeout(() => { if (!cur || !cur.combat) return; cur.combat.ready = true; closeModal(); save(); renderAll(); combatTick(); }, 750);
+}
+
+const FX = { k: null, p: [], raf: 0, cv: null, g: null, flash: 0, next: 0 };
+function fxKind() {
+  if (!cur || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+  if (cur.settings.clima !== false && !(cur.combat && cur.combat.indoor)) { const w = cur.combat ? cur.combat.wx : cur.weather; if (w && w !== "despejado") return w; }
+  return cfg.kawaii ? "petalos" : null;
+}
+function fxPart(init) {
+  const W = innerWidth, H = innerHeight, k = FX.k, x = rnd(W + 200) - 100, y = init ? rnd(H) : -20 - rnd(60);
+  if (k === "lluvia" || k === "tormenta") return { x, y, l: 12 + rnd(14), v: 16 + rnd(10) };
+  if (k === "nieve") return { x, y, r: 1 + Math.random() * 2.4, v: 0.8 + Math.random() * 1.6, s: Math.random() * 6 };
+  if (k === "viento") return { x: init ? rnd(W) : -100, y: rnd(H), l: 60 + rnd(90), v: 14 + rnd(10) };
+  if (k === "niebla") return { x: rnd(W), y: rnd(H), r: 220 + rnd(220), v: 0.15 + Math.random() * 0.3 };
+  if (k === "petalos") return { x, y, r: 3 + Math.random() * 3, v: 0.6 + Math.random() * 1.1, s: Math.random() * 6, a: Math.random() * 6 };
+  return {};
+}
+function fxUpdate() {
+  const k = fxKind();
+  if (k === FX.k) return;
+  FX.k = k; cancelAnimationFrame(FX.raf);
+  FX.cv = FX.cv || $("#fx"); if (!FX.cv) return;
+  FX.g = FX.g || FX.cv.getContext("2d");
+  FX.cv.width = innerWidth; FX.cv.height = innerHeight;
+  FX.g.clearRect(0, 0, FX.cv.width, FX.cv.height);
+  const n = { lluvia: 170, tormenta: 280, nieve: 110, viento: 36, niebla: 6, petalos: 26 }[k] || 0;
+  FX.p = Array.from({ length: n }, () => fxPart(true));
+  if (k) fxLoop();
+}
+function fxLoop() {
+  const k = FX.k, cv = FX.cv, g = FX.g; if (!k) return;
+  const W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
+  if (k === "lluvia" || k === "tormenta") {
+    g.strokeStyle = "rgba(170,200,255,.42)"; g.lineWidth = 1; g.beginPath();
+    FX.p.forEach(p => { g.moveTo(p.x, p.y); g.lineTo(p.x - p.l * 0.2, p.y + p.l); p.y += p.v; p.x -= p.v * 0.2; if (p.y > H) Object.assign(p, fxPart(false)); });
+    g.stroke();
+    if (k === "tormenta") { const now = Date.now(); if (now > FX.next) { FX.flash = 1; FX.next = now + 5000 + rnd(9000); } if (FX.flash > 0) { g.fillStyle = "rgba(255,255,255," + FX.flash * 0.3 + ")"; g.fillRect(0, 0, W, H); FX.flash -= 0.05; } }
+  } else if (k === "nieve") {
+    g.fillStyle = "rgba(255,255,255,.8)"; g.beginPath();
+    FX.p.forEach(p => { p.s += 0.03; p.y += p.v; p.x += Math.sin(p.s) * 0.6; g.moveTo(p.x + p.r, p.y); g.arc(p.x, p.y, p.r, 0, 6.3); if (p.y > H) Object.assign(p, fxPart(false)); });
+    g.fill();
+  } else if (k === "viento") {
+    g.strokeStyle = "rgba(255,255,255,.16)"; g.lineWidth = 1.5; g.beginPath();
+    FX.p.forEach(p => { g.moveTo(p.x, p.y); g.lineTo(p.x - p.l, p.y); p.x += p.v; if (p.x - p.l > W) Object.assign(p, fxPart(false)); });
+    g.stroke();
+  } else if (k === "niebla") {
+    FX.p.forEach(p => { p.x += p.v; if (p.x - p.r > W) p.x = -p.r; const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); gr.addColorStop(0, "rgba(205,215,225,.16)"); gr.addColorStop(1, "rgba(205,215,225,0)"); g.fillStyle = gr; g.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); });
+  } else if (k === "petalos") {
+    g.fillStyle = "rgba(255,170,205,.75)";
+    FX.p.forEach(p => { p.s += 0.025; p.a += 0.03; p.y += p.v; p.x += Math.sin(p.s) * 0.8 + 0.3; g.beginPath(); g.ellipse(p.x, p.y, p.r * 1.4, p.r * 0.8, p.a, 0, 6.3); g.fill(); if (p.y > H) Object.assign(p, fxPart(false)); });
+  } else if (k === "soleado" || k === "calor") {
+    const gr = g.createRadialGradient(W * 0.85, -30, 0, W * 0.85, -30, k === "calor" ? 760 : 560); gr.addColorStop(0, "rgba(255,218,120," + (k === "calor" ? 0.26 : 0.17) + ")"); gr.addColorStop(1, "rgba(255,218,120,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    if (k === "calor") { g.fillStyle = "rgba(255,110,40," + (0.04 + 0.02 * Math.sin(Date.now() / 700)) + ")"; g.fillRect(0, 0, W, H); }
+  }
+  FX.raf = requestAnimationFrame(fxLoop);
+}
+window.addEventListener("resize", () => { if (FX.cv && FX.k) { FX.cv.width = innerWidth; FX.cv.height = innerHeight; } });
+
+/* ---------- Pantallita de tirada (dado d20 animado) ---------- */
+let rollCtx = null;
+const D20_SVG = '<svg viewBox="0 0 100 100" class="d20svg" aria-hidden="true"><polygon points="50,3 92,27 92,73 50,97 8,73 8,27" class="f1"/><polygon points="50,3 92,73 8,73" class="f2"/><polygon points="50,3 92,27 92,73" class="f3"/><polygon points="50,3 8,27 8,73" class="f3"/><polygon points="50,97 8,73 92,73" class="f4"/></svg>';
+function openRollOverlay(ch, p) {
+  rollCtx = { ch, p, rolling: false, done: false };
+  const bonus = checkBonus(ch, p);
+  const ov = modal('<div class="rollbox"><div class="muted small">' + esc(ch.emoji + " " + ch.name) + ' tira…</div><h2>' + esc(p.label) + '</h2>' + (p.motivo ? '<div class="muted">' + esc(p.motivo) + "</div>" : "") +
+    '<div class="rollmeta"><span class="tag">Dificultad (CD) ' + p.cd + '</span><span class="tag">Bonificador ' + sgn(bonus) + "</span>" + (ch.inspired ? '<span class="tag good">+1d' + ch.inspired + " inspiración</span>" : "") + "</div>" +
+    '<button class="d20btn" id="d20btn" data-act="rolld20" aria-label="Lanzar el dado de 20 caras">' + D20_SVG + '<span class="num" id="rnum">20</span></button><div class="muted small" id="rhint">Pulsa el dado para lanzarlo</div><div id="rres"></div></div>');
+  ov.classList.add("solid");
+}
+function rollD20Now() {
+  const x = rollCtx; if (!x || x.rolling || !cur || !cur.pending || busy) return;
+  x.rolling = true;
+  const btn = $("#d20btn"), num = $("#rnum"), hint = $("#rhint"); if (!btn) return;
+  const r = d20(), res = commitRoll(x.ch, x.p, r);          // el resultado lo fija el código en el momento de pulsar
+  sfx("roll"); hint.textContent = "Rodando…";
+  btn.classList.add("spin"); btn.disabled = true;
+  const t0 = Date.now(), dur = 1500;
+  (function tick() {
+    if (!num.isConnected) return;                            // si cierran la pantalla, la tirada ya está registrada
+    const k = Date.now() - t0;
+    if (k < dur) { num.textContent = 1 + rnd(20); setTimeout(tick, 55 + 130 * (k / dur)); return; }
+    num.textContent = res.val; btn.classList.remove("spin"); btn.classList.add("land", res.val === 20 ? "nat20" : res.val === 1 ? "nat1" : res.ok ? "okd" : "kod");
+    hint.textContent = "";
+    $("#rres").innerHTML = '<div class="rollsum">' + res.val + " " + sgn(res.bonus) + (res.extra ? " +" + res.extra + " (inspiración)" : "") + " = <b>" + res.total + "</b> contra CD " + res.cd + "</div>" +
+      '<div class="rollverdict ' + (res.ok ? "ok" : "ko") + '">' + (res.val === 20 ? "¡20 natural! " : res.val === 1 ? "¡1 natural! " : "") + (res.ok ? "ÉXITO" : "FALLO") + '</div><div class="acts" style="justify-content:center"><button class="btn pri" data-act="mclose">Continuar</button></div>';
+    sfx(res.ok ? "good" : "bad"); x.done = true;
+  })();
+}
+
 /* ---------- Campañas y ajustes ---------- */
-function settingsFields(s, withLevel) {
+function settingsFields(s, withLevel, wx) {
   const sel = (id, label, opts, val) => '<label class="f">' + label + '<select id="' + id + '">' + Object.entries(opts).map(([k, v]) => '<option value="' + k + '"' + (k === val ? " selected" : "") + ">" + v + "</option>").join("") + "</select></label>";
   return sel("s-diff", "Dificultad", Object.fromEntries(Object.entries(DIFFS).map(([k, v]) => [k, v.n])), s.difficulty) + sel("s-tone", "Tono", { epico: "Épico", oscuro: "Oscuro", comico: "Cómico", misterio: "Misterio", familiar: "Familiar" }, s.tone) +
     sel("s-freq", "Frecuencia de combates", { bajo: "Pocos", medio: "Equilibrado", alto: "Muchos" }, s.combatFreq) + sel("s-map", "Tamaño de los mapas", Object.fromEntries(Object.entries(MAP_SIZES).map(([k, v]) => [k, v[2] + " (" + v[0] + "×" + v[1] + ")"])), s.mapSize) +
     (withLevel ? sel("s-lvl", "Nivel inicial", { 1: "1", 2: "2", 3: "3", 4: "4", 5: "5" }, String(s.startLevel)) : "") +
+    (wx ? sel("s-wx", "Clima ahora", Object.fromEntries(Object.entries(WEATHER).map(([k, v]) => [k, v.e + " " + v.n])), wx) : "") +
+    '<label class="f" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" id="s-clima" ' + (s.clima !== false ? "checked" : "") + ' style="width:auto"> Clima dinámico (afecta al combate)</label>' +
     '<label class="f" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" id="s-perma" ' + (s.permadeath ? "checked" : "") + ' style="width:auto"> Muerte permanente</label><label class="f full">Notas para el narrador (opcional)<textarea id="s-notes" rows="2" placeholder="Ej: sin romance, más humor, que haya muchos acertijos…">' + esc(s.notes || "") + "</textarea></label>";
 }
 function readSettings(base) {
-  return Object.assign({}, base, { difficulty: $("#s-diff").value, tone: $("#s-tone").value, combatFreq: $("#s-freq").value, mapSize: $("#s-map").value, permadeath: $("#s-perma").checked, notes: $("#s-notes").value.trim().slice(0, 300), startLevel: $("#s-lvl") ? +$("#s-lvl").value : base.startLevel });
+  return Object.assign({}, base, { difficulty: $("#s-diff").value, tone: $("#s-tone").value, combatFreq: $("#s-freq").value, mapSize: $("#s-map").value, permadeath: $("#s-perma").checked, clima: $("#s-clima").checked, notes: $("#s-notes").value.trim().slice(0, 300), startLevel: $("#s-lvl") ? +$("#s-lvl").value : base.startLevel });
 }
 function newCampModal() {
   modal('<h2>Nueva campaña</h2><label class="f">¿De qué va tu historia? Cuanto más detalle, mejor<textarea id="np-premise" rows="3" placeholder="Ej: Una aventura en el Reino Champiñón: Bowser ha secuestrado a la princesa y el grupo debe cruzar tierras llenas de goombas y koopas…"></textarea></label>' +
@@ -1841,7 +2355,7 @@ async function createCampaign() {
   const s = readSettings(DEFAULT_SETTINGS), c = newCampaign(premise, s), ld = loadingOverlay("Creando tu mundo…");
   try {
     const b = await askAI(biblePrompt(premise, s), validateBible, { onWait: ld.wait });
-    c.bible = b; c.theme = b.tema; c.name = b.titulo;
+    c.bible = b; c.theme = b.tema; c.name = b.titulo; c.weather = b.clima || "despejado";
     campaigns.set(c.id, c); cur = c; tab = "play"; undoSnap = null; lastEvent = null; busy = false;
     await dbPut(c); closeModal(); ld.done(); renderAll();
   } catch (e) { ld.done(); toast("No se pudo crear el mundo: " + e.message); }
@@ -1850,13 +2364,16 @@ function globalSettings() {
   modal('<h2>Ajustes</h2><div class="form"><label class="f">Tema visual<select data-cfg="theme">' + Object.entries(THEMES).map(([k, v]) => '<option value="' + k + '"' + (k === ((cur && cur.theme) || cfg.theme) ? " selected" : "") + ">" + v + "</option>").join("") + '</select></label>' +
     '<label class="f">Tamaño del texto<select data-cfg="size">' + [[0.9, "Pequeño"], [1, "Normal"], [1.15, "Grande"], [1.3, "Muy grande"]].map(([v, t]) => '<option value="' + v + '"' + (+cfg.size === v ? " selected" : "") + ">" + t + "</option>").join("") + '</select></label>' +
     '<label class="f full" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" data-cfg="autoRoll" ' + (cfg.autoRoll ? "checked" : "") + ' style="width:auto"> Tirar automáticamente los dados que pide el narrador</label>' +
+    '<label class="f full" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" data-cfg="music" ' + (cfg.music ? "checked" : "") + ' style="width:auto"> 🎵 Música y sonido ambiente (lluvia, viento, truenos…)</label>' +
+    '<label class="f full">Volumen de la música y el ambiente<input type="range" data-cfg="vol" min="0" max="1" step="0.05" value="' + clamp(cfg.vol, 0, 1) + '"></label>' +
+    '<label class="f full" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" data-cfg="kawaii" ' + (cfg.kawaii ? "checked" : "") + ' style="width:auto"> 🌸 Modo kawaii (colores pastel, música dulce y narración tierna)</label>' +
     '<div class="full sec">IA (opcional, mejora la calidad)</div><label class="f full">Clave de Google Gemini (gratuita en aistudio.google.com)<input type="password" data-cfg="gemini" value="' + esc(cfg.gemini) + '" placeholder="AIza…" autocomplete="off"></label>' +
     '<div class="full row"><button class="btn" data-act="puter">' + (cfg.puter ? "✅ Puter conectado" : "Conectar Puter (gratis)") + '</button><span class="muted small">Sin claves también funciona: se usan servicios gratuitos con relevo automático.</span></div>' +
     '<div class="full sec">Datos</div><div class="full row"><button class="btn" data-act="exportall">📤 Exportar todo</button><button class="btn" data-act="import">📥 Importar</button></div></div><div class="acts"><button class="btn pri" data-act="mclose">Listo</button></div>');
 }
 function campSettings() {
   const c = cur;
-  modal('<h2>Ajustes de la campaña</h2><div class="form"><label class="f full">Nombre<input type="text" id="s-name" value="' + esc(c.name) + '"></label>' + settingsFields(c.settings, false) + '</div><div class="acts"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="cs-ok">Guardar</button></div>');
+  modal('<h2>Ajustes de la campaña</h2><div class="form"><label class="f full">Nombre<input type="text" id="s-name" value="' + esc(c.name) + '"></label>' + settingsFields(c.settings, false, c.weather) + '</div><div class="acts"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="cs-ok">Guardar</button></div>');
 }
 function download(name, data) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
@@ -1930,8 +2447,11 @@ function useOutside(ch, id) {
 const ACTS = {
   home: () => { if (cur) closeCampaign(); },
   mute: () => { cfg.mute = !cfg.mute; saveCfg(); renderAll(); },
+  music: () => { cfg.music = !cfg.music; saveCfg(); renderAll(); },
+  kawaii: () => { cfg.kawaii = !cfg.kawaii; saveCfg(); renderAll(); toast(cfg.kawaii ? "🌸 Modo kawaii activado" : "Modo kawaii desactivado"); },
+  cbegin: () => beginCombat(),
   settings: () => globalSettings(), csettings: () => campSettings(), mclose: () => closeModal(),
-  ovclose: (el, e) => { if (e.target === el) closeModal(); },
+  ovclose: (el, e) => { if (e.target === el && !el.classList.contains("lock")) closeModal(); },
   newcamp: () => newCampModal(),
   example: el => { $("#np-premise").value = EXAMPLES[+el.dataset.id]; },
   "np-ok": () => createCampaign(),
@@ -1947,6 +2467,7 @@ const ACTS = {
   send: () => { const t = $("#act"); if (t && t.value.trim() && !t.disabled) { const v = t.value; draftText = ""; t.value = ""; submitAction(v); } },
   opt: el => submitAction(cur.options[+el.dataset.id]),
   roll: () => doPendingRoll(),
+  rolld20: () => rollD20Now(),
   skiproll: () => { cur.pending = null; save(); renderAll(); },
   retry: () => retryTurn(), undo: () => undoTurn(),
   rest: el => doRest(el.dataset.id),
@@ -1959,7 +2480,7 @@ const ACTS = {
   "cr-std": () => { cdraft.method = "array"; cdraft.abil = standardArray(CLASSES[$("#cr-cls").value].order); refreshAbil(); },
   "cr-roll": () => { cdraft.method = "roll"; cdraft.abil = rollAbil(CLASSES[$("#cr-cls").value].order); refreshAbil(); sfx("roll"); },
   "cr-ok": () => createCharFromForm(),
-  "cs-ok": () => { const c = cur; c.settings = readSettings(c.settings); c.name = $("#s-name").value.trim() || c.name; closeModal(); save(); renderAll(); toast("Ajustes guardados."); },
+  "cs-ok": () => { const c = cur; c.settings = readSettings(c.settings); c.name = $("#s-name").value.trim() || c.name; const wxs = $("#s-wx"); if (wxs) setWeather(c, wxs.value); closeModal(); save(); renderAll(); toast("Ajustes guardados."); },
   equip: el => { const ch = charById(cur, sheetId); if (ch) { equipToggle(ch, el.dataset.id); save(); openSheet(sheetId); renderAll(); } },
   useitem: el => { const ch = charById(cur, sheetId); if (ch) { useOutside(ch, el.dataset.id); save(); openSheet(sheetId); renderAll(); } },
   drop: el => { const ch = charById(cur, sheetId); if (ch) { ch.inv = ch.inv.filter(i => i.id !== el.dataset.id); save(); openSheet(sheetId); renderAll(); } },
@@ -1987,9 +2508,9 @@ document.addEventListener("change", e => {
   if (t.id === "cr-race" && cdraft) { cdraft.raceBonus = {}; refreshAbil(); return; }
   if (t.id === "cr-reuse") { if (t.value !== "") reuseCharacter(+t.value); return; }
   if (t.dataset.cfg) {
-    const k = t.dataset.cfg; cfg[k] = t.type === "checkbox" ? t.checked : k === "size" ? +t.value : t.value; saveCfg();
+    const k = t.dataset.cfg; cfg[k] = t.type === "checkbox" ? t.checked : (k === "size" || k === "vol") ? +t.value : t.value; saveCfg();
     if (k === "theme" && cur) { cur.theme = t.value; save(); }
-    applyTheme(); if (k === "autoRoll" || k === "theme" || k === "size") renderAll(); return;
+    applyTheme(); if (["autoRoll", "theme", "size", "music", "vol", "kawaii"].includes(k)) renderAll(); return;
   }
   if (t.dataset.f && cur) {
     const f = t.dataset.f;
@@ -2001,9 +2522,14 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.target.id === "act" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ACTS.send(); }
-  if (e.key === "Escape" && $("#modal-root").firstChild) closeModal();
+  const ov = $("#modal-root .ov");
+  if (e.key === "Escape" && ov && !ov.classList.contains("lock")) closeModal();
 });
-document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
+document.addEventListener("input", e => { if (e.target.dataset && e.target.dataset.cfg === "vol") { cfg.vol = +e.target.value; saveCfg(); try { sndUpdate(); } catch (x) { /* sin audio */ } } });
+document.addEventListener("pointerdown", () => { if (cfg.music) { try { sndUpdate(); } catch (x) { /* sin audio */ } } }, { passive: true });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { flush(); if (Snd.ctx) Snd.ctx.suspend().catch(() => { /* nada */ }); } else if (cfg.music) { try { sndUpdate(); } catch (x) { /* sin audio */ } }
+});
 window.addEventListener("pagehide", () => { flush(); });
 window.addEventListener("beforeunload", e => { if (busy) { e.preventDefault(); e.returnValue = ""; } });
 
