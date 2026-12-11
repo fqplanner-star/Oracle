@@ -596,18 +596,30 @@ function sfx(kind) {
 }
 
 /* ===================== Motor de IA gratuito con relevo automático ===================== */
-const AI = { hedge: 20000, timeout: 100000, deadline: 200000 };
+const AI = { hedge: 9000, timeout: 90000, deadline: 200000, parallel: 3 };
 const LLM7 = "https://api.llm7.io/v1";
 const OVH = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1";
 const FREE_SERVICES = [
   { name: "LLM7", base: LLM7, models: ["codestral-latest", "gpt-oss:20b", "mistral-Nemo-Instruct-2407"], token: "unused", discover: true },
   { name: "OVHcloud A", base: OVH, models: ["gpt-oss-120b"] },
   { name: "Pollinations", url: "https://text.pollinations.ai/openai", models: ["openai", "openai-fast"] },
+  { name: "Pollinations B", url: "https://text.pollinations.ai/openai", models: ["mistral", "llama", "deepseek"] },
+  { name: "LLM7 B", base: LLM7, models: ["gpt-4.1-nano-2025-04-14", "mistral-small-3.1-24b-instruct-2503", "deepseek-r1-0528"], token: "unused" },
+  { name: "Airforce", url: "https://api.airforce/v1/chat/completions", models: ["llama-3.3-70b-chat", "gpt-4o-mini", "mistral-7b-instruct"] },
   { name: "OVHcloud B", base: OVH, models: ["Meta-Llama-3_3-70B-Instruct"] },
   { name: "OVHcloud C", base: OVH, models: ["Qwen3.5-397B-A17B"] },
   { name: "OVHcloud D", base: OVH, models: ["Qwen3.8-27B"] },
   { name: "OVHcloud E", base: OVH, models: ["gpt-oss-20b"] }
 ];
+// Servicios gratuitos que piden una clave (se crea en un minuto, sin tarjeta). Son los más rápidos y fiables.
+const KEY_SERVICES = [
+  { id: "groq", name: "Groq", base: "https://api.groq.com/openai/v1", models: ["llama-3.3-70b-versatile", "openai/gpt-oss-20b", "llama-3.1-8b-instant"], hint: "console.groq.com/keys" },
+  { id: "cerebras", name: "Cerebras", base: "https://api.cerebras.ai/v1", models: ["gpt-oss-120b", "llama-3.3-70b", "llama3.1-8b"], hint: "cloud.cerebras.ai" },
+  { id: "openrouter", name: "OpenRouter", base: "https://openrouter.ai/api/v1", models: ["openai/gpt-oss-20b:free", "meta-llama/llama-3.3-70b-instruct:free", "deepseek/deepseek-chat-v3-0324:free"], hint: "openrouter.ai/keys" },
+  { id: "mistral", name: "Mistral", base: "https://api.mistral.ai/v1", models: ["mistral-small-latest", "open-mistral-nemo"], hint: "console.mistral.ai" },
+  { id: "hf", name: "Hugging Face", base: "https://router.huggingface.co/v1", models: ["openai/gpt-oss-20b", "meta-llama/Llama-3.3-70B-Instruct"], hint: "huggingface.co/settings/tokens" }
+];
+const aiStats = {};                               // latencia media observada por servicio (para elegir primero el más rápido)
 const SYSTEM = "Eres el motor narrativo de un juego de rol. Respondes únicamente con un objeto JSON válido, sin texto adicional ni bloques de código.";
 const cooldown = {};
 class ApiError extends Error { constructor(m, status) { super(m); this.status = status; } }
@@ -640,7 +652,7 @@ async function discoverModels(service, signal) {
 }
 async function callService(service, prompt, signal) {
   await discoverModels(service, signal);
-  const variants = service.models.flatMap(model => service.token ? [{ model, token: service.token }, { model }] : [{ model }]);
+  const variants = service.models.flatMap(model => service.tokenOnly ? [{ model, token: service.token }] : service.token ? [{ model, token: service.token }, { model }] : [{ model }]);
   const { model, token } = variants[(service.current || 0) % variants.length];
   try {
     const data = await postJSON(service.url || service.base + "/chat/completions", token ? { Authorization: "Bearer " + token } : {},
@@ -683,8 +695,12 @@ async function callPuter(prompt) {
   await loadPuter();
   if (!window.puter.auth.isSignedIn()) { cfg.puter = false; saveCfg(); throw new ApiError("Sesión de Puter cerrada", 401); }
   let res;
-  try { res = await window.puter.ai.chat(SYSTEM + "\n\n" + prompt, { model: "gemini-3.5-flash-lite" }); }
-  catch (e) { pausePuter(6, "falló o no tiene créditos"); throw new ApiError("Puter: " + (e?.error?.message || e?.message || "error"), 402); }
+  try {
+    res = await Promise.race([window.puter.ai.chat(SYSTEM + "\n\n" + prompt, { model: "gemini-3.5-flash-lite" }), new Promise((_, no) => setTimeout(() => no({ slow: true }), 30000))]);
+  } catch (e) {
+    if (e && e.slow) { pausePuter(2, "va demasiado lento (¿sin créditos?)"); throw new ApiError("Puter muy lento", 429); }
+    pausePuter(6, "falló o no tiene créditos"); throw new ApiError("Puter: " + (e?.error?.message || e?.message || "error"), 402);
+  }
   if (res && (res.success === false || res.error)) { pausePuter(6, "no tiene créditos"); throw new ApiError("Puter sin créditos", 402); }
   const content = res?.message?.content ?? res;
   return Array.isArray(content) ? content.map(p => p.text || "").join("") : String(content);
@@ -699,11 +715,15 @@ async function connectPuter() {
   cfg.puter = true; cfg.puterPause = 0; saveCfg();
 }
 function providers() {
-  const list = [];
-  if (cfg.puter && !puterPaused()) list.push({ name: "Puter", call: p => callPuter(p) });
-  if (cfg.gemini) list.push({ name: "Gemini", call: (p, s) => callGemini(cfg.gemini, p, s) });
-  FREE_SERVICES.forEach(s => list.push({ name: s.name, call: (p, sig) => callService(s, p, sig) }));
-  return list;
+  const list = [], keys = cfg.keys || {};
+  KEY_SERVICES.forEach(s => { if (keys[s.id]) list.push({ name: s.name, prior: 0, call: (p, sig) => callService(Object.assign(s, { token: keys[s.id], tokenOnly: true }), p, sig) }); });
+  const cu = keys.custom;
+  if (cu && cu.url && cu.model && cu.key) list.push({ name: "Personalizado", prior: 0, call: (p, sig) => callService({ name: "Personalizado", url: cu.url, models: [cu.model], token: cu.key, tokenOnly: true }, p, sig) });
+  if (cfg.gemini) list.push({ name: "Gemini", prior: 0, call: (p, s) => callGemini(cfg.gemini, p, s) });
+  if (cfg.puter && !puterPaused()) list.push({ name: "Puter", prior: 1, call: p => callPuter(p) });
+  FREE_SERVICES.forEach(s => list.push({ name: s.name, prior: 1, call: (p, sig) => callService(s, p, sig) }));
+  // los de clave primero; entre los demás, el que mejor ha respondido hasta ahora
+  return list.map((p, i) => ({ p, i })).sort((x, y) => x.p.prior - y.p.prior || ((aiStats[x.p.name]?.ema ?? 6000) - (aiStats[y.p.name]?.ema ?? 6000)) || x.i - y.i).map(x => x.p);
 }
 function restTime(e) {
   if (e.nextModel) return 1000;
@@ -725,15 +745,16 @@ function askAI(prompt, validate, opts = {}) {
     const launch = provider => {
       const controller = new AbortController();
       running.set(provider.name, controller);
-      lastLaunch = Date.now();
+      lastLaunch = Date.now(); const t0 = Date.now();
       const timer = setTimeout(() => controller.abort(), AI.timeout);
       const limit = new Promise((_, no) => controller.signal.addEventListener("abort", () => no(new ApiError("Tiempo agotado"))));
       Promise.race([provider.call(prompt, controller.signal), limit])
         .then(text => validate(parseJSON(text)))
-        .then(result => { if (!finished) { delete cooldown[provider.name]; done(resolve, result); } })
+        .then(result => { const st = aiStats[provider.name] || (aiStats[provider.name] = {}); st.ema = st.ema == null ? Date.now() - t0 : st.ema * 0.5 + (Date.now() - t0) * 0.5; if (!finished) { delete cooldown[provider.name]; done(resolve, result); } })
         .catch(e => {
           if (finished) return;
           console.warn(provider.name + " falló:", e.message);
+          const st = aiStats[provider.name] || (aiStats[provider.name] = {}); st.ema = (st.ema ?? 6000) * 1.4 + 4000;
           cooldown[provider.name] = Date.now() + restTime(e);
         })
         .finally(() => { clearTimeout(timer); running.delete(provider.name); step(); });
@@ -744,7 +765,7 @@ function askAI(prompt, validate, opts = {}) {
       if (navigator.onLine === false) return done(reject, new ApiError("No tienes conexión a internet."));
       if (now - started > (opts.deadline || AI.deadline)) return done(reject, new ApiError("Los servicios gratuitos de IA no responden ahora mismo. Inténtalo de nuevo en un momento."));
       const ready = list.filter(p => !running.has(p.name) && !(cooldown[p.name] > now));
-      if (ready.length && running.size < 2 && (!running.size || now - lastLaunch >= AI.hedge)) launch(ready[0]);
+      if (ready.length && running.size < AI.parallel && (!running.size || now - lastLaunch >= AI.hedge)) launch(ready[0]);
       else if (!running.size && !ready.length) {
         const wake = Math.min(...list.map(p => cooldown[p.name] || now));
         opts.onWait?.(Math.max(1, Math.ceil((wake - now) / 1000)));
@@ -2788,6 +2809,10 @@ function globalSettings() {
     '<label class="f full">Volumen de la música y el ambiente<input type="range" data-cfg="vol" min="0" max="1" step="0.05" value="' + clamp(cfg.vol, 0, 1) + '"></label>' +
     '<label class="f full" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" data-cfg="kawaii" ' + (cfg.kawaii ? "checked" : "") + ' style="width:auto"> 🌸 Modo kawaii (colores pastel, música dulce y narración tierna)</label>' +
     '<div class="full sec">IA (opcional, mejora la calidad)</div><label class="f full">Clave de Google Gemini (gratuita en aistudio.google.com)<input type="password" data-cfg="gemini" value="' + esc(cfg.gemini) + '" placeholder="AIza…" autocomplete="off"></label>' +
+    '<details class="full"' + (Object.values(cfg.keys || {}).some(v => v && (typeof v === "string" || v.key)) ? " open" : "") + '><summary class="small" style="cursor:pointer"><b>⚡ Más IAs gratuitas (claves opcionales, muy recomendado)</b></summary><p class="tiny muted">Cada una se crea gratis en un minuto y sin tarjeta. Con una sola, el juego va mucho más rápido: se usa siempre primero. Las claves se guardan solo en este navegador.</p><div class="form">' +
+    KEY_SERVICES.map(s => '<label class="f full">' + s.name + ' <span class="tiny muted">(' + s.hint + ')</span><input type="password" data-key="' + s.id + '" value="' + esc((cfg.keys || {})[s.id] || "") + '" placeholder="clave" autocomplete="off"></label>').join("") +
+    '<label class="f full">Otra compatible con OpenAI <span class="tiny muted">(URL completa, modelo y clave)</span><input type="text" data-ckey="url" value="' + esc(((cfg.keys || {}).custom || {}).url || "") + '" placeholder="https://…/v1/chat/completions"><input type="text" data-ckey="model" value="' + esc(((cfg.keys || {}).custom || {}).model || "") + '" placeholder="modelo" style="margin-top:.3rem"><input type="password" data-ckey="key" value="' + esc(((cfg.keys || {}).custom || {}).key || "") + '" placeholder="clave" style="margin-top:.3rem" autocomplete="off"></label></div></details>' +
+    '<div class="full row"><button class="btn" data-act="testai">🔌 Probar las IAs y ver cuál va mejor</button></div>' +
     '<div class="full row"><button class="btn" data-act="puter">' + (cfg.puter ? (puterPaused() ? "⏸️ Puter en pausa · reactivar" : "✅ Puter conectado") : "Conectar Puter (gratis)") + '</button>' + (cfg.puter ? '<button class="btn danger" data-act="unputer">🔌 Desenlazar Puter</button>' : "") + '<span class="muted small">Sin claves también funciona: se usan servicios gratuitos con relevo automático.</span></div>' +
     '<div class="full sec">Jugar online</div><label class="f full">Tu nombre de jugador<input type="text" data-pname="1" value="' + esc(me().name) + '" placeholder="Abril"></label><div class="full row"><button class="btn" data-act="server">🌐 Servidor online' + (cfg.sb ? " ✅" : "") + '</button><button class="btn" data-act="join">🔗 Unirse con código</button></div><div class="full sec">Datos</div><div class="full row"><button class="btn" data-act="exportall">📤 Exportar todo</button><button class="btn" data-act="import">📥 Importar</button></div></div><div class="acts"><button class="btn pri" data-act="mclose">Listo</button></div>');
 }
@@ -2822,6 +2847,19 @@ async function openCampaign(id) {
 }
 async function closeCampaign() { stopSpeech(); stopPolling(); await flush(); if (cur && cur.online) { try { await syncCycle(cur); } catch (e) {} } cur = null; busy = false; renderAll(); }
 
+/* ---------- Probar los servicios de IA ---------- */
+function testAIModal() {
+  const list = providers(), rows = list.map(p => ({ name: p.name, st: "…", ms: 0 }));
+  const paint = () => modal('<h2>🔌 Estado de las IAs</h2><p class="small muted">Cada servicio responde a una prueba breve. Los más rápidos se usarán primero.</p><div class="small">' + rows.map(r => '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:.25rem 0"><span>' + esc(r.name) + '</span><span>' + (r.st === "…" ? "⏳ probando…" : r.st === "ok" ? '<b style="color:var(--good)">✅ ' + (r.ms / 1000).toFixed(1) + " s</b>" : '<span style="color:var(--bad)" title="' + esc(r.err || "") + '">❌ ' + esc(trunc(r.err || "falló", 46)) + "</span>") + "</span></div>").join("") + '</div><div class="acts"><button class="btn pri" data-act="mclose">Cerrar</button></div>', true);
+  paint();
+  list.forEach((p, i) => {
+    const ctl = new AbortController(), t0 = Date.now(), to = setTimeout(() => ctl.abort(), 30000);
+    Promise.race([p.call('Responde SOLO con {"ok":true}', ctl.signal), new Promise((_, no) => ctl.signal.addEventListener("abort", () => no(new Error("sin respuesta en 30 s"))))])
+      .then(t => { parseJSON(t); rows[i].st = "ok"; rows[i].ms = Date.now() - t0; const s = aiStats[p.name] || (aiStats[p.name] = {}); s.ema = rows[i].ms; })
+      .catch(e => { rows[i].st = "ko"; rows[i].err = (e.message || "falló").replace(/^Error /, ""); })
+      .finally(() => { clearTimeout(to); if ($(".md h2") && /Estado de las IAs/.test($(".md h2").textContent)) paint(); });
+  });
+}
 /* ===================== Modo online: salas compartidas (Supabase) ===================== */
 // La campaña completa vive en una fila de Supabase. Cada móvil guarda su copia, sondea cambios y, si dos móviles
 // editan a la vez, los cambios se FUSIONAN (3 vías) en vez de pisarse. Solo hace falta crear 2 funciones SQL.
@@ -3212,6 +3250,7 @@ const ACTS = {
   exportall: () => download("oraculo-copia", { format: "oraculo-all", v: 1, campaigns: [...campaigns.values()] }),
   import: () => importFile(),
   del: async el => { const c = campaigns.get(el.dataset.id); if (c && confirm("¿Borrar «" + c.name + "» para siempre? Exporta antes si quieres conservarla.")) { campaigns.delete(c.id); await dbDel(c.id); renderAll(); } },
+  testai: () => testAIModal(),
   unputer: async () => { await unlinkPuter(); toast("Puter desenlazado."); globalSettings(); },
   puter: async () => { try { await connectPuter(); toast("Puter conectado."); globalSettings(); } catch (e) { toast("No se pudo conectar Puter."); } },
   tab: el => { tab = el.dataset.id; renderAll(); const pn = $(".pane"); if (pn && tab !== "play") pn.scrollTop = 0; },
@@ -3297,6 +3336,7 @@ document.addEventListener("change", e => {
   if (t.id === "cr-cls" && cdraft) { cdraft.cls = t.value; cdraft.abil = standardArray(CLASSES[t.value].order); $("#cr-emoji").value = CLASSES[t.value].emoji; $("#cr-cdesc").textContent = CLASSES[t.value].desc; refreshAbil(); return; }
   if (t.id === "cr-race" && cdraft) { cdraft.raceBonus = {}; refreshAbil(); return; }
   if (t.id === "cr-reuse") { if (t.value !== "") reuseCharacter(+t.value); return; }
+  if (t.dataset && (t.dataset.key || t.dataset.ckey)) { cfg.keys = cfg.keys || {}; if (t.dataset.key) cfg.keys[t.dataset.key] = t.value.trim(); else { cfg.keys.custom = cfg.keys.custom || {}; cfg.keys.custom[t.dataset.ckey] = t.value.trim(); } saveCfg(); return; }
   if (t.dataset.cfg) {
     const k = t.dataset.cfg; cfg[k] = t.type === "checkbox" ? t.checked : (k === "size" || k === "vol") ? +t.value : t.value; saveCfg();
     if (k === "theme" && cur) { cur.theme = t.value; save(); }
