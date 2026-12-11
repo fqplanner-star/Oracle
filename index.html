@@ -171,6 +171,7 @@ textarea{resize:vertical;min-height:70px}
 .abil{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;text-align:center}
 .abil div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:.35rem .1rem}
 .abil small{display:block;color:var(--muted);font-size:.65rem;letter-spacing:.06em;text-transform:uppercase}
+.abbtns{display:flex;gap:.2rem;justify-content:center;margin-top:.3rem;background:none!important;border:0!important;padding:0!important}.abbtns .btn{min-width:1.9rem;padding:.1rem .35rem}
 .abil b{font-size:1.15rem}.abil span{display:block;font-size:.78rem;color:var(--accent)}
 .sk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.2rem .8rem;font-size:.85rem}
 .sk .p{color:var(--accent);font-weight:700}
@@ -306,6 +307,12 @@ input[type=text],input[type=number],input[type=password],select,textarea{border-
 .ov{backdrop-filter:blur(3px)}
 .md{box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 0 1px color-mix(in srgb,var(--accent) 25%,var(--line))}
 .chip.sync.ok{border-color:var(--good)}.chip.sync.ko{border-color:var(--bad);color:var(--bad)}
+
+/* ================= Modo bajos recursos ================= */
+:root[data-noanim=on] *,:root[data-noanim=on] *::before,:root[data-noanim=on] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+:root[data-noblur=on] *,:root[data-noblur=on] *::before,:root[data-noblur=on] *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;box-shadow:none!important;text-shadow:none!important}
+:root[data-noblur=on] .card,:root[data-noblur=on] .dm,:root[data-noblur=on] .top,:root[data-noblur=on] .feat div{background-color:var(--panel)!important}
+:root[data-bg=plain] #dg{display:none!important}
 </style>
 </head>
 <body>
@@ -381,6 +388,16 @@ const lsDel = k => { try { localStorage.removeItem(k); } catch (e) { /* bloquead
 function safeParse(s) { try { return JSON.parse(s) || {}; } catch (e) { return {}; } }
 let cfg = Object.assign({ theme: "mazmorra", size: 1, autoRoll: false, gemini: "", puter: false, music: true, vol: 0.8, bg: "dungeon", kawaii: false }, safeParse(lsGet(CFG_KEY)));
 const saveCfg = () => lsSet(CFG_KEY, JSON.stringify(cfg));
+// Modo de bajos recursos: cada opción desactiva algo costoso (true = desactivado)
+const LITE_KEYS = ["lowFx", "lowAnim", "lowBlur", "lowDeco", "lowAudio", "lowFast"];
+const liteOn = () => LITE_KEYS.every(k => cfg[k]);
+if (cfg.liteAsked === undefined) {            // primera vez: si el equipo parece justo, se activa solo
+  cfg.liteAsked = true;
+  let weak = false;
+  try { weak = (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2 || matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* nada */ }
+  if (weak) { LITE_KEYS.forEach(k => { cfg[k] = true; }); cfg.liteAuto = true; }
+  saveCfg();
+}
 
 const campaigns = new Map();      // id -> campaña viva
 let cur = null;                   // campaña abierta
@@ -760,7 +777,7 @@ function sndTick() {
   while (Snd.nextT < c.currentTime + 0.4) { m.step(Snd.step, Snd.nextT); Snd.step++; Snd.nextT += m.dt; }
 }
 function sndWanted() {
-  if (!cfg.music) return null;
+  if (!cfg.music || cfg.lowAudio) return null;
   const inCombat = !!(typeof cur !== "undefined" && cur && cur.combat && cur.combat.ready !== false);
   const theme = (typeof cur !== "undefined" && cur && cur.theme) || cfg.theme;
   let wx = null;
@@ -900,8 +917,47 @@ function cleanItem(raw, level = 1) {
     else if (e.tipo === "escudo") { item.tipo = "armadura"; item.efecto = { tipo: "escudo" }; }
     else if (e.tipo === "bonus_ca") item.efecto = { tipo: "bonus_ca", valor: clamp(Math.round(+e.valor || 1), 1, 2) };
   }
+  repairItem(item, level);
+  if (item.efecto && item.efecto.tipo === "arma" && !(e && typeof e === "object" && e.bonus != null) && item.efecto.bonus === 0) item.efecto.bonus = lootBonus(level);
   if (item.tipo === "consumible" && !item.efecto) item.tipo = "objeto";
   return item;
+}
+/* Un arma/armadura siempre debe tener efecto: si la IA no lo dio, se deduce del nombre. */
+const WEAPON_TABLE = [
+  [/ballesta/i, { dado: "1d8", hab: "des", rango: 10 }], [/arco\s*(largo|élfico|elfico|de guerra)/i, { dado: "1d8", hab: "des", rango: 14 }], [/arco|honda|tirachinas/i, { dado: "1d6", hab: "des", rango: 8 }],
+  [/jabalina|lanza arrojadiza|dardo/i, { dado: "1d6", hab: "fue", rango: 6 }], [/daga|cuchillo|puñal|punal|navaja|kunai|estilete/i, { dado: "1d4", hab: "fin", rango: 1 }],
+  [/estoque|florete|rapiera|espada fina|katana/i, { dado: "1d8", hab: "fin", rango: 1 }], [/gran\s*hacha|hacha de guerra|mandoble|espadón|espadon|gran\s*espada|claymore|guadaña|guadana/i, { dado: "1d12", hab: "fue", rango: 1 }],
+  [/espada larga|espada bastarda|sable|cimitarra|hacha|martillo de guerra|lanza|pica|alabarda|tridente/i, { dado: "1d8", hab: "fue", rango: 1 }],
+  [/espada corta|espada|machete|gladio|garras?|colmillo|pico|pala|llave inglesa/i, { dado: "1d6", hab: "fin", rango: 1 }],
+  [/martillo|maza|garrote|porra|bast[oó]n|vara|cayado|cetro|varita|látigo|latigo|palo|rama|sart[eé]n|remo/i, { dado: "1d6", hab: "fue", rango: 1 }]
+];
+const WEAPON_RE = /espada|daga|hacha|lanza|arco|ballesta|martillo|maza|bast[oó]n|jabalina|estoque|florete|sable|cimitarra|alabarda|tridente|mandoble|katana|cuchillo|puñal|garrote|látigo|latigo|honda|dardo|guadaña|machete|gladio|cayado|cetro|varita/i;
+const ARMOR_TABLE = [
+  [/escudo|rodela|adarga/i, { tipo: "escudo" }], [/placas|coraza|armadura completa|plate/i, { tipo: "armadura", ca: 18, maxDex: 0 }], [/cota|malla de anillas|cota de mallas/i, { tipo: "armadura", ca: 16, maxDex: 0 }],
+  [/mallas|escamas|camisote|semiplacas/i, { tipo: "armadura", ca: 14, maxDex: 2 }], [/tachonad|cuero|acolchad|piel|cuero endurecido/i, { tipo: "armadura", ca: 11, maxDex: null }], [/t[uú]nica|manto|t[uú]nica|capa|ropaje|vestimenta|túnica/i, { tipo: "armadura", ca: 12, maxDex: null }]
+];
+const WEAPON_MAXB = 3, ARMOR_MAXM = 2;
+const upCost = it => { const e = it.efecto; if (!e) return null; if (e.tipo === "arma") return (e.bonus || 0) >= WEAPON_MAXB ? null : [40, 100, 220][e.bonus || 0]; if (e.tipo === "armadura" || e.tipo === "escudo") return (e.mejora || 0) >= ARMOR_MAXM ? null : [60, 160][e.mejora || 0]; return null; };
+function lootBonus(level) { const r = rnd(100); return level >= 8 && r < 6 ? 3 : level >= 5 && r < 14 ? 2 : r < 20 + level * 3 ? 1 : 0; }
+function weaponFromName(name, level, bonus) {
+  const row = WEAPON_TABLE.find(([re]) => re.test(name)), b = row ? row[1] : { dado: "1d6", hab: "fue", rango: 1 };
+  return { tipo: "arma", dado: capDice(b.dado, 4 + level * 2.2 + 2), hab: b.hab, rango: b.rango, bonus: clamp(bonus == null ? lootBonus(level) : bonus, 0, WEAPON_MAXB) };
+}
+function armorFromName(name) { const row = ARMOR_TABLE.find(([re]) => re.test(name)); return Object.assign({}, row ? row[1] : { tipo: "armadura", ca: 11, maxDex: null }); }
+// repara objetos antiguos (partidas guardadas) que eran «armas» sin efecto
+function repairItem(it, level) {
+  if (!it) return;
+  if ((it.tipo === "arma" || (it.tipo === "objeto" && !it.efecto && WEAPON_RE.test(it.nombre))) && it.efecto?.tipo !== "arma") { it.tipo = "arma"; it.efecto = weaponFromName(it.nombre, level || 1, 0); }
+  else if (it.tipo === "armadura" && !it.efecto) it.efecto = armorFromName(it.nombre);
+}
+// botín que genera el propio código al ganar un combate
+function dropLoot(level) {
+  const weapons = ["daga", "espada_corta", "maza", "baston", "arco_corto", "jabalina", "espada_larga", "estoque", "ballesta", "arco_largo", "hacha"], armors = ["cuero", "tunica", "mallas_c", "cota", "escudo"];
+  const armor = rnd(100) < 28, k = armor ? pick(armors.slice(0, Math.min(armors.length, 2 + Math.floor(level / 2)))) : pick(weapons.slice(0, Math.min(weapons.length, 4 + level)));
+  const it = mkItem(k, 1), b = lootBonus(level);
+  if (!armor) { it.efecto.bonus = b; } else if (it.efecto.tipo === "armadura" || it.efecto.tipo === "escudo") it.efecto.mejora = Math.min(b, 1);
+  if (b > 0) it.nombre += armor ? " reforzada" : (b === 1 ? " de calidad" : b === 2 ? " rara" : " mágica");
+  return it;
 }
 function addItem(ch, item) {
   const same = ch.inv.find(i => norm(i.nombre) === norm(item.nombre));
@@ -914,8 +970,8 @@ function weaponStats(ch, w = weaponOf(ch)) {
 }
 function acOf(ch) {
   const dexM = mod(ch.ab.des), armor = ch.inv.find(i => i.eq && i.efecto?.tipo === "armadura");
-  let ac = armor ? armor.efecto.ca + (armor.efecto.maxDex == null ? dexM : Math.min(dexM, armor.efecto.maxDex)) : 10 + dexM + (ch.cls === "barbaro" ? mod(ch.ab.con) : 0);
-  if (ch.inv.some(i => i.eq && i.efecto?.tipo === "escudo")) ac += 2;
+  let ac = armor ? armor.efecto.ca + (armor.efecto.mejora || 0) + (armor.efecto.maxDex == null ? dexM : Math.min(dexM, armor.efecto.maxDex)) : 10 + dexM + (ch.cls === "barbaro" ? mod(ch.ab.con) : 0);
+  ch.inv.forEach(i => { if (i.eq && i.efecto?.tipo === "escudo") ac += 2 + (i.efecto.mejora || 0); });
   ch.inv.forEach(i => { if (i.eq && i.efecto?.tipo === "bonus_ca") ac += i.efecto.valor; });
   return ac;
 }
@@ -985,17 +1041,48 @@ function actionsFor(ch) {
 const attackCount = ch => (CLASSES[ch.cls].extraAttack && ch.level >= CLASSES[ch.cls].extraAttack) ? 2 : 1;
 
 /* ---------- Personajes ---------- */
+/* ---------- Reparto de atributos por puntos ----------
+   Todos parten de 10. Hay 12 puntos: subir un atributo cuesta 1 por punto (máx. 15) y bajarlo devuelve 1 (mín. 7, que da −2).
+   Solo 4 atributos pueden estar por encima de 10; para subir más hay que bajar otros. */
+const PB = { pool: 12, base: 10, min: 7, max: 15, raised: 4 };
+const pbSpent = ab => AB_KEYS.reduce((s, k) => s + (ab[k] - PB.base), 0);
+const pbRaised = ab => AB_KEYS.filter(k => ab[k] > PB.base).length;
+const pbLeft = ab => PB.pool - pbSpent(ab);
+const pbCanUp = (ab, k) => ab[k] < PB.max && pbLeft(ab) > 0 && !(ab[k] === PB.base && pbRaised(ab) >= PB.raised);
+const pbCanDown = (ab, k) => ab[k] > PB.min;
+function pbNormalize(raw, order) {                       // deja cualquier reparto (p. ej. el de la IA) dentro de las reglas
+  const ab = {}; AB_KEYS.forEach(k => { ab[k] = clamp(Math.round(+(raw || {})[k] || PB.base), PB.min, PB.max); });
+  const pri = k => { const i = (order || AB_KEYS).indexOf(k); return i < 0 ? 99 : i; };
+  AB_KEYS.filter(k => ab[k] > PB.base).sort((a, b) => ab[b] - ab[a] || pri(a) - pri(b)).slice(PB.raised).forEach(k => { ab[k] = PB.base; });
+  while (pbLeft(ab) < 0) {
+    const k = AB_KEYS.filter(x => ab[x] > PB.base).sort((a, b) => pri(b) - pri(a) || ab[b] - ab[a])[0];
+    if (!k) break; ab[k]--;
+  }
+  return ab;
+}
+const PB_SETS = [[15, 14, 13, 12, 10, 8], [15, 15, 12, 10, 9, 9], [14, 14, 14, 12, 10, 8], [15, 13, 13, 13, 9, 8]];
+function randomAbil(order) {                             // reparto válido al azar, favoreciendo los atributos de la clase
+  const vals = pick(PB_SETS), idx = order.map((k, i) => [k, i + Math.random() * 2.6]).sort((a, b) => a[1] - b[1]);
+  return Object.fromEntries(idx.map(([k], i) => [k, vals[i]]));
+}
+const ABIL_CAP = 18;                                     // tope al mejorar con niveles (+4)
+function spendAbil(ch, k) {
+  if (!ch || !(ch.asi > 0) || !AB_KEYS.includes(k) || ch.ab[k] >= ABIL_CAP) return false;
+  const before = mod(ch.ab[k]); ch.ab[k]++; ch.asi--;
+  if (k === "con") { const dm = mod(ch.ab.con) - before; if (dm) { ch.hpMax += dm * ch.level; ch.hp += dm * ch.level; } }
+  return true;
+}
 function standardArray(order) { const vals = [15, 14, 13, 12, 10, 8]; return Object.fromEntries(order.map((k, i) => [k, vals[i]])); }
 function roll4d6() { const r = [d(6), d(6), d(6), d(6)].sort((a, b) => a - b); return r[1] + r[2] + r[3]; }
 function buildCharacter(dr) {
   const cls = CLASSES[dr.cls] ? dr.cls : "guerrero", c = CLASSES[cls], level = clamp(Math.round(dr.level || 1), 1, MAX_LEVEL);
-  const base = Object.assign(standardArray(c.order), dr.abil || {}), bonus = dr.raceKey && RACES[dr.raceKey] ? RACES[dr.raceKey].b : cleanBonus(dr.raceBonus);
+  const base = pbNormalize(Object.assign(standardArray(c.order), dr.abil || {}), c.order), bonus = dr.raceKey && RACES[dr.raceKey] ? RACES[dr.raceKey].b : cleanBonus(dr.raceBonus);
   const ab = {}; AB_KEYS.forEach(k => { ab[k] = clamp((+base[k] || 10) + (bonus[k] || 0), 3, 20); });
   let skills = [...new Set((dr.skills || []).filter(k => SKILLS[k]))].slice(0, 4);
   for (const k of c.skills) if (skills.length < 4 && !skills.includes(k)) skills.push(k);
   const ch = { id: uid(), name: trunc((dr.name || "Aventurero").trim(), 30) || "Aventurero", race: trunc(dr.race || "Humano", 30), cls, level, xp: XP_LEVELS[level - 1], emoji: Array.from(String(dr.emoji || c.emoji)).slice(0, 3).join("") || c.emoji,
     bg: asText(dr.bg, 80), appearance: asText(dr.appearance, 300), personality: asText(dr.personality, 300), backstory: asText(dr.backstory, 700), ab, skills, expert: c.expert ? c.expert.slice() : [],
-    hpMax: 1, hp: 1, hdMax: level, hdLeft: level, used: {}, conds: [], inv: [], downed: false, dead: false, ds: { ok: 0, fail: 0 }, inspired: 0 };
+    asi: 0, hpMax: 1, hp: 1, hdMax: level, hdLeft: level, used: {}, conds: [], inv: [], downed: false, dead: false, ds: { ok: 0, fail: 0 }, inspired: 0 };
   ch.hpMax = Math.max(1, c.hd + (level - 1) * (Math.floor(c.hd / 2) + 1) + level * mod(ab.con));
   ch.hp = ch.hpMax;
   c.kit.forEach(k => ch.inv.push(mkItem(k, k === "pocion" ? 2 : k === "raciones" ? 3 : 1)));
@@ -1012,7 +1099,7 @@ function levelUp(ch) {
   const inc = Math.max(1, Math.floor(c.hd / 2) + 1 + mod(ch.ab.con));
   ch.hpMax += inc; ch.hp += inc; ch.hdMax = ch.level; ch.hdLeft = Math.min(ch.hdMax, ch.hdLeft + 1);
   let extra = "";
-  if (ch.level === 4 || ch.level === 8) { c.main.forEach(k => { ch.ab[k] = Math.min(20, ch.ab[k] + 1); }); extra = " Mejora de atributos."; }
+  if (ch.level % 3 === 0) { ch.asi = (ch.asi || 0) + 2; extra = " ¡Tienes 2 puntos de atributo para repartir (ficha 📋)!"; }
   const news = c.acts.filter(a => (a.min || 1) === ch.level).map(a => a.n);
   return ch.name + " sube a nivel " + ch.level + " (+" + inc + " PV)." + extra + (news.length ? " Nueva habilidad: " + news.join(", ") + "." : "");
 }
@@ -1564,8 +1651,8 @@ function doRest(kind) {
 function describeEffect(it) {
   const e = it.efecto; if (!e) return "";
   if (e.tipo === "arma") return e.dado + (e.bonus ? "+" + e.bonus : "") + (e.rango > 1 ? ", alcance " + e.rango : "");
-  if (e.tipo === "armadura") return "CA " + e.ca;
-  if (e.tipo === "escudo") return "+2 CA";
+  if (e.tipo === "armadura") return "CA " + e.ca + (e.mejora ? "+" + e.mejora : "");
+  if (e.tipo === "escudo") return "+" + (2 + (e.mejora || 0)) + " CA";
   if (e.tipo === "curar") return "cura " + e.dado;
   if (e.tipo === "bonus_ca") return "+" + e.valor + " CA";
   return "";
@@ -1963,7 +2050,7 @@ async function cmbMove(c, tok, x, y) {
   const slip = slipTrim(c, tok, pathTo(c, r.map, x, y)), path = slip.path;
   ticking = true;
   for (const step of path) {
-    tok.x = step.x; tok.y = step.y; renderAll(); await sleep(90);
+    tok.x = step.x; tok.y = step.y; if (!cfg.lowFast) { renderAll(); await sleep(90); }
     if (c.combat.tiles[step.y][step.x] === T_HAZ) { const r2 = rollDice("1d4"); dealDamage(c, tok, r2.total); cbLog(c, tokLabel(c, tok) + " pisa un terreno peligroso: " + r2.total + " de daño.", "bad"); if (!standing(c, tok)) break; }
   }
   st.mv = slip.slipped ? 0 : Math.max(0, st.mv - cell.cost);
@@ -1999,7 +2086,7 @@ async function enemyAct(c, tok) {
     if (good.length) dest = e.rango > 1 ? good.sort((a, b) => cheb(b, tgt) - cheb(a, tgt) || a.cost - b.cost)[0] : good.sort((a, b) => a.cost - b.cost)[0];
     else { const key = v => (dist.get(v.y * c.combat.w + v.x) || { cost: 99 }).cost; dest = reach.cells.sort((a, b) => key(a) - key(b) || a.cost - b.cost)[0]; if (dest && key(dest) >= (dist.get(tok.y * c.combat.w + tok.x) || { cost: 99 }).cost) dest = null; }
     if (dest) {
-      for (const step of slipTrim(c, tok, pathTo(c, reach.map, dest.x, dest.y)).path) { tok.x = step.x; tok.y = step.y; renderAll(); await sleep(90); if (c.combat.tiles[step.y][step.x] === T_HAZ) dealDamage(c, tok, d(4)); if (tok.hp <= 0) return; }
+      for (const step of slipTrim(c, tok, pathTo(c, reach.map, dest.x, dest.y)).path) { tok.x = step.x; tok.y = step.y; if (!cfg.lowFast) { renderAll(); await sleep(90); } if (c.combat.tiles[step.y][step.x] === T_HAZ) dealDamage(c, tok, d(4)); if (tok.hp <= 0) return; }
     }
   }
   const attacks = e.tag === "jefe" && e.nivel >= 3 ? 2 : 1;
@@ -2008,7 +2095,7 @@ async function enemyAct(c, tok) {
     const ch = tokChar(c, tgt), dis = tgt.dodge || tok.burlado || (e.rango > 1 && hostileAdjacent(c, tok));
     resolveAttack(c, tok, tgt, (wm => ({ name: "ataque", bonus: e.atq + wm.bonus, ac: acOf(ch), dado: e.dado, dis: dis || wm.dis }))(wxAtk(c, tok, tgt, e.rango > 1)));
     if (tok.burlado) { tok.burlado = false; }
-    renderAll(); await sleep(520); if (!c.combat || c.combat.over) return;
+    renderAll(); await pace(520); if (!c.combat || c.combat.over) return;
     if (checkEndSilent(c)) break;
   }
 }
@@ -2031,11 +2118,11 @@ async function combatTick() {
       if (t.side === "p") {
         const ch = tokChar(c, t);
         if (standing(c, t)) { if (c.online && ch.owner) c.combat.runner = ch.owner; break; }   // espera al jugador
-        renderAll(); await sleep(700);                       // inconsciente: ya hizo su salvación al empezar
+        renderAll(); await pace(700);                       // inconsciente: ya hizo su salvación al empezar
         if (checkEnd(c)) break;
         advanceTurn(c); save(); continue;
       }
-      renderAll(); await sleep(450);
+      renderAll(); await pace(450);
       if (!c.combat || c.combat.over || !canRun(c)) break;
       await enemyAct(c, t);
       if (checkEnd(c)) break;
@@ -2055,6 +2142,10 @@ async function endCombat(c, how) {
     const members = c.party.filter(p => !p.dead), weight = members.reduce((a, p) => a + (p.camp ? 0.5 : 1), 0) || 1, share = Math.max(1, Math.round(xp / weight));
     members.forEach(p => { lines.push(...gainXp(p, p.camp ? Math.max(1, Math.round(share / 2)) : share)); });
     sfx("win");
+    if (rnd(100) < 45) {                                  // botín del propio código: armas y armaduras que sí funcionan
+      const fieldChars = field(c), who = fieldChars.length ? pick(fieldChars) : null;
+      if (who) { const it = dropLoot(partyLevel(c)); addItem(who, it); lines.push("🎒 " + who.name + " encuentra: " + it.nombre + " (" + describeEffect(it) + ")."); }
+    }
   }
   c.party.forEach(p => { p.conds = []; if (!p.dead && p.downed) { p.downed = false; p.hp = Math.max(1, p.hp); } p.stable = false; p.ds = { ok: 0, fail: 0 }; });
   if (how === "lose") c.party.forEach(p => { if (!p.dead) p.hp = Math.max(p.hp, Math.ceil(p.hpMax / 2)); });
@@ -2087,6 +2178,9 @@ function cmbTakeControl() {
   const c = cur; if (!c || !c.combat) return;
   takeRunner(c); save(); renderAll(); combatTick();
 }
+
+// En modo rápido las pausas del combate se reducen a casi nada
+const pace = ms => sleep(cfg.lowFast ? 40 : ms);
 /* ===================== Interfaz ===================== */
 let tab = "play", showAll = false, diceHist = [], cdraft = null, sheetId = null, appReady = false;
 const DEFAULT_SETTINGS = { difficulty: "normal", tone: "epico", combatFreq: "medio", startLevel: 1, mapSize: "medio", permadeath: false, notes: "", clima: true };
@@ -2101,6 +2195,7 @@ function fixCampaign(c) {
   c.settings = Object.assign({}, DEFAULT_SETTINGS, c.settings || {});
   ["log", "facts", "party", "quests", "npcs", "places", "edges", "sessions", "members"].forEach(k => { if (!Array.isArray(c[k])) c[k] = []; });
   if (typeof c.gold !== "number") c.gold = 0;
+  c.party.forEach(p => { if (typeof p.asi !== "number") p.asi = 0; (p.inv || []).forEach(i => repairItem(i, p.level)); });
   if (c.mode !== "online") c.mode = "local";
   if (!isWx(c.weather)) c.weather = "despejado";
   c.error = "";
@@ -2109,7 +2204,10 @@ function fixCampaign(c) {
 function applyTheme() {
   document.documentElement.dataset.theme = (cur && cur.theme) || cfg.theme;
   document.documentElement.dataset.kawaii = cfg.kawaii ? "on" : "off";
-  document.documentElement.dataset.bg = cfg.bg === "plain" ? "plain" : "dungeon";
+  document.documentElement.dataset.bg = cfg.bg === "plain" || cfg.lowDeco ? "plain" : "dungeon";
+  const ds = document.documentElement.dataset;
+  ds.noanim = cfg.lowAnim ? "on" : "off"; ds.noblur = cfg.lowBlur ? "on" : "off"; ds.lite = liteOn() ? "on" : "off";
+  if (cfg.liteAuto && !cfg.liteSeen) { cfg.liteSeen = true; saveCfg(); setTimeout(() => toast("⚡ Detecté un equipo justo de recursos y activé el modo ahorro. Puedes cambiarlo en ⚙️ Ajustes."), 800); }
   document.documentElement.style.setProperty("--fs", cfg.size || 1);
 }
 
@@ -2314,7 +2412,7 @@ function partyHTML() {
     const campBtn = canCamp ? '<button class="btn sm icon" data-act="' + (p.camp ? "rejoin" : "camp") + '" data-id="' + p.id + '" title="' + (p.camp ? "Volver al grupo" : "Dejar en el campamento") + '">' + (p.camp ? "🚶" : "⛺") + "</button>" : (c.online && !p.owner && !p.dead ? '<button class="btn sm icon" data-act="claim" data-id="' + p.id + '" title="Tomar este personaje">🙋</button>' : "");
     const nextXp = XP_LEVELS[p.level] || XP_LEVELS[XP_LEVELS.length - 1];
     return '<div class="pc ' + (act && p.id === act.id ? "act" : "") + (p.dead ? " dead" : "") + (p.camp ? " camped" : "") + '" data-act="setactive" data-id="' + p.id + '"><div class="em">' + esc(p.emoji) + '</div><div class="grow" style="min-width:0"><div class="nm">' + esc(p.name) + " " + st + tags + '</div><div class="muted tiny">' + esc(p.race) + " " + CLASSES[p.cls].n + " · nv " + p.level + " · CA " + acOf(p) + " · PV " + p.hp + "/" + p.hpMax + "</div>" + bar(p.hp, p.hpMax) +
-      bar(p.xp - (XP_LEVELS[p.level - 1] || 0), nextXp - (XP_LEVELS[p.level - 1] || 0), "xp") + (p.conds.length ? '<div>' + p.conds.map(x => '<span class="tag good">' + esc(x) + "</span>").join("") + "</div>" : "") + '</div><div class="pcbtns"><button class="btn sm icon" data-act="sheet" data-id="' + p.id + '" title="Ficha">📋</button>' + campBtn + '</div></div>';
+      bar(p.xp - (XP_LEVELS[p.level - 1] || 0), nextXp - (XP_LEVELS[p.level - 1] || 0), "xp") + (p.asi > 0 ? '<div><span class="tag good">⬆️ ' + p.asi + " pts de atributo</span></div>" : "") + (p.conds.length ? '<div>' + p.conds.map(x => '<span class="tag good">' + esc(x) + "</span>").join("") + "</div>" : "") + '</div><div class="pcbtns"><button class="btn sm icon" data-act="sheet" data-id="' + p.id + '" title="Ficha">📋</button>' + campBtn + '</div></div>';
   }).join("") || '<p class="muted small">Aún no hay personajes.</p>') + '' + (canAddChar(c) ? '<button class="btn sm" data-act="addchar" style="width:100%;justify-content:center">➕ ' + (c.online ? "Crear mi personaje" : "Añadir personaje") + "</button>" : "") + "</div>";
 }
 function restHTML() {
@@ -2330,18 +2428,27 @@ function diceHTML() {
 /* ---------- Ficha de personaje ---------- */
 function sheetHTML(ch) {
   const c = cur, clsd = CLASSES[ch.cls], w = weaponStats(ch), acts = actionsFor(ch), locked = !!c.combat;
+  const avg = sp => { const p = parseDice(sp); return p ? p.n * (p.s + 1) / 2 + p.b : 0; };
+  const curW = ch.inv.find(i => i.eq && i.efecto?.tipo === "arma"), curAvg = curW ? weaponStats(ch, curW).dmg + avg(curW.efecto.dado) : 1.5 + mod(ch.ab.fue);
+  const mine = isMine(c, ch), others = field(c).filter(p => p.id !== ch.id);
   const inv = ch.inv.map(i => {
-    const e = i.efecto?.tipo, equip = i.tipo === "arma" || e === "armadura" || e === "escudo" || e === "bonus_ca";
-    return '<div><span>' + (i.eq ? "✅ " : "") + esc(i.nombre) + (i.qty > 1 ? " ×" + i.qty : "") + (i.efecto ? ' <span class="muted">(' + esc(describeEffect(i)) + ")</span>" : "") + (i.desc ? '<br><span class="muted tiny">' + esc(i.desc) + "</span>" : "") + "</span>" +
-      (equip ? '<button class="btn sm" data-act="equip" data-id="' + i.id + '" ' + (locked ? "disabled" : "") + ">" + (i.eq ? "Quitar" : "Equipar") + "</button>" : "") + (e === "curar" ? '<button class="btn sm" data-act="useitem" data-id="' + i.id + '" ' + (locked ? "disabled" : "") + ">Usar</button>" : "") +
-      '<button class="btn sm ghost danger" data-act="drop" data-id="' + i.id + '" ' + (locked ? "disabled" : "") + ">✖</button></div>";
+    const e = i.efecto?.tipo, equip = i.tipo === "arma" || e === "armadura" || e === "escudo" || e === "bonus_ca", isW = e === "arma", cost = upCost(i);
+    let cmp = "";
+    if (isW) { const ws = weaponStats(ch, i), tot = ws.dmg + avg(ws.dado), d = tot - curAvg; cmp = '<br><span class="tiny muted">Ataque ' + sgn(ws.atk) + " · daño medio " + tot.toFixed(1) + (i.eq ? "" : d > 0.05 ? ' <b style="color:var(--good)">▲ +' + d.toFixed(1) + "</b>" : d < -0.05 ? ' <b style="color:var(--bad)">▼ ' + d.toFixed(1) + "</b>" : " (igual)") + "</span>"; }
+    const swap = isW && !i.eq && curW ? "⇄ Usar (cambia " + esc(curW.nombre) + ")" : "Equipar";
+    return '<div><span>' + (i.eq ? "✅ " : "") + esc(i.nombre) + (i.qty > 1 ? " ×" + i.qty : "") + (i.efecto ? ' <span class="muted">(' + esc(describeEffect(i)) + ")</span>" : "") + cmp + (i.desc ? '<br><span class="muted tiny">' + esc(i.desc) + "</span>" : "") + "</span>" +
+      (equip ? '<button class="btn sm" data-act="equip" data-id="' + i.id + '" ' + (locked || !mine ? "disabled" : "") + ">" + (i.eq ? "Quitar" : swap) + "</button>" : "") + (e === "curar" ? '<button class="btn sm" data-act="useitem" data-id="' + i.id + '" ' + (locked || !mine ? "disabled" : "") + ">Usar</button>" : "") +
+      ((isW || e === "armadura" || e === "escudo") ? (cost != null ? '<button class="btn sm" data-act="upgrade" data-id="' + i.id + '" ' + (locked || !mine || c.gold < cost ? "disabled" : "") + ' title="Mejorar con el herrero">🔨 Mejorar · ' + cost + " 💰</button>" : '<span class="tag good">✨ al máximo</span>') : "") +
+      (others.length && !c.online ? '<button class="btn sm ghost" data-act="give" data-id="' + i.id + '" ' + (locked ? "disabled" : "") + ' title="Pasar a ' + esc(others[0].name) + '">🎁</button>' : "") +
+      '<button class="btn sm ghost danger" data-act="drop" data-id="' + i.id + '" ' + (locked || !mine ? "disabled" : "") + ">✖</button></div>";
   }).join("") || '<span class="muted">Mochila vacía.</span>';
+  const asiBox = ch.asi > 0 && mine ? '<div class="card" style="margin:.5rem 0;background:var(--panel2)"><b>⬆️ Mejora de atributos: ' + ch.asi + ' punto(s)</b><div class="row" style="margin-top:.4rem">' + AB_KEYS.map(k => '<button class="btn sm" data-act="asi" data-k="' + k + '" data-id="' + ch.id + '" ' + (ch.ab[k] >= ABIL_CAP ? "disabled" : "") + ">+1 " + k.toUpperCase() + " (" + ch.ab[k] + "→" + (ch.ab[k] + 1) + ")</button>").join("") + '</div><div class="tiny muted">Máximo ' + ABIL_CAP + ". Ganas 2 puntos en los niveles 3, 6 y 9.</div></div>" : "";
   return '<div class="row"><div style="font-size:2.6rem">' + esc(ch.emoji) + '</div><div class="grow"><input type="text" data-f="cname" data-id="' + ch.id + '" value="' + esc(ch.name) + '" style="font-weight:700;font-size:1.1rem"><div class="muted small">' + esc(ch.race) + " " + clsd.n + " · nivel " + ch.level + " · XP " + ch.xp + (ch.level < MAX_LEVEL ? "/" + XP_LEVELS[ch.level] : " (máx.)") + '</div></div></div>' +
     '<div class="row" style="margin:.6rem 0"><span class="tag">PV ' + ch.hp + "/" + ch.hpMax + '</span><span class="tag">CA ' + acOf(ch) + '</span><span class="tag">Competencia +' + profB(ch.level) + '</span><span class="tag">Dados de golpe ' + ch.hdLeft + "/" + ch.hdMax + "d" + clsd.hd + '</span><span class="tag">Ataque ' + sgn(w.atk) + " · " + w.dado + sgn(w.dmg) + "</span></div>" +
-    '<div class="abil">' + AB_KEYS.map(k => "<div><small>" + k.toUpperCase() + "</small><b>" + ch.ab[k] + "</b><span>" + sgn(mod(ch.ab[k])) + "</span></div>").join("") + "</div>" +
+    '<div class="abil">' + AB_KEYS.map(k => "<div><small>" + k.toUpperCase() + "</small><b>" + ch.ab[k] + "</b><span>" + sgn(mod(ch.ab[k])) + "</span></div>").join("") + "</div>" + asiBox +
     '<div class="sec">Habilidades</div><div class="sk">' + Object.keys(SKILLS).map(k => "<div class=\"" + (ch.skills.includes(k) ? "p" : "") + "\">" + (ch.skills.includes(k) ? "● " : "○ ") + SKILL_NAMES[k] + " " + sgn(skillBonus(ch, k)) + "</div>").join("") + "</div>" +
     '<div class="sec">Poderes de clase</div>' + acts.map(a => '<div class="small"><b>' + esc(a.n) + "</b>" + (a.max != null ? " (" + a.left + "/" + a.max + ")" : "") + ' <span class="muted">— ' + esc(a.desc) + "</span></div>").join("") +
-    '<div class="sec">Equipo</div><div class="inv">' + inv + '</div><div class="sec">Historia</div><div class="form"><label class="f full">Aspecto<textarea data-f="appearance" data-id="' + ch.id + '" rows="2">' + esc(ch.appearance) + '</textarea></label><label class="f full">Personalidad<textarea data-f="personality" data-id="' + ch.id + '" rows="2">' + esc(ch.personality) + '</textarea></label><label class="f full">Trasfondo<textarea data-f="backstory" data-id="' + ch.id + '" rows="3">' + esc(ch.backstory) + "</textarea></label></div>" +
+    '<div class="sec">Equipo · 💰 ' + c.gold + '</div><div class="inv">' + inv + '</div><div class="sec">Historia</div><div class="form"><label class="f full">Aspecto<textarea data-f="appearance" data-id="' + ch.id + '" rows="2">' + esc(ch.appearance) + '</textarea></label><label class="f full">Personalidad<textarea data-f="personality" data-id="' + ch.id + '" rows="2">' + esc(ch.personality) + '</textarea></label><label class="f full">Trasfondo<textarea data-f="backstory" data-id="' + ch.id + '" rows="3">' + esc(ch.backstory) + "</textarea></label></div>" +
     '<div class="acts"><button class="btn danger" data-act="delchar" data-id="' + ch.id + '">Retirar del grupo</button><button class="btn pri" data-act="mclose">Cerrar</button></div>';
 }
 function openSheet(id) { const ch = charById(cur, id); if (!ch) return; sheetId = id; modal("<h2>Ficha</h2>" + sheetHTML(ch), true); }
@@ -2359,21 +2466,21 @@ function validateChar(j) {
   return { name: asText(j.nombre, 30), race: asText(j.raza, 30) || "Humano", cls: mapClass(j.clase || ""), emoji: asText(j.emoji, 8), raceBonus: cleanBonus(j.bonus_raza), skills, appearance: asText(j.aspecto, 300), personality: asText(j.personalidad, 300), backstory: asText(j.historia, 700), extra: j.objeto_extra };
 }
 const raceKeyOf = t => Object.keys(RACES).find(k => norm(RACES[k].n) === norm(t));
-function rollAbil(order) { const v = Array.from({ length: 6 }, roll4d6).sort((a, b) => b - a); return Object.fromEntries(order.map((k, i) => [k, v[i]])); }
 function abilHTML() {
-  const t = $("#cr-race") ? $("#cr-race").value : "", rk = raceKeyOf(t), b = rk ? RACES[rk].b : cdraft.raceBonus || {};
-  return '<div class="abil">' + AB_KEYS.map(k => { const base = cdraft.abil[k], tot = Math.min(20, base + (b[k] || 0)); return "<div><small>" + k.toUpperCase() + "</small><b>" + tot + "</b><span>" + sgn(mod(tot)) + (b[k] ? " (+" + b[k] + " raza)" : "") + "</span></div>"; }).join("") + "</div>";
+  const t = $("#cr-race") ? $("#cr-race").value : "", rk = raceKeyOf(t), b = rk ? RACES[rk].b : cdraft.raceBonus || {}, ab = cdraft.abil, left = pbLeft(ab), nr = pbRaised(ab);
+  return '<div class="small" style="margin-bottom:.4rem">Puntos libres: <b style="color:' + (left > 0 ? "var(--good)" : "var(--muted)") + '">' + left + "</b> · Atributos subidos: <b>" + nr + "/" + PB.raised + '</b> <span class="muted">(para subir más, baja otro; mínimo ' + PB.min + " = −2)</span></div>" +
+    '<div class="abil">' + AB_KEYS.map(k => { const tot = Math.min(20, ab[k] + (b[k] || 0)); return "<div><small>" + k.toUpperCase() + "</small><b>" + tot + "</b><span>" + sgn(mod(tot)) + (b[k] ? " (+" + b[k] + " raza)" : "") + '</span><div class="abbtns"><button class="btn sm" data-act="ab-dn" data-k="' + k + '"' + (pbCanDown(ab, k) ? "" : " disabled") + '>−</button><button class="btn sm" data-act="ab-up" data-k="' + k + '"' + (pbCanUp(ab, k) ? "" : " disabled") + ">+</button></div></div>"; }).join("") + "</div>";
 }
 function refreshAbil() { const el = $("#cr-abil"); if (el) el.innerHTML = abilHTML(); }
 function openCharModal() {
-  cdraft = { cls: "guerrero", abil: standardArray(CLASSES.guerrero.order), raceBonus: {}, skills: [], extra: null, method: "array" };
+  cdraft = { cls: "guerrero", abil: standardArray(CLASSES.guerrero.order), raceBonus: {}, skills: [], extra: null };
   const others = [...campaigns.values()].flatMap(cc => cc.id === cur.id ? [] : cc.party.filter(p => !p.dead).map(p => ({ cc, p })));
   modal('<h2>Nuevo personaje</h2><div class="card" style="margin-bottom:.8rem;background:var(--panel2)"><label class="f">✨ Descríbelo con tus palabras (opcional) y deja que la IA lo cree<textarea id="cr-desc" rows="2" placeholder="Ej: una gnoma alquimista algo despistada que busca a su hermano… o déjalo vacío para una sorpresa"></textarea></label><div class="row" style="margin-top:.5rem"><button class="btn pri sm" data-act="cr-ai">✨ Generar con IA</button><button class="btn sm" data-act="cr-rand">🎲 Aleatorio (sin IA)</button>' +
     (others.length ? '<select id="cr-reuse" style="width:auto"><option value="">♻️ Traer de otra campaña…</option>' + others.map((o, i) => '<option value="' + i + '">' + esc(o.p.emoji + " " + o.p.name + " (nv " + o.p.level + ", " + o.cc.name + ")") + "</option>").join("") + "</select>" : "") + '</div></div>' +
     '<div class="form"><label class="f">Nombre<input type="text" id="cr-name" maxlength="30"></label><label class="f">Emoji<input type="text" id="cr-emoji" maxlength="4" value="' + CLASSES.guerrero.emoji + '"></label>' +
     '<label class="f">Raza o especie<input type="text" id="cr-race" list="races" value="Humano"><datalist id="races">' + Object.values(RACES).map(r => '<option value="' + r.n + '">').join("") + "</datalist></label>" +
     '<label class="f">Clase<select id="cr-cls">' + Object.entries(CLASSES).map(([k, v]) => '<option value="' + k + '">' + v.emoji + " " + v.n + "</option>").join("") + '</select></label><div class="full muted small" id="cr-cdesc">' + esc(CLASSES.guerrero.desc) + '</div>' +
-    '<div class="full"><div class="row" style="justify-content:space-between;margin-bottom:.3rem"><span class="muted small">Atributos</span><span><button class="btn sm" data-act="cr-std">Valores estándar</button> <button class="btn sm" data-act="cr-roll">🎲 Tirar 4d6</button></span></div><div id="cr-abil">' + abilHTML() + '</div></div>' +
+    '<div class="full"><div class="row" style="justify-content:space-between;margin-bottom:.3rem"><span class="muted small">Atributos</span><span><button class="btn sm" data-act="cr-std">Recomendado</button> <button class="btn sm" data-act="cr-roll">🎲 Al azar</button> <button class="btn sm" data-act="cr-reset">Reiniciar</button></span></div><div id="cr-abil">' + abilHTML() + '</div></div>' +
     '<label class="f full">Personalidad<textarea id="cr-pers" rows="2"></textarea></label><label class="f full">Aspecto<textarea id="cr-app" rows="2"></textarea></label><label class="f full">Historia<textarea id="cr-back" rows="3"></textarea></label></div>' +
     '<div class="acts"><button class="btn" data-act="mclose">Cancelar</button><button class="btn pri" data-act="cr-ok">Crear personaje</button></div>', true);
 }
@@ -2381,7 +2488,7 @@ function fillChar(r) {
   $("#cr-name").value = r.name; $("#cr-race").value = r.race; $("#cr-cls").value = r.cls; $("#cr-emoji").value = r.emoji || CLASSES[r.cls].emoji;
   $("#cr-pers").value = r.personality || ""; $("#cr-app").value = r.appearance || ""; $("#cr-back").value = r.backstory || "";
   cdraft.cls = r.cls; cdraft.raceBonus = r.raceBonus || {}; cdraft.skills = r.skills || []; cdraft.extra = r.extra || null;
-  cdraft.abil = cdraft.method === "roll" ? rollAbil(CLASSES[r.cls].order) : standardArray(CLASSES[r.cls].order);
+  cdraft.abil = standardArray(CLASSES[r.cls].order);
   $("#cr-cdesc").textContent = CLASSES[r.cls].desc; refreshAbil();
 }
 async function createCharFromForm() {
@@ -2435,7 +2542,7 @@ function beginCombat() {
 
 const FX = { k: null, p: [], raf: 0, cv: null, g: null, flash: 0, next: 0 };
 function fxKind() {
-  if (!cur || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+  if (!cur || cfg.lowFx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
   if (cur.settings.clima !== false && !(cur.combat && cur.combat.indoor)) { const w = cur.combat ? cur.combat.wx : cur.weather; if (w && w !== "despejado") return w; }
   return cfg.kawaii ? "petalos" : null;
 }
@@ -2559,6 +2666,9 @@ function globalSettings() {
     '<label class="f full" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" data-cfg="autoRoll" ' + (cfg.autoRoll ? "checked" : "") + ' style="width:auto"> Tirar automáticamente los dados que pide el narrador</label>' +
     '<label class="f full" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" data-cfg="music" ' + (cfg.music ? "checked" : "") + ' style="width:auto"> 🎵 Música y sonido ambiente (lluvia, viento, truenos…)</label>' +
     '<label class="f">Fondo<select data-cfg="bg"><option value="dungeon"' + (cfg.bg !== "plain" ? " selected" : "") + '>🕯️ Mazmorra con velas y rocas</option><option value="plain"' + (cfg.bg === "plain" ? " selected" : "") + '>Liso</option></select></label>' +
+    '<div class="full sec">⚡ Rendimiento</div>' +
+    '<label class="f full" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" data-cfg="lite" ' + (liteOn() ? "checked" : "") + ' style="width:auto"> <b>Modo bajos recursos</b> (activa todo lo de abajo)</label>' +
+    [["lowFx", "Sin efectos de clima (lluvia, nieve, pétalos…)"], ["lowAnim", "Sin animaciones ni transiciones"], ["lowBlur", "Sin sombras, brillos ni desenfoques"], ["lowDeco", "Fondo liso (sin mazmorra decorativa)"], ["lowAudio", "Sin música ni ambiente (los efectos de dados y golpes siguen)"], ["lowFast", "Combate rápido (sin pausas ni animar cada casilla)"]].map(([k, t]) => '<label class="f full" style="flex-direction:row;align-items:center;gap:.5rem;padding-left:1.2rem"><input type="checkbox" data-cfg="' + k + '" ' + (cfg[k] ? "checked" : "") + ' style="width:auto"> ' + t + "</label>").join("") +
     '<label class="f full">Volumen de la música y el ambiente<input type="range" data-cfg="vol" min="0" max="1" step="0.05" value="' + clamp(cfg.vol, 0, 1) + '"></label>' +
     '<label class="f full" style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" data-cfg="kawaii" ' + (cfg.kawaii ? "checked" : "") + ' style="width:auto"> 🌸 Modo kawaii (colores pastel, música dulce y narración tierna)</label>' +
     '<div class="full sec">IA (opcional, mejora la calidad)</div><label class="f full">Clave de Google Gemini (gratuita en aistudio.google.com)<input type="password" data-cfg="gemini" value="' + esc(cfg.gemini) + '" placeholder="AIza…" autocomplete="off"></label>' +
@@ -3022,8 +3132,26 @@ const ACTS = {
   cskip: () => cmbSkip(),
   ctake: () => cmbTakeControl(),
   "cr-ai": () => aiCharacter(), "cr-rand": () => randomCharacter(),
-  "cr-std": () => { cdraft.method = "array"; cdraft.abil = standardArray(CLASSES[$("#cr-cls").value].order); refreshAbil(); },
-  "cr-roll": () => { cdraft.method = "roll"; cdraft.abil = rollAbil(CLASSES[$("#cr-cls").value].order); refreshAbil(); sfx("roll"); },
+  "cr-std": () => { cdraft.abil = standardArray(CLASSES[$("#cr-cls").value].order); refreshAbil(); },
+  "cr-roll": () => { cdraft.abil = randomAbil(CLASSES[$("#cr-cls").value].order); refreshAbil(); sfx("roll"); },
+  "cr-reset": () => { AB_KEYS.forEach(k => { cdraft.abil[k] = PB.base; }); refreshAbil(); },
+  "ab-up": el => { const k = el.dataset.k; if (pbCanUp(cdraft.abil, k)) { cdraft.abil[k]++; refreshAbil(); } },
+  "ab-dn": el => { const k = el.dataset.k; if (pbCanDown(cdraft.abil, k)) { cdraft.abil[k]--; refreshAbil(); } },
+  asi: el => { const ch = charById(cur, el.dataset.id); if (ch && isMine(cur, ch) && spendAbil(ch, el.dataset.k)) { addLog(cur, "sys", "⬆️ " + ch.name + " mejora " + ABIL[el.dataset.k] + " a " + ch.ab[el.dataset.k] + "."); sfx("good"); save(); openSheet(ch.id); renderAll(); } },
+  upgrade: el => {
+    const ch = charById(cur, sheetId), it = ch && ch.inv.find(i => i.id === el.dataset.id), cost = it && upCost(it);
+    if (!ch || !it || cost == null || cur.combat || !isMine(cur, ch)) return;
+    if (cur.gold < cost) return toast("Te faltan " + (cost - cur.gold) + " de oro.");
+    cur.gold -= cost; const e = it.efecto;
+    if (e.tipo === "arma") e.bonus = (e.bonus || 0) + 1; else e.mejora = (e.mejora || 0) + 1;
+    addLog(cur, "sys", "🔨 " + ch.name + " mejora «" + it.nombre + "» (" + describeEffect(it) + ") por " + cost + " de oro."); sfx("clash"); save(); openSheet(ch.id); renderAll();
+  },
+  give: el => {
+    const ch = charById(cur, sheetId), it = ch && ch.inv.find(i => i.id === el.dataset.id), others = field(cur).filter(p => p.id !== sheetId);
+    if (!ch || !it || !others.length || cur.combat) return;
+    const to = others[0]; it.eq = false; ch.inv = ch.inv.filter(i => i !== it); addItem(to, it);
+    addLog(cur, "sys", "🎁 " + ch.name + " le da «" + it.nombre + "» a " + to.name + "."); save(); openSheet(ch.id); renderAll();
+  },
   "cr-ok": () => createCharFromForm(),
   "cs-ok": () => { const c = cur; c.settings = readSettings(c.settings); c.name = $("#s-name").value.trim() || c.name; const wxs = $("#s-wx"); if (wxs) setWeather(c, wxs.value); closeModal(); save(); renderAll(); toast("Ajustes guardados."); },
   equip: el => { const ch = charById(cur, sheetId); if (ch) { equipToggle(ch, el.dataset.id); save(); openSheet(sheetId); renderAll(); } },
@@ -3050,13 +3178,15 @@ document.addEventListener("change", e => {
   const t = e.target;
   if (t.dataset && t.dataset.pname) { me().name = t.value.trim().slice(0, 24); saveCfg(); if (cur && cur.online) { cur.online.me.name = me().name; const m = cur.members.find(x => x.id === me().id); if (m) { m.name = me().name; save(); } } return; }
   if (t.id === "who") { cur.activeId = t.value; save(); renderAll(); return; }
-  if (t.id === "cr-cls" && cdraft) { cdraft.cls = t.value; cdraft.abil = cdraft.method === "roll" ? rollAbil(CLASSES[t.value].order) : standardArray(CLASSES[t.value].order); $("#cr-emoji").value = CLASSES[t.value].emoji; $("#cr-cdesc").textContent = CLASSES[t.value].desc; refreshAbil(); return; }
+  if (t.id === "cr-cls" && cdraft) { cdraft.cls = t.value; cdraft.abil = standardArray(CLASSES[t.value].order); $("#cr-emoji").value = CLASSES[t.value].emoji; $("#cr-cdesc").textContent = CLASSES[t.value].desc; refreshAbil(); return; }
   if (t.id === "cr-race" && cdraft) { cdraft.raceBonus = {}; refreshAbil(); return; }
   if (t.id === "cr-reuse") { if (t.value !== "") reuseCharacter(+t.value); return; }
   if (t.dataset.cfg) {
     const k = t.dataset.cfg; cfg[k] = t.type === "checkbox" ? t.checked : (k === "size" || k === "vol") ? +t.value : t.value; saveCfg();
     if (k === "theme" && cur) { cur.theme = t.value; save(); }
-    applyTheme(); if (["autoRoll", "theme", "size", "music", "vol", "kawaii"].includes(k)) renderAll(); return;
+    if (k === "lite") { LITE_KEYS.forEach(x => { cfg[x] = t.checked; }); saveCfg(); applyTheme(); renderAll(); globalSettings(); return; }
+    applyTheme(); if (LITE_KEYS.includes(k)) { renderAll(); globalSettings(); return; }
+    if (["autoRoll", "theme", "size", "music", "vol", "kawaii", "bg"].includes(k)) renderAll(); return;
   }
   if (t.dataset.f && cur) {
     const f = t.dataset.f;
