@@ -313,6 +313,65 @@ input[type=text],input[type=number],input[type=password],select,textarea{border-
 :root[data-noblur=on] *,:root[data-noblur=on] *::before,:root[data-noblur=on] *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;box-shadow:none!important;text-shadow:none!important}
 :root[data-noblur=on] .card,:root[data-noblur=on] .dm,:root[data-noblur=on] .top,:root[data-noblur=on] .feat div{background-color:var(--panel)!important}
 :root[data-bg=plain] #dg{display:none!important}
+
+/* ================= Pantalla completa: todo cabe sin bajar y subir ================= */
+:root[data-incamp=on],:root[data-incamp=on] body{height:100vh;height:100dvh;overflow:hidden}
+:root[data-incamp=on] #app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+:root[data-incamp=on] .top{position:relative;flex:none;padding:.45rem .8rem}
+:root[data-incamp=on] main#view{flex:1;min-height:0;display:flex;flex-direction:column;padding:.6rem .8rem .5rem;max-width:1500px;width:100%}
+:root[data-incamp=on] .camp{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:.8rem;align-items:stretch}
+:root[data-incamp=on] .stage{min-height:0;min-width:0;display:flex;flex-direction:column}
+:root[data-incamp=on] .side{min-height:0;overflow-y:auto;padding-right:.2rem}
+:root[data-incamp=on] .tabs{flex:none;margin-bottom:.5rem}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column;min-width:0}
+.pane.scrollpane{overflow-y:auto;padding-right:.2rem}
+.pane.playpane>*{flex:none}
+.pane.playpane>.log{flex:1 1 auto;min-height:0;max-height:none}
+.pane.playpane>.intro{flex:1 1 auto;overflow-y:auto}
+.pane.playpane>.composer{margin-top:.5rem}
+.pane.playpane>.cwrap{flex:1 1 auto;min-height:0}
+.sidecol{display:flex;flex-direction:column;gap:.8rem}
+/* combate: tablero a un lado, acciones y registro al otro */
+.cwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,1fr);gap:.8rem;min-height:0}
+.cboard,.cside{min-height:0;min-width:0;display:flex;flex-direction:column}
+.cside{overflow-y:auto}
+.cside .clog{max-height:none;flex:1;min-height:90px}
+.cboard .boardwrap{flex:1;min-height:0;align-items:flex-start}
+.board{width:min(100%,calc(var(--w)*56px),calc((100dvh - 190px)*var(--w)/var(--h)))}
+/* móvil: navegación inferior */
+.bnav{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:.2rem;margin:.45rem -.3rem -.1rem;padding:.3rem .2rem calc(.3rem + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:color-mix(in srgb,var(--panel) 92%,transparent);border-radius:16px 16px 0 0}
+.bnav button{background:none;border:0;border-radius:12px;padding:.25rem 0;color:var(--muted);display:flex;flex-direction:column;align-items:center;line-height:1.1;transition:background .15s,color .15s}
+.bnav button span{font-size:1.35rem;position:relative}.bnav button small{font-size:.66rem;font-weight:600}
+.bnav button.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.bnav .dot{position:absolute;top:-2px;right:-6px;width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px var(--panel)}
+@media(max-width:959px){
+  :root[data-incamp=on] .camp,:root[data-incamp=on] .camp.narrow{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0}
+  :root[data-incamp=on] main#view{padding:.4rem .5rem .3rem}
+  .cwrap{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:.4rem;overflow-y:auto}
+  .cside{overflow:visible}
+  .cboard .boardwrap{flex:none}
+  .board{width:min(100%,calc(var(--w)*56px),calc((100dvh - 330px)*var(--w)/var(--h)))}
+  .cside .clog{max-height:130px}
+  .dm{font-size:1rem;line-height:1.55}
+  .composer{margin-top:.4rem}
+}
+@media(max-height:560px) and (min-width:960px){.dm{font-size:.98rem}}
+
+@media(max-width:600px){
+  :root[data-incamp=on] .top{flex-wrap:nowrap;gap:.35rem;padding:.35rem .5rem}
+  :root[data-incamp=on] .top .bt{display:none}
+  :root[data-incamp=on] .top .title{display:block;font-size:.85rem}
+  :root[data-incamp=on] .top .btn.icon{width:2.1rem;height:2.1rem;font-size:.95rem}
+}
+@media(max-height:520px){
+  :root[data-incamp=on] .top{padding:.2rem .5rem}
+  :root[data-incamp=on] .top .btn.icon{width:1.9rem;height:1.9rem}
+  .bnav button small{display:none}.bnav button span{font-size:1.15rem}.bnav{margin-top:.2rem;padding-top:.15rem;padding-bottom:calc(.15rem + env(safe-area-inset-bottom))}
+  .composer textarea{min-height:36px}
+  .chips{margin-top:.3rem;gap:.3rem}.chip{padding:.25rem .6rem;font-size:.8rem}
+  .pane.playpane>.log{min-height:90px}
+  .dm{padding:.5rem .7rem}
+}
 </style>
 </head>
 <body>
@@ -1346,11 +1405,50 @@ function validateBible(j) {
 }
 
 /* ---------- Memoria por capas ---------- */
+/* ---------- Coherencia: qué puede y qué no puede hacer cada personaje ---------- */
+const MAGIC_CLASS = { mago: "arcana", clerigo: "divina", paladin: "divina", bardo: "bárdica" };
+const MINOR_FIRE_RACES = ["tiefling", "draconido"];
+const gearHas = (ch, re) => (ch.inv || []).some(i => re.test(i.nombre + " " + (i.desc || "")));
+const hasMinorFire = ch => ch.cls === "mago" || MINOR_FIRE_RACES.includes(typeof raceKeyOf === "function" ? raceKeyOf(ch.race) : "") || gearHas(ch, /fuego|llama|ígne|igne|pirom|encendedor m[aá]gic|varita de fuego/i);
+function capsLine(p) {
+  const kind = MAGIC_CLASS[p.cls], acts = (CLASSES[p.cls].acts || []).map(a => a.n).join(", ");
+  const magic = kind ? "magia " + kind + (p.cls === "mago" ? " (además de sus poderes, trucos menores: luz, chispa para encender una llama pequeña, mano mágica, remendar)" : " (solo lo de su lista; efectos menores acordes a su clase)") : "SIN magia";
+  const innate = MINOR_FIRE_RACES.includes(typeof raceKeyOf === "function" ? raceKeyOf(p.race) : "") ? "; rasgo racial: puede producir una llama pequeña" : "";
+  return "Poderes: " + (acts || "ninguno") + ". " + magic + innate + ".";
+}
+// Acciones sobrenaturales que el personaje NO puede hacer a menos que tenga el poder o un objeto que lo dé
+const SUPER = [
+  { what: "telequinesis o levitación", re: /telequin|telekin|levit|mover (cosas |objetos )?con (la )?mente|con el poder de mi mente/i, ok: ch => gearHas(ch, /telequin|levit/i) },
+  { what: "volar", re: /\b(volar|vuelo|voy volando|alzo el vuelo|echo a volar|despego|aleteo|planeo|flotar)\b/i, ok: ch => gearHas(ch, /alas|vuel|escoba|alfombra|pluma|levit|aladas|planeador|globo/i) },
+  { what: "teletransporte", re: /teletransport|teleport|me transporto|paso dimensional|abro un portal/i, ok: ch => gearHas(ch, /teletransp|portal|pergamino/i) },
+  { what: "volverse invisible", re: /invisib/i, ok: ch => gearHas(ch, /invisib|capa de|anillo/i) },
+  { what: "resucitar a alguien", re: /resucit|devuelvo la vida|revivo a (un )?muert/i, ok: ch => gearHas(ch, /resurrec|resucit|f[eé]nix/i) },
+  { what: "controlar o leer mentes", re: /hipnotiz|controlo (su|la|sus) mente|dominar (su |la )?mente|leo (su |la )?mente|telepat/i, ok: ch => gearHas(ch, /mente|telepat|hipnos/i) },
+  { what: "transformarse", re: /me transformo|cambio de forma|me convierto en (un |una )?[a-zñ]+|adopto la forma/i, ok: ch => gearHas(ch, /transform|forma|metamorf/i) },
+  { what: "lanzar fuego mágico (bola de fuego, rayo…)", re: /bola de fuego|rayo de fuego|lanzo (un )?(rayo|relámpago)|proyectil m[aá]gico/i, ok: ch => ch.cls === "mago" || gearHas(ch, /fuego|rayo|varita|bast[oó]n m[aá]gic|cetro/i) },
+  { what: "lanzar conjuros", re: /\b(lanzo|conjuro|invoco|hechizo|encantamiento|ensalmo)\b.{0,25}\b(conjuro|hechizo|magia|m[aá]gic|encantamiento)\b|\bhago magia\b|\busar (la )?magia\b/i, ok: ch => !!MAGIC_CLASS[ch.cls] || gearHas(ch, /varita|bast[oó]n m[aá]gic|pergamino|cetro|grimorio/i) }
+];
+const FIRE_RE = /(?:creo|hago|genero|produzco|invoco|enciendo|prendo|hago brotar|saco|crear|crea|hacer|encender|prender|prendo|provoco)\s+(?:un |una |el |la |algo de |unas? )?(?:fuego|llama|llamarada|fogata|hoguera|chispa|lumbre|incendio)|\b(prendo|enciendo) (?:fuego|la|el|una|un)\b/i;
+function actionHints(c, ch, text) {
+  const out = { block: false, why: "", lines: [] };
+  if (!ch || !text) return out;
+  const hit = SUPER.find(s => s.re.test(text));
+  if (hit && !hit.ok(ch)) {
+    out.block = true; out.why = ch.name + " no tiene la capacidad de hacer eso (" + hit.what + ").";
+    out.lines.push("REGLA DE POSIBILIDAD (OBLIGATORIA): el jugador intenta " + hit.what + ", pero " + ch.name + " NO tiene esa capacidad (ni poder de clase, ni rasgo de su raza, ni objeto que lo permita). NO ocurre: narra con naturalidad que no lo consigue o que es imposible para él/ella (no se logra nada, sin tirada, el mundo no se pliega a la idea) y ofrece en \"opciones\" alternativas realistas con lo que sí tiene. Pon \"imposible\" con el motivo, y pide_tirada, combate y recompensas en null.");
+  } else if (FIRE_RE.test(text)) {
+    const wx = c.weather === "lluvia" || c.weather === "tormenta" || c.weather === "nieve" ? " (hay mal tiempo: CD +3)" : c.weather === "viento" ? " (viento fuerte: CD +2)" : "";
+    if (hasMinorFire(ch)) out.lines.push("POSIBILIDAD: " + ch.name + " SÍ puede generar una llama pequeña con su magia o rasgo. NO es un disparate: exige UNA tirada (Arcanos o Carisma, CD 8 para una chispa o llama pequeña, CD 12-14 si pretende un fuego grande o rápido)" + wx + ". Si la tirada sale bien, el fuego se crea de verdad; si sale mal, la chispa no prende. Nunca más que fuego pequeño, no un incendio ni una bola de fuego.");
+    else if (gearHas(ch, /yesca|pedernal|antorcha|eslab|yesquero|cerill|mechero|linterna/i)) out.lines.push("POSIBILIDAD: " + ch.name + " lleva medios para hacer fuego (yesca, pedernal o antorchas). Es posible: tirada de Supervivencia CD 10 con material seco, CD 13 si es difícil" + wx + ".");
+    else out.lines.push("POSIBILIDAD: " + ch.name + " no tiene magia ni yesca. Con materiales secos y tiempo se puede intentar a la manera primitiva: tirada de Supervivencia CD 16" + wx + " (casi imposible bajo lluvia o niebla). No hay llama mágica.");
+  }
+  return out;
+}
 function partyBlock(c) {
   const rows = field(c).map(p => {
     const st = p.dead ? "MUERTO" : p.downed ? "inconsciente" : "PV " + p.hp + "/" + p.hpMax;
     const inv = p.inv.filter(i => i.tipo !== "armadura" || i.eq).slice(0, 8).map(i => i.nombre + (i.qty > 1 ? " x" + i.qty : "")).join(", ");
-    return "- " + p.name + " (" + p.race + " " + CLASSES[p.cls].n + " nv" + p.level + ", " + st + ", CA " + acOf(p) + (p.conds.length ? ", " + p.conds.join("/") : "") + "). " + (p.personality ? "Carácter: " + trunc(p.personality, 90) + ". " : "") + "Lleva: " + inv;
+    return "- " + p.name + " (" + p.race + " " + CLASSES[p.cls].n + " nv" + p.level + ", " + st + ", CA " + acOf(p) + (p.conds.length ? ", " + p.conds.join("/") : "") + "). " + (p.personality ? "Carácter: " + trunc(p.personality, 90) + ". " : "") + capsLine(p) + " Lleva: " + inv;
   });
   const camp = c.party.filter(p => p.camp && !p.dead);
   const campTxt = camp.length ? "\nEN EL CAMPAMENTO (NO están en la escena; no actúan, no hablan ni aparecen salvo que el grupo vuelva con ellos): " + camp.map(p => p.name).join(", ") + "." : "";
@@ -1380,14 +1478,15 @@ function rulesBlock(c) {
     "- Mantén la coherencia con el mundo, el resumen y los hechos. Los PNJ recuerdan lo que ocurrió.\n" +
     "- habilidad de la tirada: una de [" + SKILL_LIST + "] o \"Salvación de destreza\" (etc.). cd: 8 trivial, 11 fácil, 14 media, 17 difícil, 20 muy difícil.\n" +
     "- \"opciones\": 3 acciones sugeridas cortas (los jugadores pueden hacer otra cosa). \"hechos\": 0-3 hechos permanentes, concretos y nuevos (muertes, promesas, descubrimientos, objetos clave).\n" +
-    "- Recompensas solo cuando tengan sentido y sean modestas (oro y objetos, nada de PV)." +
+    "- Recompensas solo cuando tengan sentido y sean modestas (oro y objetos, nada de PV).\n" +
+    "- COHERENCIA DE CAPACIDADES: cada personaje solo puede hacer lo que su ficha respalda (sus poderes, su clase, su raza, su equipo) más lo que cualquier persona corriente puede intentar (trepar, forzar, mentir, correr, encender fuego con yesca…). Si un jugador intenta algo sobrenatural o fuera de su alcance que su personaje NO puede (telequinesis, volar, teletransportarse, conjuros que no tiene, fuerza imposible…), NO lo permitas ni lo conviertas en éxito por una tirada: narra que no ocurre o que no sabe cómo, sin tirada, y propón alternativas con \"imposible\":\"motivo\". Si SÍ tiene capacidad plausible (p. ej. un mago o un tiefling creando una llama pequeña, o cualquiera con yesca), no lo trates como disparate: pide UNA tirada acorde (CD baja si es sencillo) y respeta el resultado. Los efectos deben ser proporcionales al nivel y al poder del personaje." +
     (s.clima !== false ? "\n- El CLIMA actual es «" + WEATHER[c.weather || "despejado"].n + "»: refléjalo de forma natural en la escena (sonidos, luz, suelo, ropa). Solo si la historia lo justifica, cámbialo con \"clima\" (despejado, soleado, calor, lluvia, tormenta, niebla, nieve, viento); si no cambia, déjalo en null." : "") +
     (cfg.kawaii ? "\n- Estilo kawaii: tono tierno, alegre y adorable (onomatopeyas suaves y algún emoji ocasional), sin perder la coherencia ni el peligro real de la aventura." : "") +
     (s.notes ? "\n- Instrucciones del jugador para la campaña: " + s.notes : "");
 }
-const TURN_SHAPE = 'Responde SOLO con JSON: {"narracion":"...","pide_tirada":null,"combate":null,"opciones":["","",""],"lugar":"nombre del lugar actual","hechos":[],"recompensas":null,"dano":null,"misiones":[],"pnj":[],"clima":null}\n' +
+const TURN_SHAPE = 'Responde SOLO con JSON: {"narracion":"...","pide_tirada":null,"combate":null,"opciones":["","",""],"lugar":"nombre del lugar actual","hechos":[],"recompensas":null,"dano":null,"misiones":[],"pnj":[],"clima":null,"imposible":null}\n' +
   'pide_tirada = {"jugador":"nombre","habilidad":"Sigilo","cd":13,"motivo":"frase corta"}. combate = {"intro":"frase","terreno":"tipo de escenario (bosque, cueva, ciudad, taberna, barco, cementerio, tejado, jardín, desierto, nieve…)","forma":"abierto|pasillos|habitaciones|rio|arena|puente|pilares|lago|cruce|islas|barco","enemigos":[{"nombre":"","cantidad":2,"emoji":"","tag":"esbirro|normal|jefe","nivel":1,"pv":8,"ca":10,"atq":2,"dado":"1d4","rango":1}]}. ' +
-  'recompensas = {"oro":0,"objetos":[{"nombre":"","desc":"","tipo":"objeto|arma|consumible","efecto":null}]}. dano = {"jugador":"nombre","dado":"1d6","motivo":"trampa"} (solo daño ambiental leve). misiones = [{"titulo":"","estado":"activa|completada|fallida"}]. pnj = [{"nombre":"","desc":"","actitud":""}].';
+  'recompensas = {"oro":0,"objetos":[{"nombre":"","desc":"","tipo":"objeto|arma|consumible","efecto":null}]}. dano = {"jugador":"nombre","dado":"1d6","motivo":"trampa"} (solo daño ambiental leve). misiones = [{"titulo":"","estado":"activa|completada|fallida"}]. pnj = [{"nombre":"","desc":"","actitud":""}]. imposible = null, o una frase corta si el jugador intentó algo que su personaje NO puede hacer (entonces la narración lo deja como imposible y pide_tirada/combate/recompensas van en null).';
 
 function buildTurnPrompt(c, ev) {
   const query = (ev.text || "") + " " + c.location + " " + (c.log.filter(l => l.k === "dm").slice(-1)[0]?.text || "");
@@ -1401,6 +1500,7 @@ function buildTurnPrompt(c, ev) {
 function validateTurn(j) {
   need(j && isText(j.narracion), "La IA no escribió narración.");
   const out = { narracion: asText(j.narracion, 1800), opciones: [], hechos: [], misiones: [], pnj: [], lugar: asText(j.lugar, 60) };
+  out.imposible = isText(j.imposible) ? asText(j.imposible, 140) : null;
   out.opciones = (Array.isArray(j.opciones) ? j.opciones : []).filter(isText).map(o => asText(o, 90)).slice(0, 4);
   out.hechos = (Array.isArray(j.hechos) ? j.hechos : []).filter(isText).map(h => asText(h, 180)).slice(0, 3);
   out.misiones = (Array.isArray(j.misiones) ? j.misiones : []).filter(m => m && isText(m.titulo)).map(m => ({ titulo: asText(m.titulo, 80), estado: ["completada", "fallida"].includes(m.estado) ? m.estado : "activa" })).slice(0, 3);
@@ -1537,7 +1637,10 @@ async function dmTurn(ev, retry) {
   try {
     const t = await askAI(buildTurnPrompt(c, ev), validateTurn, { onWait: s => { waitText = "Servicios gratuitos ocupados, reintentando en " + s + " s…"; renderBusy(); } });
     if (cur !== c) return;
+    if (ev.noRoll && !t.imposible) t.imposible = ev.noRollWhy || "Su personaje no puede hacer eso.";
+    if (t.imposible) { t.tirada = null; t.combate = null; t.recompensas = null; t.dano = null; }
     applyTurn(c, t, ev.who ? charById(c, ev.who) : null);
+    if (t.imposible) addLog(c, "sys", "🚫 No se puede: " + t.imposible);
     if (!t.clima) driftWeather(c);
     lastEvent = null; c.started = true;
     if (c.pendingCombat) { const cb = c.pendingCombat; c.pendingCombat = null; sfx("bad"); startCombat(cb); }
@@ -1605,7 +1708,8 @@ function submitAction(text) {
   if (ch.camp) return toast(ch.name + " está en el campamento. Pulsa «Volver al grupo» para unirte a la escena.");
   if (c.online && c.pending && c.pending.who !== ch.id) return toast("Hay una tirada pendiente de otro jugador.");
   addLog(c, "pl", text, { who: ch.name });
-  dmTurn({ kind: "action", who: ch.id, text, rotate: true, prompt: ch.name + " (jugador activo) hace o dice: «" + text + "». Narra la reacción del mundo; si el resultado es incierto, pide una tirada." });
+  const hint = actionHints(c, ch, text);
+  dmTurn({ kind: "action", who: ch.id, text, rotate: true, noRoll: hint.block, noRollWhy: hint.why, prompt: ch.name + " (jugador activo) hace o dice: «" + text + "». Narra la reacción del mundo; si el resultado es incierto, pide una tirada." + (hint.lines.length ? "\n" + hint.lines.join("\n") : "") });
 }
 function startAdventure() {
   const c = cur;
@@ -2227,7 +2331,7 @@ function loadingOverlay(msg) {
 
 /* ---------- Cabecera y vistas ---------- */
 function headerHTML() {
-  return '<button class="brand" data-act="home" aria-label="Inicio">🎲 ORÁCULO</button><div class="title">' + (cur ? esc(cur.name) + " · sesión " + cur.session : "Tu Dungeon Master con IA") + "</div>" + syncChip() +
+  return '<button class="brand" data-act="home" aria-label="Inicio">🎲 <span class="bt">ORÁCULO</span></button><div class="title">' + (cur ? esc(cur.name) + " · sesión " + cur.session : "Tu Dungeon Master con IA") + "</div>" + syncChip() +
     '<button class="btn icon ghost" data-act="music" title="Música y ambiente">' + (cfg.music ? "🎵" : "🔈") + "</button>" +
     '<button class="btn icon ghost' + (cfg.kawaii ? " on" : "") + '" data-act="kawaii" title="Modo kawaii">🌸</button>' +
     '<button class="btn icon ghost" data-act="mute" title="Efectos de sonido">' + (cfg.mute ? "🔇" : "🔊") + "</button>" +
@@ -2241,6 +2345,7 @@ function captureUi() {
 let draftText = "";
 function renderAll() {
   applyTheme();
+  document.documentElement.dataset.incamp = cur ? "on" : "off";
   const ui = captureUi();
   if (ui.draft !== null) draftText = ui.draft;
   $("#top").innerHTML = headerHTML();
@@ -2266,11 +2371,22 @@ function homeHTML() {
     '<p class="muted small" style="text-align:center">Compatible con las reglas de 5e (versión simplificada). Todo se guarda en tu navegador; exporta tus campañas para tener copia.</p>';
 }
 
+const narrow = () => window.matchMedia("(max-width:959px)").matches;
+function effTab() {                                   // en pantallas grandes el grupo y los dados ya están a la vista
+  if (!narrow() && (tab === "party" || tab === "dice")) return "play";
+  return tab;
+}
 function campHTML() {
-  const c = cur;
+  const c = cur, t = effTab(), nar = narrow();
+  const body = t === "play" ? playHTML() : t === "map" ? mapHTML() : t === "journal" ? journalHTML() : t === "party" ? '<div class="sidecol">' + partyHTML() + restHTML() + "</div>" : '<div class="sidecol">' + diceHTML() + "</div>";
+  const need = c.party.some(p => p.asi > 0 && isMine(c, p)) ? '<i class="dot"></i>' : "";
+  if (nar) {
+    const nav = [["play", "📖", "Aventura"], ["party", "👥", "Grupo"], ["map", "🗺️", "Mapa"], ["journal", "📓", "Diario"], ["dice", "🎲", "Dados"]];
+    return '<div class="camp narrow"><section class="stage"><div class="pane ' + (t === "play" ? "playpane" : "scrollpane") + '">' + body + '</div></section><nav class="bnav">' +
+      nav.map(n => '<button class="' + (t === n[0] ? "on" : "") + '" data-act="tab" data-id="' + n[0] + '"><span>' + n[1] + (n[0] === "party" ? need : "") + "</span><small>" + n[2] + "</small></button>").join("") + "</nav></div>";
+  }
   const tabs = [["play", "📖 Aventura"], ["map", "🗺️ Mapa"], ["journal", "📓 Diario"]];
-  return '<div class="camp"><section class="stage"><div class="tabs">' + tabs.map(t => '<button class="tab ' + (tab === t[0] ? "on" : "") + '" data-act="tab" data-id="' + t[0] + '">' + t[1] + "</button>").join("") + "</div>" +
-    (tab === "play" ? playHTML() : tab === "map" ? mapHTML() : journalHTML()) + '</section><aside class="side">' + partyHTML() + restHTML() + diceHTML() + "</aside></div>";
+  return '<div class="camp"><section class="stage"><div class="tabs">' + tabs.map(x => '<button class="tab ' + (t === x[0] ? "on" : "") + '" data-act="tab" data-id="' + x[0] + '">' + x[1] + "</button>").join("") + '</div><div class="pane ' + (t === "play" ? "playpane" : "scrollpane") + '">' + body + '</div></section><aside class="side">' + partyHTML() + restHTML() + diceHTML() + "</aside></div>";
 }
 
 /* ---------- Aventura ---------- */
@@ -2344,10 +2460,10 @@ function highlights(c, tok) {
 function combatHTML(c) {
   const cmb = c.combat, tok = curTok(c), mine = playerTurn(c), terr = cmb.terrain || TERRAINS.find(t => t.k === cmb.terr) || TERRAINS[0], st = cmb.st;
   const hl = highlights(c, tok), W = cmb.w, deco = { 1: terr.wall, 2: terr.diff, 3: terr.water, 4: terr.haz };
-  let h = wxChip(c) + prevNarrHTML(c) + '<div class="init" aria-label="Orden de iniciativa">' + cmb.order.map(id => {
+  let h = '<div class="cwrap"><div class="cboard">' + '<div class="init" aria-label="Orden de iniciativa">' + cmb.order.map(id => {
     const t = cmb.toks.find(x => x.id === id), ok = livingTok(c, t), ch = tokChar(c, t);
     return '<div class="' + (t.side === "e" ? "foe" : "fr") + (t.id === tok.id ? " cur" : "") + (!ok || (ch && ch.downed) ? " out" : "") + '" title="' + esc(tokLabel(c, t)) + '">' + esc(t.side === "p" ? ch.emoji : t.emoji) + "<small>" + esc(tokLabel(c, t)) + "</small></div>";
-  }).join("") + '</div><div class="boardwrap"><div class="board" style="--w:' + W + ";--floor:" + terr.floor + '">';
+  }).join("") + '</div><div class="boardwrap"><div class="board" style="--w:' + W + ";--h:" + cmb.h + ";--floor:" + terr.floor + '">';
   for (let y = 0; y < cmb.h; y++) for (let x = 0; x < W; x++) {
     const t = cmb.tiles[y][x], o = tokAt(c, x, y), cls = hl[y * W + x] || "";
     let tk = "";
@@ -2358,7 +2474,7 @@ function combatHTML(c) {
     }
     h += '<div class="cell t' + t + " " + cls + '" data-act="cell" data-x="' + x + '" data-y="' + y + '">' + (deco[t] ? '<span class="dec">' + deco[t] + "</span>" : "") + tk + "</div>";
   }
-  h += "</div></div>";
+  h += '</div></div></div><div class="cside">' + wxChip(c) + prevNarrHTML(c);
   h += '<div class="tools">';
   if (mine) {
     const ch = tokChar(c, tok), acts = actionsFor(ch), w = weaponOf(ch), m = cmbUi.mode;
@@ -2373,7 +2489,7 @@ function combatHTML(c) {
   else h += '<div class="info"><b>' + esc(tokLabel(c, tok)) + "</b> actúa…" + (c.online && !canRun(c) && cmb.ready !== false ? ' <span class="muted small">(lo gestiona otro móvil)</span> <button class="btn sm" data-act="ctake">🎮 Tomar el control</button>' : "") + "</div>";
   h += '</div><div class="clog" id="log">' + c.log.filter(l => l.k === "cb").slice(-40).map(l => '<div class="' + esc(l.cls) + '">' + esc(l.text) + "</div>").join("") + "</div>";
   if (c.error) h += '<div class="err">' + esc(c.error) + "</div>";
-  return h;
+  return h + "</div></div>";
 }
 
 /* ---------- Mapa y diario ---------- */
@@ -3098,7 +3214,7 @@ const ACTS = {
   del: async el => { const c = campaigns.get(el.dataset.id); if (c && confirm("¿Borrar «" + c.name + "» para siempre? Exporta antes si quieres conservarla.")) { campaigns.delete(c.id); await dbDel(c.id); renderAll(); } },
   unputer: async () => { await unlinkPuter(); toast("Puter desenlazado."); globalSettings(); },
   puter: async () => { try { await connectPuter(); toast("Puter conectado."); globalSettings(); } catch (e) { toast("No se pudo conectar Puter."); } },
-  tab: el => { tab = el.dataset.id; renderAll(); },
+  tab: el => { tab = el.dataset.id; renderAll(); const pn = $(".pane"); if (pn && tab !== "play") pn.scrollTop = 0; },
   showall: () => { showAll = true; renderAll(); },
   start: () => startAdventure(),
   send: () => { const t = $("#act"); if (t && t.value.trim() && !t.disabled) { const v = t.value; draftText = ""; t.value = ""; submitAction(v); } },
@@ -3218,6 +3334,8 @@ window.addEventListener("beforeunload", e => { if (busy) { e.preventDefault(); e
   if (jh) { history.replaceState(null, "", location.pathname + location.search); joinModal(jh.code, jh.url, jh.key); }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* no disponible */ }
 })();
+// al cruzar el punto de corte móvil/escritorio se recompone la pantalla
+try { let wasNarrow = narrow(); window.addEventListener("resize", () => { const n = narrow(); if (n !== wasNarrow) { wasNarrow = n; if (cur) renderAll(); } }); } catch (e) { /* sin resize */ }
 </script>
 </body>
 </html>
