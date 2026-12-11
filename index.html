@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ORÁCULO · Tu Dungeon Master con IA</title>
 <meta name="description" content="Juega rol estilo D&D sin Dungeon Master: una IA gratuita narra, el juego tira los dados y recuerda toda tu campaña.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14110f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ORÁCULO">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#14110f;--panel:#1d1915;--panel2:#272019;--ink:#efe6d6;--muted:#a39784;--accent:#e0a43a;--accent2:#b5651d;--line:#3a3128;--good:#6fcf7a;--bad:#e5594f;--onacc:#1a1206;--shadow:0 6px 24px rgba(0,0,0,.35);--fs:1}
@@ -2384,7 +2390,7 @@ function scrollLog() { requestAnimationFrame(() => { const l = $("#log"); if (l)
 function homeHTML() {
   const list = [...campaigns.values()].sort((a, b) => b.updatedAt - a.updatedAt);
   return '<section class="hero"><div class="d20">🎲</div><h1>ORÁCULO</h1><p>Rol estilo D&amp;D <b>sin Dungeon Master</b>. Una IA gratuita narra tu historia, el juego tira los dados de verdad y la campaña se recuerda para siempre.</p>' +
-    '<div class="row" style="justify-content:center"><button class="btn pri" data-act="newcamp">✨ Nueva campaña</button><button class="btn" data-act="import">📥 Importar</button><button class="btn" data-act="join">🔗 Unirse con código</button></div></section>' +
+    '<div class="row" style="justify-content:center"><button class="btn pri" data-act="newcamp">✨ Nueva campaña</button><button class="btn" data-act="import">📥 Importar</button><button class="btn" data-act="join">🔗 Unirse con código</button>' + (isStandalone() ? "" : '<button class="btn" data-act="install">📲 Instalar app</button>') + '</div></section>' +
     (list.length ? '<h2 class="serif" style="margin:.5rem 0">Tus campañas</h2><div class="grid-c">' + list.map(c =>
       '<article class="card camp-card" data-act="open" data-id="' + c.id + '"><h3>' + (c.online ? "🌐 " : "") + esc(c.name) + '</h3><div class="muted small">' + esc(trunc(c.premise, 120)) + '</div><div class="avatars">' + (c.party.map(p => "<span>" + esc(p.emoji) + "</span>").join("") || '<span class="muted small">Sin personajes</span>') +
       '</div><div class="muted tiny">Sesión ' + c.session + " · turno " + c.turn + " · " + DIFFS[c.settings.difficulty].n + " · " + new Date(c.updatedAt).toLocaleDateString() + '</div><div class="row"><button class="btn sm" data-act="export" data-id="' + c.id + '">📤 Exportar</button><button class="btn sm danger" data-act="del" data-id="' + c.id + '">🗑️</button></div></article>').join("") + "</div>" : "") +
@@ -2813,7 +2819,7 @@ function globalSettings() {
     '<label class="f full">Otra compatible con OpenAI <span class="tiny muted">(URL completa, modelo y clave)</span><input type="text" data-ckey="url" value="' + esc(((cfg.keys || {}).custom || {}).url || "") + '" placeholder="https://…/v1/chat/completions"><input type="text" data-ckey="model" value="' + esc(((cfg.keys || {}).custom || {}).model || "") + '" placeholder="modelo" style="margin-top:.3rem"><input type="password" data-ckey="key" value="' + esc(((cfg.keys || {}).custom || {}).key || "") + '" placeholder="clave" style="margin-top:.3rem" autocomplete="off"></label></div></details>' +
     '<div class="full row"><button class="btn" data-act="testai">🔌 Probar las IAs y ver cuál va mejor</button></div>' +
     '<div class="full row"><button class="btn" data-act="puter">' + (cfg.puter ? (puterPaused() ? "⏸️ Puter en pausa · reactivar" : "✅ Puter conectado") : "Conectar Puter (gratis)") + '</button>' + (cfg.puter ? '<button class="btn danger" data-act="unputer">🔌 Desenlazar Puter</button>' : "") + '<span class="muted small">Sin claves también funciona: se usan servicios gratuitos con relevo automático.</span></div>' +
-    '<div class="full sec">Jugar online</div><label class="f full">Tu nombre de jugador<input type="text" data-pname="1" value="' + esc(me().name) + '" placeholder="Abril"></label><div class="full row"><button class="btn" data-act="server">🛠️ Sala permanente (avanzado)' + (cfg.sb ? " ✅" : "") + '</button><button class="btn" data-act="join">🔗 Unirse con código</button></div><div class="full sec">Datos</div><div class="full row"><button class="btn" data-act="exportall">📤 Exportar todo</button><button class="btn" data-act="import">📥 Importar</button></div></div><div class="acts"><button class="btn pri" data-act="mclose">Listo</button></div>');
+    '<div class="full sec">Jugar online</div><label class="f full">Tu nombre de jugador<input type="text" data-pname="1" value="' + esc(me().name) + '" placeholder="Abril"></label><div class="full row"><button class="btn" data-act="server">🛠️ Sala permanente (avanzado)' + (cfg.sb ? " ✅" : "") + '</button><button class="btn" data-act="join">🔗 Unirse con código</button></div><div class="full sec">Instalar</div><div class="full row"><button class="btn" data-act="install">📲 Instalar ORÁCULO como app</button></div><p class="full tiny muted">' + installNote() + '</p><div class="full sec">Datos</div><div class="full row"><button class="btn" data-act="exportall">📤 Exportar todo</button><button class="btn" data-act="import">📥 Importar</button></div></div><div class="acts"><button class="btn pri" data-act="mclose">Listo</button></div>');
 }
 function campSettings() {
   const c = cur;
@@ -3372,6 +3378,7 @@ const ACTS = {
   sheet: (el, e) => { e.stopPropagation(); openSheet(el.dataset.id); },
   addchar: () => { if (cur && !canAddChar(cur)) return toast("Ya tienes un personaje en esta sala."); openCharModal(); },
   join: () => { closeModal(); joinModal(); },
+  install: () => doInstall(),
   server: () => serverModal(),
   copysql: () => copyText(SB_SQL, "SQL copiado. Pégalo en Supabase → SQL Editor → Run."),
   sbsave: el => saveServer(el.dataset.id),
@@ -3469,6 +3476,28 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", () => { flush(); });
 async function copyText(t, msg) { try { await navigator.clipboard.writeText(t); toast(msg); } catch (e) { const i = $("#inv-link"); if (i) { i.select(); } toast("No se pudo copiar automáticamente: selecciónalo y cópialo."); } }
 window.addEventListener("beforeunload", e => { if (busy) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- App instalable (PWA) ---------- */
+let installEv = null;
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEv = e; });
+window.addEventListener("appinstalled", () => { installEv = null; toast("ORÁCULO instalado ✔"); });
+function installNote() {
+  if (isStandalone()) return "Ya estás usando la app instalada ✔";
+  if (location.protocol === "file:") return "Para instalarla, ORÁCULO tiene que estar subido a una web (https). Mira las instrucciones del archivo ZIP.";
+  if (!installEv) return "Si el botón no hace nada: en Chrome abre el menú ⋮ → «Instalar aplicación» (o «Añadir a pantalla de inicio»).";
+  return "Se instala como una app independiente, a pantalla completa.";
+}
+async function doInstall() {
+  if (isStandalone()) return toast("Ya estás usando la app instalada ✔");
+  if (location.protocol === "file:") return toast("Hay que abrir ORÁCULO desde su dirección web (https) para poder instalarla.");
+  if (!installEv) return toast("Chrome → menú ⋮ → «Instalar aplicación».");
+  const ev = installEv; installEv = null;
+  try { await ev.prompt(); } catch (e) { /* el usuario cerró el aviso */ }
+}
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", () => { fetch("sw.js", { method: "HEAD" }).then(r => r.ok && navigator.serviceWorker.register("sw.js")).catch(() => { /* sin sw.js o sin soporte: web normal */ }); });
+}
 
 (async function init() {
   try { (await dbAll()).forEach(c => { if (c && c.id && c.bible) campaigns.set(c.id, fixCampaign(c)); }); } catch (e) { /* sin datos previos */ }

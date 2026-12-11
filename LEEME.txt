@@ -1,0 +1,22 @@
+ORÁCULO · instalar como app en el móvil (Chrome)
+
+Chrome solo ofrece "Instalar aplicación" (app independiente, no acceso directo) cuando la web
+está en una dirección https. Por eso hay que subir ESTA CARPETA entera a un alojamiento gratuito:
+
+OPCIÓN A · Netlify (la más fácil, sin cuenta de programador)
+  1. Entra en app.netlify.com/drop
+  2. Arrastra la carpeta descomprimida "oraculo" a la página.
+  3. Te da una dirección https://algo.netlify.app → es tu ORÁCULO.
+
+OPCIÓN B · GitHub Pages
+  1. Crea un repositorio público, sube los 6 archivos de esta carpeta.
+  2. Settings → Pages → Branch: main → Save. Dirección: https://TUUSUARIO.github.io/REPO/
+
+INSTALAR EN EL MÓVIL
+  1. Abre la dirección en Chrome (Android).
+  2. Pulsa "📲 Instalar app" (portada o Ajustes) o menú ⋮ → "Instalar aplicación".
+  3. Acepta. Aparece en tu cajón de apps como "ORÁCULO", a pantalla completa y funciona sin conexión
+     (las IAs y el online sí necesitan internet).
+
+Todos los archivos deben quedar juntos en la misma carpeta: index.html, manifest.webmanifest, sw.js y los 3 iconos.
+Para actualizar la app, vuelve a subir los archivos; se actualiza sola al abrirla con conexión.
