@@ -1153,7 +1153,7 @@ function resolveCheck(text) {
   for (const [k, n] of Object.entries(ABIL)) if (t.includes(norm(n))) return { kind: "abil", key: k, label: "Prueba de " + n.toLowerCase() };
   return { kind: "skill", key: "percepcion", label: "Percepción" };
 }
-function skillBonus(ch, k) { return mod(ch.ab[SKILLS[k]]) + (ch.skills.includes(k) ? profB(ch.level) * ((ch.expert || []).includes(k) ? 2 : 1) : 0); }
+function skillBonus(ch, k) { return (fedK(ch) === "ingenio" ? 2 : 0) + mod(ch.ab[SKILLS[k]]) + (ch.skills.includes(k) ? profB(ch.level) * ((ch.expert || []).includes(k) ? 2 : 1) : 0); }
 function saveBonus(ch, ab) { return mod(ch.ab[ab]) + (CLASSES[ch.cls].saves.includes(ab) ? profB(ch.level) : 0); }
 function checkBonus(ch, chk) { return chk.kind === "skill" ? skillBonus(ch, chk.key) : chk.kind === "save" ? saveBonus(ch, chk.key) : mod(ch.ab[chk.key]); }
 
@@ -1178,7 +1178,7 @@ const CAT = {
   escudo: { nombre: "Escudo", tipo: "armadura", efecto: { tipo: "escudo" } },
   pocion: { nombre: "Poción de curación", tipo: "consumible", desc: "Recupera 2d4+2 PV.", efecto: { tipo: "curar", dado: "2d4+2" } },
   pocion_g: { nombre: "Poción de curación mayor", tipo: "consumible", desc: "Recupera 4d4+4 PV.", efecto: { tipo: "curar", dado: "4d4+4" } },
-  cuerda: { nombre: "Cuerda (15 m)", tipo: "objeto" }, antorchas: { nombre: "Antorchas", tipo: "objeto" }, raciones: { nombre: "Raciones", tipo: "objeto" },
+  cuerda: { nombre: "Cuerda (15 m)", tipo: "objeto" }, antorchas: { nombre: "Antorchas", tipo: "objeto" }, raciones: { nombre: "Raciones", tipo: "consumible", desc: "Una comida sencilla: recupera 1d4 PV.", efecto: { tipo: "comida", dado: "1d4", buff: null } },
   ganzuas: { nombre: "Ganzúas", tipo: "objeto", desc: "Útiles de ladrón." }, grimorio: { nombre: "Libro de conjuros", tipo: "objeto" }, simbolo: { nombre: "Símbolo sagrado", tipo: "objeto" },
   laud: { nombre: "Laúd", tipo: "objeto", desc: "Instrumento musical." }
 };
@@ -1198,6 +1198,7 @@ function cleanItem(raw, level = 1) {
     else if (e.tipo === "armadura") { item.tipo = "armadura"; item.efecto = { tipo: "armadura", ca: clamp(Math.round(+e.ca || 11), 10, 18), maxDex: e.maxDex == null ? null : clamp(Math.round(+e.maxDex), 0, 2) }; }
     else if (e.tipo === "escudo") { item.tipo = "armadura"; item.efecto = { tipo: "escudo" }; }
     else if (e.tipo === "bonus_ca") item.efecto = { tipo: "bonus_ca", valor: clamp(Math.round(+e.valor || 1), 1, 2) };
+    else if (e.tipo === "comida") { item.tipo = "consumible"; item.efecto = { tipo: "comida", dado: parseDice(e.dado) ? capDice(e.dado, 3 + level * 1.2) : "1d4", buff: FED[e.buff] ? e.buff : null }; }
     else if (e.tipo === "antidoto") item.efecto = { tipo: "antidoto", dado: "1d4" };
     else if (e.tipo === "bomba" && (parseDice(e.dado) || e.cond)) { const nd = parseDice(e.dado) ? capDice(e.dado, 3 + level * 1.6) : null; item.tipo = "consumible"; item.efecto = { tipo: "bomba", dado: nd, radius: clamp(Math.round(+e.radius || 0), 0, 1), rango: clamp(Math.round(+e.rango || 5), 3, 6), fire: !!e.fire, save: ["des", "con", "sab"].includes(e.save) ? e.save : "des", cond: ["cegado", "asustado", "ralentizado", "apresado"].includes(e.cond) ? e.cond : undefined, dur: 2 }; }
     else if (e.tipo === "elixir" && ["protegido", "veloz"].includes(e.cond)) { item.tipo = "consumible"; item.efecto = { tipo: "elixir", cond: e.cond, dur: clamp(Math.round(+e.dur || 4), 2, 8) }; }
@@ -1249,15 +1250,27 @@ function addItem(ch, item) {
   if (same) same.qty += item.qty; else ch.inv.push(item);
 }
 function weaponOf(ch) { return ch.inv.find(i => i.eq && i.efecto?.tipo === "arma") || { nombre: "Puños", efecto: { tipo: "arma", dado: "1d2", hab: "fue", rango: 1 }, unarmed: true }; }
+/* ---------- Comida: efectos de "bien alimentado" ---------- */
+const FED = { fuerza: ["💪", "Fortalecido", "+2 al daño"], ingenio: ["🧠", "Lúcido", "+2 a las pruebas de habilidad"], temple: ["🛡️", "Templado", "+1 CA"], inspira: ["✨", "Animado", "inspiración inmediata"] };
+const fedK = ch => (ch && ch.fed && ch.fed.k && (typeof cur === "undefined" || !cur || cur.turn < ch.fed.until) ? ch.fed.k : null);
+function normFood(it) { if (it && !it.efecto && /raci[oó]n/i.test(it.nombre || "")) { it.tipo = "consumible"; it.efecto = { tipo: "comida", dado: "1d4", buff: null }; } return it; }
+function eatFood(ch, it) {
+  const e = it.efecto, r = rollDice(e.dado || "1d4"); ch.hp = Math.min(ch.hpMax, ch.hp + r.total); if (ch.downed && ch.hp > 0) { ch.downed = false; ch.hp = Math.max(1, ch.hp); }
+  let txt = "+" + r.total + " PV";
+  if (e.buff === "inspira") { ch.inspired = ch.level >= 5 ? 8 : 6; txt += " · " + FED.inspira[0] + " inspiración"; }
+  else if (FED[e.buff]) { ch.fed = { k: e.buff, n: it.nombre, until: (typeof cur !== "undefined" && cur ? cur.turn : 0) + 40 }; txt += " · " + FED[e.buff][0] + " " + FED[e.buff][1] + " (" + FED[e.buff][2] + ")"; }
+  return { total: r.total, txt };
+}
 function weaponStats(ch, w = weaponOf(ch)) {
   const e = w.efecto, ab = e.hab === "fin" ? (mod(ch.ab.des) >= mod(ch.ab.fue) ? "des" : "fue") : e.hab;
-  return { ab, m: mod(ch.ab[ab]), atk: mod(ch.ab[ab]) + profB(ch.level) + (e.bonus || 0), dmg: mod(ch.ab[ab]) + (e.bonus || 0), dado: e.dado, rango: e.rango || 1, finesse: e.hab === "fin" || (e.rango || 1) > 1 };
+  return { ab, m: mod(ch.ab[ab]), atk: mod(ch.ab[ab]) + profB(ch.level) + (e.bonus || 0), dmg: mod(ch.ab[ab]) + (e.bonus || 0) + (fedK(ch) === "fuerza" ? 2 : 0), dado: e.dado, rango: e.rango || 1, finesse: e.hab === "fin" || (e.rango || 1) > 1 };
 }
 function acOf(ch) {
   const dexM = mod(ch.ab.des), armor = ch.inv.find(i => i.eq && i.efecto?.tipo === "armadura");
   let ac = armor ? armor.efecto.ca + (armor.efecto.mejora || 0) + (armor.efecto.maxDex == null ? dexM : Math.min(dexM, armor.efecto.maxDex)) : 10 + dexM + (ch.cls === "barbaro" ? mod(ch.ab.con) : 0);
   ch.inv.forEach(i => { if (i.eq && i.efecto?.tipo === "escudo") ac += 2 + (i.efecto.mejora || 0); });
   ch.inv.forEach(i => { if (i.eq && i.efecto?.tipo === "bonus_ca") ac += i.efecto.valor; });
+  if (fedK(ch) === "temple") ac += 1;
   return ac;
 }
 
@@ -1777,7 +1790,7 @@ function rulesBlock(c) {
 }
 const TURN_SHAPE = 'Responde SOLO con JSON: {"narracion":"...","pide_tirada":null,"combate":null,"opciones":["","",""],"lugar":"nombre del lugar actual","hechos":[],"recompensas":null,"tienda":null,"dano":null,"misiones":[],"pnj":[],"clima":null,"imposible":null}\n' +
   'pide_tirada = {"jugador":"nombre","habilidad":"Sigilo","cd":13,"motivo":"frase corta"}. combate = {"intro":"frase","terreno":"tipo de escenario (bosque, cueva, ciudad, taberna, barco, cementerio, tejado, jardín, desierto, nieve…)","forma":"abierto|pasillos|habitaciones|rio|arena|puente|pilares|lago|cruce|islas|barco","enemigos":[{"nombre":"","cantidad":2,"emoji":"","tag":"esbirro|normal|jefe","nivel":1,"pv":8,"ca":10,"atq":2,"dado":"1d4","rango":1,"tam":1,"esp":[]}]}. tam: 1 normal, 2 grande (2x2, ogros, osos, golems), 3 gigantesco (3x3, solo jefes de nivel 4+). esp: 0-2 de [barrido,aliento,veneno,red,aullido,aturdir,empujon,curar,invocar,regenera]. ' +
-  'tienda = {"tipo":"general|herreria|botica|arcana|taberna|mercader","nombre":"nombre del comercio","dueno":"nombre del tendero"} SOLO cuando el grupo entra en un comercio concreto o aparece un mercader (el juego gestiona precios y existencias: no los inventes). recompensas = {"oro":0,"objetos":[{"nombre":"","desc":"","tipo":"objeto|arma|consumible","efecto":null}]}. dano = {"jugador":"nombre","dado":"1d6","motivo":"trampa"} (daño leve: trampas, tropiezos, astillas, golpes tras un fallo o un 1 natural; nunca daño de combate). misiones = [{"titulo":"","estado":"activa|completada|fallida"}]. pnj = [{"nombre":"","emoji":"","rol":"","desc":"aspecto y carácter","historia":"2 frases (solo la primera vez)","secreto":"(solo la primera vez)","tipo":"guerrero|arquero|mago|sanador","adulto":true,"romanceable":false,"afecto":0,"animo":"","recuerdo":"","romance":"","une_combate":false,"sigue":null}] (en cada PNJ pon solo los campos que cambian o se estrenan; omite «pnj» si no hay novedades). imposible = null, o una frase corta si el jugador intentó algo que su personaje NO puede hacer (entonces la narración lo deja como imposible y pide_tirada/combate/recompensas van en null).';
+  'tienda = {"tipo":"general|herreria|botica|arcana|taberna|mercader","nombre":"nombre del comercio","dueno":"nombre del tendero"} SOLO cuando el grupo entra en un comercio concreto o aparece un mercader (el juego gestiona precios y existencias: no los inventes). COMIDA/BEBIDA hallada o regalada: objeto con "efecto":{"tipo":"comida","dado":"1d6","buff":null|"fuerza"|"ingenio"|"temple"|"inspira"}. recompensas = {"oro":0,"objetos":[{"nombre":"","desc":"","tipo":"objeto|arma|consumible","efecto":null}]}. dano = {"jugador":"nombre","dado":"1d6","motivo":"trampa"} (daño leve: trampas, tropiezos, astillas, golpes tras un fallo o un 1 natural; nunca daño de combate). misiones = [{"titulo":"","estado":"activa|completada|fallida"}]. pnj = [{"nombre":"","emoji":"","rol":"","desc":"aspecto y carácter","historia":"2 frases (solo la primera vez)","secreto":"(solo la primera vez)","tipo":"guerrero|arquero|mago|sanador","adulto":true,"romanceable":false,"afecto":0,"animo":"","recuerdo":"","romance":"","une_combate":false,"sigue":null}] (en cada PNJ pon solo los campos que cambian o se estrenan; omite «pnj» si no hay novedades). imposible = null, o una frase corta si el jugador intentó algo que su personaje NO puede hacer (entonces la narración lo deja como imposible y pide_tirada/combate/recompensas van en null).';
 
 function safeMap(c) { try { return mapBlock(c) || ""; } catch (e) { return ""; } }
 function buildTurnPrompt(c, ev) {
@@ -2042,7 +2055,7 @@ function longRest(c) {
   field(c).forEach(p => {
     const rest = diffOf(c).rest;
     p.hp = rest < 1 ? Math.min(p.hpMax, Math.max(p.hp, Math.ceil(p.hpMax * 0.5))) : p.hpMax;
-    p.downed = false; p.ds = { ok: 0, fail: 0 }; p.used = {}; p.conds = []; p.inspired = 0;
+    p.downed = false; p.ds = { ok: 0, fail: 0 }; p.used = {}; p.conds = []; p.inspired = 0; p.fed = null;
     p.hdLeft = Math.min(p.hdMax, p.hdLeft + Math.max(1, Math.floor(p.hdMax / 2)));
   });
   npcRest(c);
@@ -2067,6 +2080,7 @@ function describeEffect(it) {
   if (e.tipo === "bonus_ca") return "+" + e.valor + " CA";
   if (e.tipo === "antidoto") return "quita estados · cura " + (e.dado || "1d4");
   if (e.tipo === "bomba") return (e.dado ? e.dado + (e.fire ? " fuego" : "") : "efecto") + (e.cond ? " + " + e.cond : "") + ", " + (e.radius ? "área, " : "") + "alcance " + e.rango;
+  if (e.tipo === "comida") return "cura " + (e.dado || "1d4") + (FED[e.buff] ? " · " + FED[e.buff][1] + ": " + FED[e.buff][2] + " (40 turnos)" : "");
   if (e.tipo === "elixir") return (e.cond === "veloz" ? "+3 movimiento" : "+2 CA") + " · " + e.dur + " turnos";
   return "";
 }
@@ -2911,12 +2925,12 @@ function sheetHTML(ch) {
   const curW = ch.inv.find(i => i.eq && i.efecto?.tipo === "arma"), curAvg = curW ? weaponStats(ch, curW).dmg + avg(curW.efecto.dado) : 1.5 + mod(ch.ab.fue);
   const mine = isMine(c, ch), others = field(c).filter(p => p.id !== ch.id);
   const inv = ch.inv.map(i => {
-    const e = i.efecto?.tipo, equip = i.tipo === "arma" || e === "armadura" || e === "escudo" || e === "bonus_ca", isW = e === "arma", cost = upCost(i);
+    normFood(i); const e = i.efecto?.tipo, equip = i.tipo === "arma" || e === "armadura" || e === "escudo" || e === "bonus_ca", isW = e === "arma", cost = upCost(i);
     let cmp = "";
     if (isW) { const ws = weaponStats(ch, i), tot = ws.dmg + avg(ws.dado), d = tot - curAvg; cmp = '<br><span class="tiny muted">Ataque ' + sgn(ws.atk) + " · daño medio " + tot.toFixed(1) + (i.eq ? "" : d > 0.05 ? ' <b style="color:var(--good)">▲ +' + d.toFixed(1) + "</b>" : d < -0.05 ? ' <b style="color:var(--bad)">▼ ' + d.toFixed(1) + "</b>" : " (igual)") + "</span>"; }
     const swap = isW && !i.eq && curW ? "⇄ Usar (cambia " + esc(curW.nombre) + ")" : "Equipar";
     return '<div><span>' + (i.eq ? "✅ " : "") + esc(i.nombre) + (i.qty > 1 ? " ×" + i.qty : "") + (i.efecto ? ' <span class="muted">(' + esc(describeEffect(i)) + ")</span>" : "") + cmp + (i.desc ? '<br><span class="muted tiny">' + esc(i.desc) + "</span>" : "") + "</span>" +
-      (equip ? '<button class="btn sm" data-act="equip" data-id="' + i.id + '" ' + (locked || !mine ? "disabled" : "") + ">" + (i.eq ? "Quitar" : swap) + "</button>" : "") + (e === "curar" ? '<button class="btn sm" data-act="useitem" data-id="' + i.id + '" ' + (locked || !mine ? "disabled" : "") + ">Usar</button>" : "") +
+      (equip ? '<button class="btn sm" data-act="equip" data-id="' + i.id + '" ' + (locked || !mine ? "disabled" : "") + ">" + (i.eq ? "Quitar" : swap) + "</button>" : "") + (e === "curar" || e === "comida" ? '<button class="btn sm" data-act="useitem" data-id="' + i.id + '" ' + (locked || !mine ? "disabled" : "") + ">" + (e === "comida" ? "🍽️ Comer" : "Usar") + "</button>" : "") +
       ((isW || e === "armadura" || e === "escudo") ? (cost != null ? '<button class="btn sm" data-act="upgrade" data-id="' + i.id + '" ' + (locked || !mine || c.gold < cost ? "disabled" : "") + ' title="Mejorar con el herrero">🔨 Mejorar · ' + cost + " 💰</button>" : '<span class="tag good">✨ al máximo</span>') : "") +
       (others.length && !c.online ? '<button class="btn sm ghost" data-act="give" data-id="' + i.id + '" ' + (locked ? "disabled" : "") + ' title="Pasar a ' + esc(others[0].name) + '">🎁</button>' : "") +
       '<button class="btn sm ghost danger" data-act="drop" data-id="' + i.id + '" ' + (locked || !mine ? "disabled" : "") + ">✖</button></div>";
@@ -4281,6 +4295,12 @@ Object.assign(CAT, {
   bomba_humo: { nombre: "Bomba de humo", tipo: "consumible", desc: "Ciega a los enemigos de un área pequeña si fallan Constitución: atacan con desventaja.", efecto: { tipo: "bomba", dado: null, radius: 1, rango: 6, save: "con", cond: "cegado", dur: 2 } },
   elixir_piel: { nombre: "Elixir piel de roble", tipo: "consumible", desc: "+2 de CA durante buena parte del combate.", efecto: { tipo: "elixir", cond: "protegido", dur: 8 } },
   elixir_veloz: { nombre: "Elixir de velocidad", tipo: "consumible", desc: "+3 de movimiento por turno durante 5 turnos.", efecto: { tipo: "elixir", cond: "veloz", dur: 5 } },
+  pan_queso: { nombre: "Pan y queso", tipo: "consumible", desc: "Un tentempié contundente. Recupera 1d6 PV.", efecto: { tipo: "comida", dado: "1d6", buff: null } },
+  estofado: { nombre: "Estofado de cordero", tipo: "consumible", desc: "Caliente y reconfortante: 2d4 PV y +1 CA durante 40 turnos (templado).", efecto: { tipo: "comida", dado: "2d4", buff: "temple" } },
+  asado: { nombre: "Asado especiado", tipo: "consumible", desc: "Carne jugosa con especias: 1d6 PV y +2 al daño durante 40 turnos.", efecto: { tipo: "comida", dado: "1d6", buff: "fuerza" } },
+  sopa_setas: { nombre: "Sopa de setas sabias", tipo: "consumible", desc: "Aclara la mente: 1d4 PV y +2 a las pruebas de habilidad durante 40 turnos.", efecto: { tipo: "comida", dado: "1d4", buff: "ingenio" } },
+  pastel_miel: { nombre: "Pastel de miel", tipo: "consumible", desc: "Dulce y alegre: 1d4 PV y obtienes inspiración (+1d6 a tu próxima tirada).", efecto: { tipo: "comida", dado: "1d4", buff: "inspira" } },
+  festin: { nombre: "Festín del aventurero", tipo: "consumible", desc: "Un banquete memorable: 4d4 PV y +2 al daño durante 40 turnos.", efecto: { tipo: "comida", dado: "4d4", buff: "fuerza" } },
   amuleto: { nombre: "Amuleto de protección", tipo: "objeto", desc: "+1 de CA mientras lo llevas puesto.", efecto: { tipo: "bonus_ca", valor: 1 }, valor: 220 },
   gema: { nombre: "Gema pequeña", tipo: "objeto", desc: "Una piedra preciosa. Se vende bien.", valor: 45 },
   joya: { nombre: "Joya antigua", tipo: "objeto", desc: "Una joya de valor. Se vende bien.", valor: 120 }
@@ -4301,6 +4321,7 @@ function basePrice(it) {
     if (e.tipo === "curar") { const a = avgDice(e.dado); return a < 5 ? 10 : a < 9 ? 25 : a < 15 ? 70 : 160; }
     if (e.tipo === "antidoto") return 20;
     if (e.tipo === "bomba") return e.dado ? Math.round(avgDice(e.dado) * 4 + 8) : 30;
+    if (e.tipo === "comida") return Math.round(avgDice(e.dado) * 2.5 + (e.buff ? 12 : 0)) + 1;
     if (e.tipo === "elixir") return 55;
     if (e.tipo === "bonus_ca") return 200 * (e.valor || 1);
   }
@@ -4314,7 +4335,8 @@ function catOf(it) {
   if (e === "arma") return "arma";
   if (e === "armadura" || e === "escudo") return "armadura";
   if (e === "bonus_ca") return "magia";
-  if (it.tipo === "consumible" || ["curar", "antidoto", "bomba", "elixir"].includes(e)) return "pocion";
+  if (e === "comida") return "comida";
+  if (it.tipo === "consumible" || ["curar", "antidoto", "bomba", "elixir", "comida"].includes(e)) return "pocion";
   if (it.valor != null) return "curiosidad";
   return "util";
 }
@@ -4326,6 +4348,7 @@ function itemIcon(it) {
   if (e === "curar") return "🧪";
   if (e === "antidoto") return "💊";
   if (e === "bomba") return /humo/.test(n) ? "💨" : /acido/.test(n) ? "🧫" : "🔥";
+  if (e === "comida") return /sopa|estofado/.test(n) ? "🍲" : /pastel/.test(n) ? "🧁" : /pan/.test(n) ? "🥖" : /festin/.test(n) ? "🍗" : "🍖";
   if (e === "elixir") return "⚗️";
   if (e === "bonus_ca") return "📿";
   if (/trofeo/.test(n)) return "🏅";
@@ -4347,7 +4370,7 @@ const SHOP_TYPES = {
   herreria: { e: "⚒️", n: "Herrería", markup: 1.0, buys: ["arma", "armadura"], rate: 0.5, greet: ["Buen acero no se improvisa. Mirad, mirad.", "El fuego de la forja nunca se apaga. ¿Qué necesitáis?", "Armas y armaduras de verdad, nada de juguetes."], owners: ["Ferrán", "Brunilda", "Gorm", "Hilario", "Tilda"], names: ["La Forja", "El Yunque Rojo", "Acero y Brasa", "Martillo y Fuelle"] },
   botica: { e: "⚗️", n: "Botica", markup: 1.0, buys: ["pocion"], rate: 0.5, greet: ["Remedios para todo… menos para la mala suerte.", "Pociones frescas, preparadas esta semana.", "Cuidado con los frascos de la izquierda: explotan."], owners: ["Maese Lucio", "Aurelia", "Hermana Clara", "Dr. Vidal", "Perpetua"], names: ["La Redoma", "Botica del Búho", "Hierbas y Frascos", "El Alambique"] },
   arcana: { e: "🔮", n: "Emporio arcano", markup: 1.35, buys: ["magia", "curiosidad", "pocion", "arma"], rate: 0.5, greet: ["Objetos con historia… y con consecuencias.", "Todo lo que veis tiene un secreto. Algunos, más de uno.", "Los precios son altos, la magia no es barata."], owners: ["Selene", "Maese Orfeo", "Zafiro", "La Señora Vex", "Ilario"], names: ["El Ojo de Cristal", "Rarezas y Prodigios", "La Lámpara Eterna", "Emporio Umbral"] },
-  taberna: { e: "🍺", n: "Posada", markup: 1.1, buys: ["util"], rate: 0.3, greet: ["Sentaos, hay sopa caliente y camas limpias.", "¡Una ronda para los aventureros!", "Aquí se cuentan las mejores historias… y los mejores rumores."], owners: ["Lorenza", "Pancho", "Tía Mencía", "Olaf", "Casilda"], names: ["La Jarra Dorada", "El Grifo Cojo", "Posada del Viajero", "El Último Trago"] },
+  taberna: { e: "🍺", n: "Posada", markup: 1.1, buys: ["util", "comida"], rate: 0.3, greet: ["Sentaos, hay sopa caliente y camas limpias.", "¡Una ronda para los aventureros!", "Aquí se cuentan las mejores historias… y los mejores rumores."], owners: ["Lorenza", "Pancho", "Tía Mencía", "Olaf", "Casilda"], names: ["La Jarra Dorada", "El Grifo Cojo", "Posada del Viajero", "El Último Trago"] },
   mercader: { e: "🐪", n: "Mercader ambulante", markup: 1.25, buys: null, rate: 0.45, greet: ["Hoy estoy de paso: mañana no me encontraréis.", "Mercancía rara de tierras lejanas, ¡solo hoy!", "Lo que veis no lo hallaréis en ninguna tienda del reino."], owners: ["Yasmín", "Kael", "El Viejo Zacarías", "Nuria", "Badr"], names: ["Carro de las Maravillas", "Bazar Errante", "Tratos del Camino", "El Fardo Misterioso"] }
 };
 const REPS = [["Desconocido", 0, 0], ["Cliente", 80, 0.03], ["Habitual", 250, 0.06], ["Favorito", 600, 0.1]];
@@ -4389,12 +4412,12 @@ function genStock(tipo, lvl) {
     if (lvl >= 4) add(pick(["cota", "mallas_c", "cuero"]), 1, Math.max(1, bonusRoll(lvl, 30)));
     if (rnd(100) < 40) add("joya", 1);
   } else if (tipo === "taberna") {
-    add("raciones", rr(10, 20)); add("antorchas", rr(4, 8)); add("pocion_s", rr(2, 3)); if (rnd(100) < 50) add("laud", 1);
+    add("raciones", rr(10, 20)); add("pan_queso", rr(4, 8)); add("estofado", rr(2, 4)); add("asado", rr(2, 4)); add("sopa_setas", rr(1, 3)); add("pastel_miel", rr(2, 4)); if (lvl >= 4 && rnd(100) < 50) add("festin", 1); add("antorchas", rr(4, 8)); add("pocion_s", rr(2, 3)); if (rnd(100) < 50) add("laud", 1);
   } else if (tipo === "mercader") {
     const pool = [() => add(pick(W1.concat(W2)), 1, bonusRoll(lvl, 25)), () => add(pick(AR), 1, bonusRoll(lvl, 25)), () => add("pocion", rr(1, 3)), () => add("pocion_g", 1), () => add("antidoto", rr(1, 3)), () => add("frasco_fuego", rr(1, 3)), () => add("elixir_veloz", 1), () => add("elixir_piel", 1), () => add("bomba_humo", 1), () => add("gema", 1), () => add("amuleto", 1), () => add("cuerda", 1), () => add("laud", 1), () => add("simbolo", 1)];
     for (let i = 0, n = rr(6, 9); i < n; i++) pick(pool)();
   } else {                                                                    // general
-    add("raciones", rr(8, 16)); add("antorchas", rr(6, 10)); add("cuerda", rr(2, 4)); add("ganzuas", rr(1, 3)); add("pocion_s", rr(2, 4)); add("pocion", rr(1, 3));
+    add("raciones", rr(8, 16)); add("pan_queso", rr(3, 6)); if (rnd(100) < 50) add("pastel_miel", rr(1, 3)); add("antorchas", rr(6, 10)); add("cuerda", rr(2, 4)); add("ganzuas", rr(1, 3)); add("pocion_s", rr(2, 4)); add("pocion", rr(1, 3));
     add("daga", 2); add("arco_corto", 1); add("cuero", 1); add("escudo", 1); add("frasco_fuego", rr(1, 2)); add("simbolo", 1); add("laud", 1);
   }
   // fusiona repetidos exactos
@@ -4692,8 +4715,8 @@ function combatSpoils(c, cmb) {
 }
 
 /* ---------- Objetos de combate: antídotos, frascos, elixires ---------- */
-const COMBAT_ITEMS = ["curar", "antidoto", "bomba", "elixir"];
-const isCombatItem = i => i.efecto && COMBAT_ITEMS.includes(i.efecto.tipo) && i.qty > 0;
+const COMBAT_ITEMS = ["curar", "antidoto", "bomba", "elixir", "comida"];
+const isCombatItem = i => normFood(i) && i.efecto && COMBAT_ITEMS.includes(i.efecto.tipo) && i.qty > 0;
 function consumeItem(ch, it) { it.qty--; if (it.qty <= 0) ch.inv = ch.inv.filter(i => i !== it); }
 // Devuelve true si gastó la acción. x,y,tgt solo para objetos con objetivo.
 function useCombatItem(c, tok, ch, itemId, x, y, tgt) {
@@ -4716,6 +4739,10 @@ function useCombatItem(c, tok, ch, itemId, x, y, tgt) {
     cleared.forEach(k => delete tgt.cnd[k]); if (tgt.burlado) { tgt.burlado = false; }
     const r = rollDice(e.dado || "1d4"); healTok(c, tgt, r.total);
     cbLog(c, ch.name + " da " + it.nombre + " a " + tokLabel(c, tgt) + ": +" + r.total + " PV" + (cleared.length ? " y se libera de " + cleared.map(k => COND[k].n.toLowerCase()).join(", ") : "") + ".", "good"); sfx("good"); return true;
+  }
+  if (e.tipo === "comida") {
+    const tc = tokChar(c, tgt), r = tc ? eatFood(tc, it) : (() => { const q = rollDice(e.dado || "1d4"); healTok(c, tgt, q.total); return { total: q.total, txt: "+" + q.total + " PV" }; })();
+    cbLog(c, "🍽️ " + ch.name + " da de comer " + it.nombre + " a " + tokLabel(c, tgt) + ": " + r.txt + ".", "good"); sfx("good"); return true;
   }
   const r = rollDice(e.dado); healTok(c, tgt, r.total);
   cbLog(c, ch.name + " usa " + it.nombre + " sobre " + tokLabel(c, tgt) + ": +" + r.total + " PV.", "good"); sfx("good"); return true;
@@ -5197,7 +5224,9 @@ function equipToggle(ch, id) {
   it.eq = on;
 }
 function useOutside(ch, id) {
-  const it = ch.inv.find(i => i.id === id); if (!it || it.efecto?.tipo !== "curar" || cur.combat) return;
+  const it = normFood(ch.inv.find(i => i.id === id)); if (!it || cur.combat) return;
+  if (it.efecto?.tipo === "comida") { const r = eatFood(ch, it); it.qty--; if (it.qty <= 0) ch.inv = ch.inv.filter(i => i !== it); addLog(cur, "sys", "🍽️ " + ch.name + " come " + it.nombre + ": " + r.txt + "."); sfx("good"); return; }
+  if (it.efecto?.tipo !== "curar") return;
   const r = rollDice(it.efecto.dado); ch.hp = Math.min(ch.hpMax, ch.hp + r.total);
   if (ch.downed) { ch.downed = false; ch.hp = Math.max(1, ch.hp); }
   it.qty--; if (it.qty <= 0) ch.inv = ch.inv.filter(i => i !== it);
